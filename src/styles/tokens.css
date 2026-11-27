@@ -1,0 +1,43 @@
+/* Luna-inspired design tokens. Source of truth: CLAUDE.md → Design tokens. */
+:root {
+  /* Window chrome */
+  --title-active: linear-gradient(180deg, #3d95ff 0%, #0a5fec 8%, #0054e3 40%, #0055e8 88%, #0047c6 100%);
+  --title-inactive: linear-gradient(180deg, #a6c0f2 0%, #7e9ee6 10%, #7594e0 88%, #6a88d6 100%);
+  --frame-active: #0055ea;
+  --frame-inactive: #7a96df;
+  --window-bg: #ece9d8;
+  --close: linear-gradient(180deg, #f59a82 0%, #e0482b 45%, #c7361b 100%);
+
+  /* Taskbar */
+  --taskbar: linear-gradient(180deg, #3168d5 0%, #4993e6 3%, #2157d7 10%, #2663e0 92%, #1941a5 100%);
+  --start: linear-gradient(180deg, #3c9a32 0%, #5bb64a 10%, #3a9a2c 50%, #2e8424 100%);
+  --tray: linear-gradient(180deg, #0c59b9 0%, #139ee9 6%, #18b5f2 12%, #139beb 90%, #1290e8 100%);
+
+  /* Login */
+  --login-bg: #5a7edc;
+  --login-bar: #00309c;
+
+  /* Text and accents */
+  --text: #000000;
+  --link: #0033cc;
+  --select: #316ac5;
+  --brand-orange: #f0621e;
+
+  /* Type */
+  --font-ui: Tahoma, Verdana, "Segoe UI", sans-serif;
+  --font-wordmark: "Libre Franklin", "Franklin Gothic Heavy", "Arial Black", sans-serif;
+  --font-terminal: "Lucida Console", Consolas, "Courier New", monospace;
+  --font-size-base: 13px;
+
+  /* Sizes */
+  --taskbar-height: 30px;
+  --titlebar-height: 30px;
+  --frame-width: 3px;
+  --window-radius: 8px;
+  --control-size: 21px;
+
+  /* Motion */
+  --dur-window: 120ms;
+  --dur-minimize: 150ms;
+  --dur-menu: 100ms;
+}

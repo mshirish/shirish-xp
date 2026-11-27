@@ -1,0 +1,141 @@
+.login {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 10% 1fr 10%;
+  background: var(--login-bg);
+  color: #fff;
+  user-select: none;
+}
+
+.bar {
+  position: relative;
+  background: var(--login-bar);
+}
+
+/* Thin highlight between the top bar and the band. */
+.bar:first-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #a8c4ff 50%, transparent 100%);
+}
+
+/* Warm line between the band and the bottom bar. */
+.bottom::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #f0a070 50%, transparent 100%);
+}
+
+.band {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  background: radial-gradient(ellipse at 30% 25%, #7a9cf0 0%, var(--login-bg) 55%);
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-right: 48px;
+  text-align: right;
+}
+
+.left > svg {
+  margin-right: 70px;
+}
+
+.prompt {
+  margin-top: 28px;
+  font-size: 16px;
+}
+
+.divider {
+  align-self: stretch;
+  margin: 18% 0;
+  background: linear-gradient(180deg, transparent 0%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
+}
+
+.right {
+  padding-left: 48px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 32px 8px 8px;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  background: linear-gradient(90deg, #00309c 0%, rgb(0 48 156 / 0) 100%);
+}
+
+.avatar {
+  display: block;
+  border: 3px solid #fff;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 1px 1px 3px rgb(0 0 0 / 0.35);
+}
+
+.tile:hover .avatar,
+.tile:focus-visible .avatar {
+  border-color: #ffd36a;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.name {
+  font-size: 22px;
+}
+
+.role {
+  font-size: 13px;
+  font-weight: 700;
+  color: #00309c;
+}
+
+.tile:hover .role,
+.tile:focus-visible .role {
+  color: #fff;
+}
+
+.welcome {
+  grid-column: 1 / -1;
+  justify-self: center;
+  font-size: 56px;
+  font-weight: 700;
+  font-style: italic;
+  text-shadow: 2px 2px 4px rgb(0 0 0 / 0.4);
+}
+
+.footer {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  text-align: right;
+}

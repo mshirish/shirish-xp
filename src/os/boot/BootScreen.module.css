@@ -1,0 +1,55 @@
+.boot {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+  background: #000;
+  cursor: wait;
+  user-select: none;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Rounded track with three blue blocks sliding through it. */
+.track {
+  position: relative;
+  width: 168px;
+  height: 20px;
+  padding: 2px;
+  border: 2px solid #b2b2b2;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.blocks {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  display: flex;
+  gap: 2px;
+  animation: slide 2s linear infinite;
+}
+
+.blocks span {
+  width: 9px;
+  height: 10px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #8fb4ff 0%, #2c5fe0 45%, #1a3fc4 55%, #4f80f0 100%);
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(172px);
+  }
+}

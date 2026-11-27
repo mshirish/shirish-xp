@@ -1,0 +1,37 @@
+.wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #fff;
+  line-height: 1;
+  user-select: none;
+}
+
+.name {
+  font-family: var(--font-wordmark);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  text-shadow: 0.02em 0.03em 0.04em rgb(0 0 0 / 0.45);
+  white-space: nowrap;
+}
+
+.xp {
+  margin-left: 0.06em;
+  font-size: 0.55em;
+  letter-spacing: 0;
+  color: var(--brand-orange);
+  vertical-align: 0.75em;
+  line-height: 0;
+}
+
+.subtitle {
+  margin-top: 0.1em;
+  margin-left: 0.18em;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 0.32em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  white-space: nowrap;
+}

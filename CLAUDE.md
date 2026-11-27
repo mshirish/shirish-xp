@@ -1,0 +1,197 @@
+# CLAUDE.md — Shirish XP
+
+Portfolio of **Shirish Maharjan** (Cloud & Backend Engineer), built as a desktop operating system in the browser. Visitors boot "Shirish XP", log in, and explore a desktop with windows, a taskbar and a Start menu. The feel is **faithful to the Windows XP "Luna" era**; every asset is original.
+
+This file is the source of truth. Read it fully before writing code. When this file and a prompt disagree, ask.
+
+Reference screenshots of the experience we are matching live in `docs/reference/`. Match their **layout, proportions and behavior**. Never copy their assets.
+
+---
+
+## Non-negotiables
+
+- **Original assets only.** No Microsoft logos or the four-colour flag, no "Windows" in the UI, no Bliss photo, no icon, cursor or sound files ripped from Windows or other sites. Icons are drawn by us as SVG components. Sounds are CC0 or self-made, with credits in `src/assets/sounds/CREDITS.md`.
+- **Brand mark** comes from `src/os/brand/BrandMark.tsx`. Until the final logo lands it renders a placeholder. Never inline the logo anywhere else.
+- **All copy lives in `src/data/`.** Components never hardcode portfolio copy. OS chrome labels ("Start", "Log Off", menu names) may live in components.
+- **Keep it simple and real.** v1 is a basic but convincing XP experience. No games, no Paint, no media player, no easter eggs until asked.
+- Never add a dependency that is not listed under Stack without asking.
+
+## Stack
+
+- Vite + React 19 + TypeScript (strict). Node 24 (`.nvmrc`).
+- **CSS Modules + CSS custom properties** for all styling (`*.module.css` beside each component, tokens in `src/styles/tokens.css`). No Tailwind, no UI kits, no XP.css / 98.css.
+- **Zustand** for the window manager and OS state.
+- **react-rnd** for window drag and resize.
+- No router: **hash deep links** (`#/projects/devpilot`) open windows. Hash routing also means S3 needs no SPA rewrites.
+- Vitest (unit, store logic), Playwright (e2e smoke), oxlint.
+- react-icons, only for tech and social brand icons referenced from `src/data` (as in the old site's `skills.ts`). OS icons are always our own SVGs.
+- Fonts: UI uses the system stack `Tahoma, Verdana, "Segoe UI", sans-serif` (Tahoma ships on Windows and macOS). Wordmark uses **Libre Franklin 900 italic**, self-hosted via `@fontsource/libre-franklin`. Terminal uses `"Lucida Console", Consolas, "Courier New", monospace`.
+
+## Structure
+
+```
+src/
+  main.tsx
+  App.tsx                 phase machine: boot → login → desktop → shutdown
+  os/
+    boot/ login/ shutdown/
+    desktop/              Desktop, DesktopIcon, Wallpaper
+    taskbar/              Taskbar, StartButton, TaskbarButton, Tray, Clock, Balloon
+    startmenu/            StartMenu, AllProgramsFlyout
+    window/               Window (chrome), WindowLayer, controls
+    brand/                BrandMark, Wordmark
+    sound/                useSound, sound registry
+  apps/
+    registry.ts           the one list of apps
+    about/ projects/ resume/ contact/ cmd/
+  plain/                  PlainSite: small-screen + SEO version
+  store/                  windows.ts, os.ts
+  data/                   site, projects, experience, education, certifications, skills, links
+  assets/                 icons/ (SVG components), wallpaper/, sounds/, projects/, certifications/
+  hooks/                  useHashRoute, useReducedMotion, useViewport
+  styles/                 tokens.css, global.css
+infra/                    Terraform (S3, CloudFront, OIDC, contact API)
+services/contact/         Lambda handler (Python 3.12) + tests
+docs/reference/           inspiration screenshots (read-only)
+```
+
+## App registry
+
+Every app is one entry in `src/apps/registry.ts`:
+
+```ts
+interface AppDef {
+  id: "about" | "projects" | "resume" | "contact" | "cmd"
+  title: string                  // window title and taskbar label
+  icon: IconComponent            // renders at 16, 32 and 48 px
+  component: LazyExoticComponent<ComponentType<AppProps>>  // React.lazy
+  defaultSize: { w: number; h: number }
+  minSize: { w: number; h: number }
+  singleton: boolean             // true for all v1 apps
+  desktop: boolean               // shows a desktop icon
+  startMenu: "pinned" | "recent" | "programs" | false
+}
+```
+
+Desktop icons, Start menu entries, cmd's `open <app>` and hash routes all read this list. Adding an app = one entry + one folder.
+
+## Window manager (`src/store/windows.ts`)
+
+State per window: `id, appId, args, x, y, w, h, z, minimized, maximized, restoreRect`.
+
+- `open(appId, args?)`: singleton apps focus the existing window (restoring it if minimized) and pass new args. Otherwise a new window opens **cascaded** 24px right and down from the last opened, clamped inside the desktop.
+- `focus(id)` raises z (monotonic counter). Exactly one window is active; the active title bar uses the active gradient, all others the inactive one.
+- `minimize(id)` hides the window and keeps its taskbar button. Clicking a taskbar button: active → minimize; inactive or minimized → restore + focus.
+- `toggleMaximize(id)`: fills the desktop above the taskbar. Double-clicking the title bar toggles it. Maximized windows can't be dragged or resized.
+- `close(id)` removes the window. Focus passes to the next highest z.
+- Drag only by the title bar. The title bar can never leave the viewport (keep at least 80px visible horizontally, top ≥ 0).
+- Resize from edges and corners down to `minSize`.
+- State is memory-only. A refresh returns to the login screen by design.
+- Unit-test every action in Vitest.
+
+## Flow
+
+1. **Boot** (~1.5s): black screen, BrandMark + Wordmark centred, marquee progress bar (three blue blocks sliding in a rounded track). Click or any key skips. `prefers-reduced-motion` skips it.
+2. **Login** (every load): Luna login layout from the reference. Left: BrandMark, Wordmark, "To begin, click on Shirish Maharjan to log in". Right: user tile (avatar, name, role). A vertical divider between, dark blue bars top and bottom, footer hint text. Clicking the tile shows "Welcome" for ~600ms, then the desktop.
+3. **Desktop**: wallpaper, icons in a left column (About Me, My Projects, My Resume, Contact Me, Command Prompt). Mouse: single click selects, double click opens. Touch or keyboard: Enter or one tap opens. Clicking empty desktop clears the selection.
+4. **Welcome balloon** from the tray, once per session, 2s after the desktop appears: "Welcome to Shirish XP" + a link that opens About Me. Auto-hides after 10s, closable.
+5. **Start menu**. Header: avatar + name. Left column: pinned (My Projects, Contact Me), separator, recent (About Me, Command Prompt, My Resume), "All Programs ▸" flyout listing every app plus GitHub, LinkedIn, Email. Right column (light blue): GitHub, LinkedIn, Email, separator, About Me, My Resume. Footer: **Log Off** (back to login) and **Shut Down** (shutdown screen: "It is now safe to close this tab." + Restart). Esc or an outside click closes it.
+6. **Deep links**: `#/about`, `#/projects`, `#/projects/<slug>`, `#/resume`, `#/contact`, `#/cmd`. A deep link still shows login but skips boot, then opens that window on the desktop. Opening or focusing a window updates the hash; closing the last window clears it.
+
+## Design tokens (`src/styles/tokens.css`)
+
+Luna-inspired values. Tune by eye against `docs/reference/`, then update this table.
+
+| Token | Value | Use |
+|---|---|---|
+| `--title-active` | `linear-gradient(180deg,#3D95FF 0%,#0A5FEC 8%,#0054E3 40%,#0055E8 88%,#0047C6 100%)` | Active title bar |
+| `--title-inactive` | `linear-gradient(180deg,#A6C0F2 0%,#7E9EE6 10%,#7594E0 88%,#6A88D6 100%)` | Inactive title bar |
+| `--frame-active` | `#0055EA` | 3px window frame |
+| `--frame-inactive` | `#7A96DF` | |
+| `--window-bg` | `#ECE9D8` | Window body, menus, dialogs |
+| `--taskbar` | `linear-gradient(180deg,#3168D5 0%,#4993E6 3%,#2157D7 10%,#2663E0 92%,#1941A5 100%)` | Taskbar, 30px tall |
+| `--start` | `linear-gradient(180deg,#3C9A32 0%,#5BB64A 10%,#3A9A2C 50%,#2E8424 100%)` | Start button |
+| `--tray` | `linear-gradient(180deg,#0C59B9 0%,#139EE9 6%,#18B5F2 12%,#139BEB 90%,#1290E8 100%)` | Notification area |
+| `--login-bg` | `#5A7EDC` | Login centre band |
+| `--login-bar` | `#00309C` | Login top and bottom bars |
+| `--close` | `linear-gradient(180deg,#F59A82 0%,#E0482B 45%,#C7361B 100%)` | Close button |
+| `--text` | `#000000` | Text on window bg |
+| `--link` | `#0033CC` | Links in chrome |
+| `--select` | `#316AC5` | Selection, menu hover |
+| `--brand-orange` | `#F0621E` | The "xp" superscript, brand accent only |
+
+- Base UI font size **13px** (XP used 11px; scaled for modern screens). Title text bold 13px white with a 1px dark text shadow.
+- Window controls 21×21, 3px radius, 1px white border, glossy. Close is red.
+- Title bar 30px tall with a 16px app icon on the left.
+- Icons: 32px on the desktop with a white label + text shadow, selected state is a blue tint + dotted focus box. 16px in title bars and taskbar, 32px in the Start menu.
+- Light source top-left on every glossy surface. Corners: windows 8px top radius, square bottom.
+- Focus rings: XP-style 1px dotted outline, always visible for keyboard users.
+
+## Apps (v1)
+
+**About Me** — XP Explorer layout as in the reference. Toolbar (Back, Forward, My Projects, My Resume), address bar "About Me". Left task pane with collapsible blue boxes: Social Links, Skills (from `skills.ts`), Certifications. Main area on a blue gradient: bio paragraphs with small illustrations, then Experience and Education from data.
+
+**My Projects** — Internet-Explorer-style window: menu bar (File, View, Tools, Help), toolbar (Back, Forward, Home), address bar showing `https://shirish.xp/projects[/slug]`, status bar. The page inside is a **modern dark website** that reuses the previous portfolio's dark tokens (`#0E0E10` bg, `#18181C` surface, `#7C8CF8` accent). Home: header with name, search box, social icons; left filter list (All, Cloud, Backend, AI, Hackathon); 2-column card grid (thumbnail with media count badge, title, category line). Project page: media (gallery or video), subtitle, highlight, tech chips, Live demo / Repo / extra links, demo note, wake note, how it works, case study, architecture diagram with tabs, decisions, credits, limitations. Back and Forward work inside the window. `warmupUrl` is fetched once per session when the project is first viewed.
+
+**My Resume** — a PDF viewer window: toolbar with a version picker (Software Engineer default, Full Stack), Download and Open in new tab. Body embeds the PDF from `public/resume/`. The PDFs are git-ignored until they're re-exported without the phone number. Until then the Resume app works locally only. Remind me before the first deploy.
+
+**Contact Me** — Outlook-Express-style compose window as in the reference. To (fixed: Shirish Maharjan), From (visitor email), Subject, Message; Send Message toolbar button; LinkedIn button. Client validation, a hidden honeypot field, limits (subject 150, message 5000 chars). POSTs JSON to `import.meta.env.VITE_CONTACT_API_URL`. Status bar shows sending / sent / error. Without the env var (dev), it uses a mock that resolves after 800ms.
+
+**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `apps/cmd/commands.ts` with unit tests.
+
+## Sound
+
+- Registry: `startup` (after login), `balloon`, `error` (unknown cmd command, form error), `shutdown`.
+- Nothing plays before the first user gesture. The login click is that gesture, so the startup sound plays when the desktop appears.
+- Tray speaker icon toggles mute; the choice is saved in localStorage inside try/catch.
+- Short files (< 60KB each, .mp3 or .ogg), preloaded after login.
+
+## Small screens, SEO, accessibility
+
+- **Below 900px wide**, render `PlainSite` instead of the OS: one semantic column (hero, projects, experience, education, certifications, contact links, resume download) built from the same `src/data`, with a banner "Shirish XP is best on a desktop browser." A full mobile version comes later.
+- **SEO**: at build time, prerender `PlainSite` to static HTML inside `index.html` (react-dom/server) so crawlers and no-JS visitors get real content. Title, meta description, Open Graph and Twitter tags come from `site.ts`.
+- **Accessibility**: windows are `role="dialog"` with `aria-labelledby` the title; focus moves into a window when it opens; every icon, taskbar item and menu item is a real `<button>` or `<a>`; Start menu is keyboard navigable; text contrast ≥ 4.5:1 inside windows; `prefers-reduced-motion` disables boot and window animations.
+
+## Motion
+
+- XP was quick, not floaty. Window open: 120ms scale 0.96 → 1 + fade. Minimize/restore: 150ms move toward/from the taskbar button. Start menu: 100ms slide-up. Nothing bounces.
+- CSS transitions only. No animation library.
+
+## Performance
+
+- Each app is `React.lazy`; the shell must not import app code.
+- Initial JS ≤ 200KB gzipped. Images WebP with width/height set; videos `preload="none"` with a poster. Wallpaper ≤ 400KB, served as WebP/AVIF.
+- Lighthouse (desktop) ≥ 90 for performance and accessibility on the deployed site.
+
+## Data
+
+- Ported from the previous portfolio (`../Portfolio/src/data` and `src/assets`). Keep its interfaces; extend them rather than rename (e.g. add `categories: ("cloud" | "backend" | "ai" | "hackathon")[]` to `Project`).
+- `draft: true` on a project blocks CI, as before.
+- Projects in order: Levant Table (cloud, backend), DevPilot (ai, backend), CityFix AI (ai, hackathon), CartTweak (hackathon, backend).
+- Facts to keep consistent everywhere (site, cmd `whoami`, PlainSite): role **Cloud & Backend Engineer**; contact email **mshirish2002@gmail.com**; Clover Tech Nepal is **DevOps Intern, Apr 2023 – Jul 2023**; bachelor's school is **Islington College (London Metropolitan University)**. No phone number anywhere.
+- Never publish unverified impact numbers (e.g. hackathon README metrics). Every claim must be backed by the project's code or my resume.
+
+## Infrastructure and deploy
+
+- Static site on **S3 (private) + CloudFront with Origin Access Control**, default root `index.html`, long cache for hashed assets, no-cache for `index.html`.
+- Infra in Terraform under `infra/`, remote state in S3. Every resource tagged `project = shirish-xp`. An AWS Budgets alert at $1/month.
+- GitHub Actions: CI on PRs (lint, typecheck, test, build, e2e smoke). On `main`: build, `aws s3 sync`, CloudFront invalidation of `/index.html`, using **GitHub OIDC** (no stored AWS keys).
+- Contact API: API Gateway HTTP API (throttled) → Lambda (Python 3.12) → SES, delivering to mshirish2002@gmail.com. Lambda checks Origin, honeypot, lengths and email format, sets Reply-To to the visitor, and logs no message bodies. CORS allows only the site's origins.
+- Custom domain + ACM certificate are added later. Until then the site runs on the CloudFront domain.
+
+## Git
+
+- Branch per prompt/feature, conventional commits (`feat:`, `fix:`, `docs:`, `chore:`), PR into `main`.
+- **I run all git commands myself.** Never run `git commit`, `git push`, `git merge`, `git reset` or anything that changes history or the remote. Read-only commands (`git status`, `git diff`, `git log`) are fine.
+- When work reaches a good checkpoint (a prompt finished, or a meaningful piece working with lint, typecheck and tests passing), tell me **"Good point to commit"** and give me a ready-to-paste block for **Windows Command Prompt (cmd)**: `git status`, `git add`, `git commit -m "<conventional message>"`, and `git push` with the right branch. Mention anything that shouldn't be committed. When a branch is ready to merge, also give the steps to open the PR and the commands to update `main` and start the next branch afterwards.
+- Before any commit block, check `.gitignore` covers `node_modules`, `dist`, `.env*`, Playwright output and Terraform state/`.terraform`.
+- Never commit `.env*`, Terraform state or AWS credentials.
+
+## Don'ts
+
+- No Microsoft trademarks or copied assets (see Non-negotiables).
+- No hardcoded portfolio copy outside `src/data`.
+- No Tailwind, UI kits, animation libraries or new dependencies without asking.
+- No scroll-jacking, auto-playing audio before a gesture, or auto-playing video with sound.
+- No `localStorage` without try/catch; nothing personal stored client-side.
+- Don't put the phone number on the public site.

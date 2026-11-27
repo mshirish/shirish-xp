@@ -1,0 +1,43 @@
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Resume PDFs
+# temporary: re-export without phone number, then remove this line.
+public/resume/*.pdf
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
