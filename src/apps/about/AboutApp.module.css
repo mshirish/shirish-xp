@@ -1,0 +1,290 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border-top: 1px solid #fff;
+}
+
+/* Left task pane */
+.taskPane {
+  flex: none;
+  width: 200px;
+  overflow: auto;
+  padding: 12px 10px;
+  background: linear-gradient(180deg, #7ba2e7 0%, #6375d6 100%);
+}
+
+.box + .box {
+  margin-top: 12px;
+}
+
+.boxHeading {
+  font-size: inherit;
+}
+
+.boxToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 25px;
+  padding: 0 4px 0 10px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #fff 0%, #c6d3f7 100%);
+  color: #215dc6;
+  font-weight: 700;
+  text-align: left;
+}
+
+.boxToggle:hover {
+  color: #428eff;
+}
+
+.special .boxToggle {
+  background: linear-gradient(90deg, #0c4ccf 0%, #2a6fe0 100%);
+  color: #fff;
+}
+
+.special .boxToggle:hover {
+  color: #c6d3f7;
+}
+
+.boxToggle:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -3px;
+}
+
+.boxBody {
+  padding: 9px 10px 10px;
+  border: 1px solid #fff;
+  border-top: 0;
+  background: #d6dff7;
+}
+
+.special .boxBody {
+  background: #eff3ff;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.paneLink,
+.paneItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #0c3aae;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.paneItem {
+  color: #10246a;
+}
+
+.paneLink svg,
+.paneItem svg {
+  flex: none;
+}
+
+.paneLink:hover {
+  color: #3d80f5;
+  text-decoration: underline;
+}
+
+.skillGroup + .skillGroup {
+  margin-top: 8px;
+}
+
+.groupLabel {
+  margin-bottom: 4px;
+  color: #3b4f7d;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cert {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.badge {
+  margin-bottom: 3px;
+}
+
+.certName {
+  color: #10246a;
+  font-weight: 700;
+}
+
+.certIssuer {
+  margin-bottom: 2px;
+  color: #3b4f7d;
+}
+
+/* Main page: blue gradient with a faint watermark that stays put while the text scrolls. */
+.pageFrame {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* Darkest at the bottom; the lightest stop keeps white text ≥ 4.5:1. */
+  background: linear-gradient(180deg, #4c6cd8 0%, #4562d0 55%, #3a56c2 100%);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.watermark {
+  position: absolute;
+  right: 40px;
+  top: 180px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.pageInner {
+  position: relative;
+  max-width: 760px;
+  padding: 22px 34px 40px;
+}
+
+.heading {
+  margin-bottom: 18px;
+  font-family: Verdana, var(--font-ui);
+  font-size: 26px;
+  font-weight: 700;
+  text-shadow: 1px 2px 2px rgb(0 20 90 / 0.5);
+}
+
+.paragraph {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.paragraph p {
+  flex: 1;
+  text-shadow: 1px 1px 1px rgb(0 20 90 / 0.45);
+}
+
+.illustration {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Experience and Education */
+.section {
+  margin-top: 30px;
+}
+
+.sectionHeading {
+  margin-bottom: 14px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.45);
+  font-size: 19px;
+  text-shadow: 1px 1px 1px rgb(0 20 90 / 0.5);
+}
+
+.timeline {
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  position: relative;
+  padding: 0 0 16px 24px;
+  border-left: 2px solid rgb(255 255 255 / 0.5);
+  margin-left: 6px;
+}
+
+.entry:last-child {
+  padding-bottom: 2px;
+}
+
+.entry::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--brand-orange);
+  box-shadow: 0 1px 2px rgb(0 20 90 / 0.5);
+}
+
+.entryTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 6px;
+  font-size: 16px;
+  text-shadow: 1px 1px 1px rgb(0 20 90 / 0.45);
+}
+
+.entryMeta {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.roleTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-weight: 700;
+}
+
+.roleSummary {
+  margin-top: 2px;
+  text-shadow: 1px 1px 1px rgb(0 20 90 / 0.35);
+}
+
+.page a {
+  color: #fff;
+}
+
+.page a:hover {
+  color: #fff3c4;
+}
+
+.page a:focus-visible {
+  outline-color: #fff;
+}
