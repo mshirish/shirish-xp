@@ -31,13 +31,37 @@ function readEnv() {
   }
 }
 
+export const MUTED_KEY = "shirish-xp:muted"
+
+/** Reads the saved mute choice. Storage can be missing or throw (private mode). */
+export function readMuted(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(MUTED_KEY) === "1"
+  } catch {
+    return false
+  }
+}
+
+function saveMuted(muted: boolean) {
+  try {
+    globalThis.localStorage?.setItem(MUTED_KEY, muted ? "1" : "0")
+  } catch {
+    // Not saved; the choice still applies for this visit.
+  }
+}
+
 interface OsState {
   phase: Phase
+  muted: boolean
+  /** The welcome balloon shows once per session (page load). */
+  balloonShown: boolean
   finishBoot: () => void
   logIn: () => void
   logOff: () => void
   shutDown: () => void
   restart: () => void
+  toggleMute: () => void
+  markBalloonShown: () => void
 }
 
 export const useOsStore = create<OsState>()((set, get) => {
@@ -48,10 +72,20 @@ export const useOsStore = create<OsState>()((set, get) => {
 
   return {
     phase: initialPhase(readEnv()),
+    muted: readMuted(),
+    balloonShown: false,
     finishBoot: go("finishBoot"),
     logIn: go("logIn"),
     logOff: go("logOff"),
     shutDown: go("shutDown"),
     restart: go("restart"),
+    toggleMute() {
+      const muted = !get().muted
+      saveMuted(muted)
+      set({ muted })
+    },
+    markBalloonShown() {
+      set({ balloonShown: true })
+    },
   }
 })

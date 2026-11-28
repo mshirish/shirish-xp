@@ -1,0 +1,48 @@
+.icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 80px;
+  padding: 4px 2px;
+  color: #fff;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.art {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+/* XP tinted the selected icon blue. */
+.icon[data-selected] .art {
+  filter: brightness(0.7) sepia(1) hue-rotate(185deg) saturate(3.5);
+}
+
+.label {
+  max-width: 100%;
+  padding: 1px 3px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow:
+    1px 1px 1px rgb(0 0 0 / 0.9),
+    0 0 3px rgb(0 0 0 / 0.5);
+}
+
+.icon[data-selected] .label {
+  background: var(--select);
+  text-shadow: none;
+}
+
+.icon:focus-visible {
+  outline: none;
+}
+
+/* Dotted focus box around the label. */
+.icon:focus-visible .label {
+  outline: 1px dotted #fff;
+  outline-offset: 0;
+}

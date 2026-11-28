@@ -11,6 +11,18 @@ export const site = {
   description:
     "Portfolio of Shirish Maharjan, a Cloud & Backend Engineer working on APIs, SQL and AWS infrastructure, and an MS Computer Science student at Clark University.",
   contactHeadline: "Let's work together.",
+  /** Second line under pinned Start menu items */
+  startMenu: {
+    projects: "View my work",
+    contact: "Send me a message",
+  },
+  /** Tray balloon shown once per session */
+  balloon: {
+    title: "Welcome to Shirish XP",
+    body: "This portfolio works like a desktop: double-click an icon or open the Start menu.",
+    linkPrefix: "Get started:",
+    linkLabel: "About Me",
+  },
   /** Login screen copy */
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",

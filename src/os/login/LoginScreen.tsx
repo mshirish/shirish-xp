@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { AvatarPlaceholder } from "../../assets/icons/AvatarPlaceholder"
 import { site } from "../../data/site"
 import { useOsStore } from "../../store/os"
+import { unlockAudio } from "../sound/useSound"
 import { BrandMark } from "../brand/BrandMark"
 import { Wordmark } from "../brand/Wordmark"
 import styles from "./LoginScreen.module.css"
@@ -39,7 +40,13 @@ export function LoginScreen() {
             <div className={styles.divider} aria-hidden="true" />
 
             <section className={styles.right}>
-              <button type="button" className={styles.tile} onClick={() => setWelcoming(true)}>
+              <button type="button" className={styles.tile}
+                onClick={() => {
+                  // First user gesture: audio may play from here on.
+                  unlockAudio()
+                  setWelcoming(true)
+                }}
+              >
                 <span className={styles.avatar}>
                   <AvatarPlaceholder size={56} />
                 </span>

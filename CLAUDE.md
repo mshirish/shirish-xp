@@ -118,6 +118,14 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 | `--text` | `#000000` | Text on window bg |
 | `--link` | `#0033CC` | Links in chrome |
 | `--select` | `#316AC5` | Selection, menu hover |
+| `--startmenu-bar` | `linear-gradient(180deg,#1868CE 0%,#0E60CB 12%,#1164CF 32%,#1E70D9 54%,#297AE0 65%,#3786E5 79%,#4791EB 100%)` | Start menu header |
+| `--startmenu-footer` | `linear-gradient(180deg,#4282D6 0%,#3B85E0 4%,#418AE3 8%,#3A85E0 40%,#3780DC 60%,#1C5AC7 100%)` | Start menu footer |
+| `--startmenu-frame` | `#2D6ED9` | Start menu and flyout border |
+| `--startmenu-right` | `#D3E5FA` | Start menu right column |
+| `--startmenu-right-border` | `#95BDEE` | Divider left of the right column |
+| `--startmenu-accent` | orange `#E59700` fading at both ends | 2px line under the Start menu header |
+| `--menu-text-strong` | `#00136B` | Bold text in the right column |
+| `--balloon-bg` | `#FFFFE1` | Tray balloon |
 | `--brand-orange` | `#F0621E` | The "xp" superscript, brand accent only |
 
 - Base UI font size **13px** (XP used 11px; scaled for modern screens). Title text bold 13px white with a 1px dark text shadow.
