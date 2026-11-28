@@ -58,6 +58,66 @@ export const site = {
       },
     ],
   },
+  /** My Projects window: a dark website inside a browser window. */
+  projectsPage: {
+    /** Address bar base; a project page appends `/<slug>`. */
+    address: "https://shirish.xp/projects",
+    status: {
+      home: "Select a project to view",
+      project: "Done",
+      notFound: "Cannot find the page",
+    },
+    heading: "Projects",
+    search: {
+      label: "Search projects by name or tech",
+      placeholder: "Search",
+    },
+    filtersLabel: "Filter projects",
+    filters: {
+      all: "All",
+      cloud: "Cloud",
+      backend: "Backend",
+      ai: "AI",
+      hackathon: "Hackathon",
+    },
+    empty: "No projects match your search.",
+    showAll: "Show all projects",
+    media: {
+      image: "image",
+      images: "images",
+      video: "video",
+      screenshot: "Screenshot",
+      gallery: "Images",
+      previous: "Previous image",
+      next: "Next image",
+      fullSize: "(full size, opens in a new tab)",
+    },
+    draft: "Draft",
+    links: {
+      demo: "Live demo",
+      demoSoon: "Live demo · soon",
+      repo: "Repo",
+    },
+    sections: {
+      howItWorks: "How it works",
+      caseStudy: "Case study",
+      overview: "Overview",
+      built: "What I built",
+      architecture: "Architecture",
+      cloud: "Cloud & operations",
+      decisions: "Key decisions",
+      credits: "Credits",
+      limitations: "Known limitations",
+      tech: "Tech",
+    },
+    tabsLabel: "Deployment",
+    newTab: "(opens in a new tab)",
+    notFound: {
+      title: "The page cannot be displayed",
+      body: "There is no project at this address. It may have been renamed or removed.",
+      link: "Go to all projects",
+    },
+  },
   /** Login screen copy */
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",

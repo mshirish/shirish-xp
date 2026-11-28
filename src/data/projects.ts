@@ -63,7 +63,7 @@ export type ProjectCategory = "cloud" | "backend" | "ai" | "hackathon"
 export interface Project {
   slug: string
   name: string
-  /** Filters in the My Projects window. First one is shown on the card's category line. */
+  /** Filters in the My Projects window; all are shown, in order, on the card's category line. */
   categories: ProjectCategory[]
   subtitle: string
   summary: string
