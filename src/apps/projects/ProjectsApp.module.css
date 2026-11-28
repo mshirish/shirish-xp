@@ -1,0 +1,182 @@
+/* My Projects: IE-style chrome around a modern dark website. */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The page area: a dark site that reuses the previous portfolio's tokens. */
+.viewport {
+  --p-bg: #0e0e10;
+  --p-surface: #18181c;
+  --p-raised: #222228;
+  --p-border: #26262c;
+  --p-border-strong: #3a3a44;
+  --p-text: #f2f2ef;
+  --p-muted: #9a9aa3;
+  --p-accent: #7c8cf8;
+  --p-font: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --p-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid #fff;
+  outline: 1px solid #7f9db9;
+  outline-offset: -1px;
+  background: var(--p-bg);
+  color: var(--p-text);
+  font-family: var(--p-font);
+  font-size: 14px;
+  line-height: 1.55;
+  container: site / inline-size;
+  scrollbar-color: var(--p-border-strong) var(--p-bg);
+}
+
+:where(.viewport) a {
+  color: inherit;
+}
+
+.viewport :focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* Site header */
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--p-border);
+  background: rgb(14 14 16 / 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brandMark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #9aa6fa 0%, var(--p-accent) 45%, #4b5bd6 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.search {
+  position: relative;
+  flex: 0 1 260px;
+  margin: 0 auto;
+}
+
+.searchInput {
+  width: 100%;
+  height: 36px;
+  padding: 0 40px 0 16px;
+  border: 1px solid var(--p-border-strong);
+  border-radius: 18px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  font-family: var(--p-font);
+  font-size: 14px;
+}
+
+.searchInput::placeholder {
+  color: var(--p-muted);
+}
+
+.searchInput:focus-visible {
+  outline-offset: 0;
+  border-color: var(--p-accent);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  filter: invert(1) grayscale(1);
+}
+
+.searchIcon {
+  position: absolute;
+  top: 9px;
+  right: 14px;
+  color: var(--p-muted);
+  pointer-events: none;
+}
+
+.social {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.socialLink {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--p-text);
+}
+
+.socialLink:hover {
+  background: var(--p-raised);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Not found */
+.notFound {
+  max-width: 560px;
+  padding: 48px 32px;
+}
+
+.notFound h3 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.notFound p {
+  margin: 8px 0 16px;
+  color: var(--p-muted);
+}
+
+.notFound a {
+  color: var(--p-accent);
+}
+
+@container site (max-width: 640px) {
+  .siteHeader {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+}

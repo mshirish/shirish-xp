@@ -1,0 +1,384 @@
+/* A project page on the dark site, plus its gallery, tabs and diagram. */
+
+.page {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+/* Media */
+.media,
+.gallery {
+  margin: 0;
+}
+
+/* The top media stays a little narrower than the text, so the name shows without scrolling. */
+.page > .media,
+.page > .gallery {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.mediaBox {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--p-border-strong);
+  border-radius: 12px;
+  background: var(--p-surface);
+}
+
+.video,
+.slideLink,
+.slideImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.slideImage,
+.video {
+  object-fit: contain;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+  background: rgb(14 14 16 / 0.78);
+  color: #fff;
+  cursor: pointer;
+}
+
+.arrow:hover {
+  border-color: var(--p-accent);
+  background: rgb(14 14 16 / 0.92);
+}
+
+.arrowLeft {
+  left: 12px;
+}
+
+.arrowRight {
+  right: 12px;
+}
+
+.galleryCaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  color: var(--p-muted);
+  font-size: 13px;
+}
+
+.counter {
+  flex: none;
+  font-family: var(--p-mono);
+  font-size: 12px;
+}
+
+/* Name, subtitle, highlight */
+.header {
+  margin-top: 24px;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.subtitle {
+  margin-top: 8px;
+  color: var(--p-muted);
+  font-size: 16px;
+}
+
+.highlight {
+  margin-top: 8px;
+  color: var(--p-accent);
+  font-family: var(--p-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.draft {
+  padding: 1px 8px;
+  border: 1px solid var(--p-accent);
+  border-radius: 10px;
+  color: var(--p-accent);
+  font-family: var(--p-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Tech chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 3px 11px;
+  border: 1px solid var(--p-border-strong);
+  border-radius: 14px;
+  background: var(--p-surface);
+  font-size: 12.5px;
+}
+
+/* Links */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 22px;
+}
+
+.primaryButton,
+.secondaryButton,
+.soonButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 19px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primaryButton {
+  background: var(--p-accent);
+  color: #0e0e10;
+}
+
+.primaryButton:hover {
+  background: #97a3fa;
+}
+
+.secondaryButton {
+  border: 1px solid var(--p-border-strong);
+}
+
+.secondaryButton:hover {
+  border-color: var(--p-accent);
+}
+
+.soonButton {
+  border: 1px dashed var(--p-border-strong);
+  color: var(--p-muted);
+}
+
+.textLink {
+  color: var(--p-accent);
+  text-underline-offset: 3px;
+}
+
+.note {
+  margin-top: 10px;
+  color: var(--p-muted);
+  font-family: var(--p-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.wake {
+  color: var(--p-text);
+}
+
+/* Sections */
+.section {
+  margin-top: 40px;
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--p-border);
+  color: var(--p-muted);
+  font-family: var(--p-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.subheading {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.subheading:first-of-type {
+  margin-top: 0;
+}
+
+.body {
+  color: #c9c9cf;
+}
+
+.body + .body {
+  margin-top: 10px;
+}
+
+.bullets,
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 22px;
+  color: #c9c9cf;
+}
+
+.bullets li::marker {
+  color: var(--p-border-strong);
+}
+
+.steps li {
+  padding-left: 4px;
+}
+
+.steps li::marker {
+  color: var(--p-accent);
+  font-family: var(--p-mono);
+  font-size: 13px;
+}
+
+/* Architecture tabs */
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border: 1px solid var(--p-border);
+  border-radius: 20px;
+  background: var(--p-surface);
+}
+
+.tab {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 16px;
+  color: var(--p-muted);
+  font-family: var(--p-mono);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--p-text);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--p-border-strong);
+  color: var(--p-text);
+}
+
+.tabPanel:focus-visible {
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.viewTitle {
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.viewCaption {
+  margin-top: 12px;
+  color: #c9c9cf;
+  font-size: 13.5px;
+}
+
+/* Diagram */
+.diagram {
+  padding: 20px;
+  border: 1px solid var(--p-border);
+  border-radius: 12px;
+  background: var(--p-bg);
+}
+
+.diagramSvg {
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.diagramNarrow {
+  display: none;
+}
+
+@container site (max-width: 620px) {
+  .diagramWide {
+    display: none;
+  }
+
+  .diagramNarrow {
+    display: block;
+  }
+
+  .page {
+    padding: 20px 16px 40px;
+  }
+
+  .diagram {
+    padding: 12px;
+  }
+}
+
+.edge {
+  stroke: var(--p-muted);
+}
+
+.arrowHead {
+  fill: var(--p-muted);
+}
+
+.nodeBox {
+  fill: var(--p-surface);
+  stroke: var(--p-border-strong);
+}
+
+.nodeLabel {
+  fill: var(--p-text);
+  font-family: var(--p-font);
+}
+
+.nodeSublabel {
+  fill: var(--p-muted);
+  font-family: var(--p-mono);
+}
+
+.chipBox {
+  fill: var(--p-bg);
+}

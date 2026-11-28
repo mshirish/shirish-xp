@@ -7,7 +7,7 @@
 | 3 | Desktop, Start menu and tray | feat/desktop-shell | done | 2026-11-27 |
 | 4 | Boot and login | feat/boot-login | done | 2026-11-27 |
 | 5 | About Me | feat/about | done | 2026-11-27 |
-| 6 | My Projects | feat/projects | | |
+| 6 | My Projects | feat/projects | done | 2026-11-27 |
 | 7 | My Resume and Contact Me | feat/resume-contact | | |
 | 8 | Command Prompt | feat/cmd | | |
 | 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | | |
@@ -29,9 +29,15 @@
 - Write About Me paragraphs 2–4 in `src/data/site.ts` (`about.paragraphs`, each starts with `[TODO]` and says what it should cover). Paragraph 1 is drafted from `site.bio`; check it.
 - Review the four About Me illustrations (cloud, server, graduation cap, rocket) in `src/assets/icons/AboutIllustration.tsx`. They're placeholders; say if you want different subjects or a character style like the reference.
 - About Me's Back/Forward are always greyed (it's a single page). Help in the menu bar is greyed too, as in the reference. Say if you want either to do something.
+- Review the My Projects page copy in `src/data/site.ts` (`projectsPage`): status texts, filter labels, section names, not-found page.
+- Levant Table's three storefront screenshots have no captions (the gallery shows "1 / 3" with no text). Add captions if you want them; I didn't write any because I can't check what each one shows against the code.
+- CityFix AI still has `draft: true` (shown as a "Draft" tag in My Projects). CI's draft check will fail this PR until you review its "built" bullets and remove the flag, the same as in earlier PRs.
+- The My Projects header shows your name beside a plain accent square, not the BrandMark. Say if you want the BrandMark there instead.
+- Decide: the in-page site uses the system sans-serif stack (`system-ui, "Segoe UI", …`), not the old site's Space Grotesk / Inter / JetBrains Mono, because CLAUDE.md lists no web fonts beyond Libre Franklin. Adding those fonts would be a new dependency.
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
 - `SkillItem.colorOnLight` is the icon color for light OS surfaces (task panes); fall back to `color`.
 - Hash routing is in `src/hooks/hashRoute.ts` (pure, tested) + `useHashRoute.ts` (used by `Desktop`). The hash mirrors the active window's `appId` + `args.slug`, so Prompt 6 only needs `open("projects", { slug })` when navigating inside My Projects to keep `#/projects/<slug>` in sync.
+- My Projects (Prompt 6): `open("projects", { slug })` from anywhere (for example cmd `open projects devpilot` in Prompt 8) adds that page to the window's own Back/Forward history. Pure logic is in `src/apps/projects/history.ts` and `catalog.ts`.
 - Vitest on Windows: run from an upper-case `C:\...` path. From a lower-case `c:\...` cwd every suite fails with "Vitest failed to find the runner" (two copies of the module load because of drive-letter casing).
