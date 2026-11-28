@@ -53,3 +53,10 @@
     transform: translateX(172px);
   }
 }
+
+/* Keep the reference's proportions on large screens. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .boot > * {
+    zoom: 1.2;
+  }
+}
