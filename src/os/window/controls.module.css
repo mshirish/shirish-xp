@@ -1,0 +1,51 @@
+.controls {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  border: 1px solid #fff;
+  border-radius: 3px;
+  /* Glossy blue, light from the top left. */
+  background:
+    radial-gradient(circle at 25% 20%, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 55%),
+    linear-gradient(180deg, #4d8ff7 0%, #2a67e6 50%, #1d52d0 100%);
+  box-shadow:
+    inset -1px -1px 1px rgb(0 20 90 / 0.45),
+    inset 1px 1px 1px rgb(255 255 255 / 0.35);
+  cursor: default;
+}
+
+.control svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+
+.close {
+  background:
+    radial-gradient(circle at 25% 20%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%),
+    var(--close);
+  box-shadow:
+    inset -1px -1px 1px rgb(110 15 0 / 0.5),
+    inset 1px 1px 1px rgb(255 255 255 / 0.35);
+}
+
+.control:hover {
+  filter: brightness(1.15);
+}
+
+.control:active {
+  filter: brightness(0.85);
+  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.control:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -4px;
+}

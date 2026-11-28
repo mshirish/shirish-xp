@@ -1,0 +1,97 @@
+.frame {
+  pointer-events: auto;
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--window-radius) var(--window-radius) 0 0;
+  background: var(--frame-active);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 25 110 / 0.55),
+    2px 4px 12px rgb(0 0 0 / 0.35);
+  animation: open var(--dur-window) ease-out;
+}
+
+.window:focus,
+.window:focus-visible {
+  outline: none;
+}
+
+.inactive {
+  background: var(--frame-inactive);
+  box-shadow:
+    inset 0 0 0 1px rgb(60 80 150 / 0.5),
+    1px 2px 8px rgb(0 0 0 / 0.25);
+}
+
+.maximized {
+  border-radius: 0;
+}
+
+.titleBar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--titlebar-height);
+  padding: 0 5px 0 7px;
+  border-radius: var(--window-radius) var(--window-radius) 0 0;
+  background: var(--title-active);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.3);
+  color: #fff;
+  user-select: none;
+}
+
+.maximized .titleBar {
+  border-radius: 0;
+}
+
+.inactive .titleBar {
+  background: var(--title-inactive);
+}
+
+.icon {
+  flex: none;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 #0a246a;
+}
+
+.inactive .title {
+  color: #d8e4f8;
+  text-shadow: none;
+}
+
+.inactive [data-no-drag] {
+  opacity: 0.75;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  margin: 0 var(--frame-width) var(--frame-width);
+  overflow: auto;
+  background: var(--window-bg);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

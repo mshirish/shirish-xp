@@ -14,7 +14,11 @@ test("clicks through boot → login → desktop → shutdown → boot", async ({
   await tile.click()
   await expect(page.getByText("welcome")).toBeVisible()
 
-  // Desktop, then log off and back in.
+  // Desktop: taskbar with Start and a h:mm AM/PM clock.
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible()
+  await expect(page.locator("footer time")).toHaveText(/^\d{1,2}:\d{2} (AM|PM)$/)
+
+  // Log off and back in.
   await page.getByRole("button", { name: "Log Off" }).click()
   await expect(tile).toBeVisible()
   await tile.click()

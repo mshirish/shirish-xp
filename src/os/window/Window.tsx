@@ -1,0 +1,79 @@
+import { Suspense, useEffect, useId, useRef } from "react"
+import { Rnd } from "react-rnd"
+import { appsById } from "../../apps/registry"
+import { useWindowsStore, type WindowState } from "../../store/windows"
+import { WindowControls } from "./controls"
+import styles from "./Window.module.css"
+
+const actions = () => useWindowsStore.getState()
+
+/** Luna window chrome around a lazy-loaded app. Drag by the title bar, resize from edges. */
+export function Window({ win }: { win: WindowState }) {
+  const app = appsById[win.appId]
+  const active = useWindowsStore((s) => s.activeId === win.id)
+  const titleId = useId()
+  const ref = useRef<HTMLElement>(null)
+
+  // Focus moves into a window when it opens or becomes active.
+  useEffect(() => {
+    const el = ref.current
+    if (active && !win.minimized && el && !el.contains(document.activeElement)) {
+      el.focus({ preventScroll: true })
+    }
+  }, [active, win.minimized])
+
+  const Icon = app.icon
+  const Body = app.component
+  const className = [styles.window, active ? styles.active : styles.inactive, win.maximized && styles.maximized]
+    .filter(Boolean)
+    .join(" ")
+
+  return (
+    <Rnd
+      className={styles.frame}
+      style={{ zIndex: win.z, display: win.minimized ? "none" : undefined }}
+      position={{ x: win.x, y: win.y }}
+      size={{ width: win.w, height: win.h }}
+      minWidth={app.minSize.w}
+      minHeight={app.minSize.h}
+      dragHandleClassName={styles.titleBar}
+      cancel="[data-no-drag]"
+      disableDragging={win.maximized}
+      enableResizing={!win.maximized}
+      onMouseDown={() => actions().focus(win.id)}
+      onDrag={(_, d) => actions().move(win.id, d.x, d.y)}
+      onResize={(_, __, el, ___, pos) =>
+        actions().resize(win.id, { x: pos.x, y: pos.y, w: el.offsetWidth, h: el.offsetHeight })
+      }
+    >
+      <section
+        ref={ref}
+        className={className}
+        role="dialog"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onFocus={() => {
+          if (!active) actions().focus(win.id)
+        }}
+      >
+        <header className={styles.titleBar} onDoubleClick={() => actions().toggleMaximize(win.id)}>
+          <Icon size={16} className={styles.icon} />
+          <h2 id={titleId} className={styles.title}>
+            {app.title}
+          </h2>
+          <WindowControls
+            maximized={win.maximized}
+            onMinimize={() => actions().minimize(win.id)}
+            onToggleMaximize={() => actions().toggleMaximize(win.id)}
+            onClose={() => actions().close(win.id)}
+          />
+        </header>
+        <div className={styles.body}>
+          <Suspense fallback={null}>
+            <Body windowId={win.id} args={win.args} />
+          </Suspense>
+        </div>
+      </section>
+    </Rnd>
+  )
+}

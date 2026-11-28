@@ -1,0 +1,129 @@
+.taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  height: var(--taskbar-height);
+  background: var(--taskbar);
+  user-select: none;
+}
+
+/* Start button: green, rounded on the right, light from the top left. */
+.start {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 22px 0 9px;
+  border-radius: 0 12px 12px 0;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgb(255 255 255 / 0.35) 0%, rgb(255 255 255 / 0) 60%),
+    var(--start);
+  box-shadow:
+    inset -2px -1px 2px rgb(0 60 0 / 0.5),
+    inset 1px 1px 1px rgb(255 255 255 / 0.35),
+    2px 0 3px rgb(0 0 0 / 0.3);
+  color: #fff;
+  cursor: default;
+}
+
+.start:hover {
+  filter: brightness(1.1);
+}
+
+.start:active,
+.start[data-open] {
+  filter: brightness(0.88);
+  box-shadow:
+    inset 1px 1px 3px rgb(0 40 0 / 0.6),
+    2px 0 3px rgb(0 0 0 / 0.3);
+}
+
+.start:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -4px;
+}
+
+.startLabel {
+  font-size: 18px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  text-shadow: 1px 1px 1px rgb(0 0 0 / 0.55);
+}
+
+/* Window buttons */
+.tasks {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px 0 10px;
+}
+
+.task {
+  flex: 0 1 168px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4f97f9 0%, #3c82f2 12%, #3478ec 88%, #2a62d4 100%);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.3),
+    inset -1px -1px 0 rgb(0 30 110 / 0.45);
+  color: #fff;
+  text-align: left;
+  cursor: default;
+}
+
+.task:hover {
+  background: linear-gradient(180deg, #6aa9fb 0%, #5294f5 12%, #4a8af0 88%, #3a72dc 100%);
+}
+
+.task[aria-pressed="true"] {
+  background: linear-gradient(180deg, #1a48b4 0%, #1e52c0 15%, #1f55c4 100%);
+  box-shadow:
+    inset 1px 1px 2px rgb(0 10 60 / 0.7),
+    inset -1px -1px 0 rgb(255 255 255 / 0.15);
+}
+
+.task:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -3px;
+}
+
+.taskIcon {
+  flex: none;
+}
+
+.taskLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* Notification area */
+.tray {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 12px;
+  border-left: 1px solid #0b3a96;
+  background: var(--tray);
+  box-shadow: inset 1px 0 1px rgb(255 255 255 / 0.25);
+  color: #fff;
+}
+
+.clock {
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 rgb(0 0 0 / 0.25);
+}
