@@ -1,27 +1,22 @@
-import { useOsStore } from "../../store/os"
+import { useEffect } from "react"
+import { useWindowsStore } from "../../store/windows"
+import { Taskbar } from "../taskbar/Taskbar"
+import { WindowLayer } from "../window/WindowLayer"
+import { DevPanel } from "./DevPanel"
 import { Wallpaper } from "./Wallpaper"
 import styles from "./Desktop.module.css"
 
-/**
- * Desktop stub: wallpaper only. Icons, windows and the taskbar come next;
- * the floating panel is temporary so each phase can be clicked through.
- */
+/** Wallpaper, windows and taskbar. Desktop icons arrive in Prompt 3. */
 export function Desktop() {
-  const logOff = useOsStore((s) => s.logOff)
-  const shutDown = useOsStore((s) => s.shutDown)
+  // Logging off or shutting down unmounts the desktop: close every window.
+  useEffect(() => () => useWindowsStore.getState().closeAll(), [])
 
   return (
     <div className={styles.desktop}>
       <Wallpaper />
-      <div className={styles.stubPanel} role="group" aria-label="Session (temporary)">
-        <span>Desktop stub</span>
-        <button type="button" onClick={logOff}>
-          Log Off
-        </button>
-        <button type="button" onClick={shutDown}>
-          Shut Down
-        </button>
-      </div>
+      <WindowLayer />
+      <Taskbar />
+      <DevPanel />
     </div>
   )
 }

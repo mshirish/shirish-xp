@@ -1,0 +1,7 @@
+/* Clicks fall through to the desktop except on windows. */
+.layer {
+  position: absolute;
+  inset: 0 0 var(--taskbar-height) 0;
+  z-index: 1;
+  pointer-events: none;
+}
