@@ -5,9 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#00309C" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      #root holds the prerendered PlainSite for crawlers, no-JS visitors and small screens.
+      With JS on a wide screen the OS replaces it, so keep it out of sight until then.
+    -->
+    <script>document.documentElement.setAttribute("data-js", "")</script>
+    <style>@media (min-width: 900px) { html[data-js] #root > [data-prerendered] { visibility: hidden; } }</style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--prerender--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

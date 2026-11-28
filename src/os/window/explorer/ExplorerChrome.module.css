@@ -149,7 +149,7 @@ a.toolButton {
 }
 
 .addressLabel {
-  color: #6b6a60;
+  color: #5f5e55; /* 5.4:1 on --window-bg */
 }
 
 .addressField {

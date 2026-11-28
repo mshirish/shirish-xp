@@ -33,9 +33,14 @@ export default function CmdApp({ windowId }: AppProps) {
   const screenRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Typing goes to the input whenever this window is active.
+  // Typing goes to the input whenever this window becomes active, unless the visitor
+  // tabbed onto something else inside it (the title bar's Close button, say).
   useEffect(() => {
-    if (active) inputRef.current?.focus({ preventScroll: true })
+    const input = inputRef.current
+    const win = input?.closest("[role=dialog]")
+    const focused = document.activeElement
+    const focusIsOnAControl = win && focused !== win && win.contains(focused)
+    if (active && !focusIsOnAControl) input?.focus({ preventScroll: true })
   }, [active])
 
   // Keep the prompt in view as output grows.

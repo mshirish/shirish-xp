@@ -1,30 +1,55 @@
 import { defineConfig } from "vitest/config"
-import type { Plugin } from "vite"
+import { loadEnv, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import { site } from "./src/data/site.ts"
 
-/** Title and meta tags come from site.ts so index.html never hardcodes copy. */
-function siteMeta(): Plugin {
+/** Placeholder share image in public/; Prompt 12 regenerates it from the final logo. */
+const OG_IMAGE = { path: "/og.png", width: 1200, height: 630 }
+
+/**
+ * Title, meta, Open Graph and Twitter tags come from site.ts so index.html never hardcodes copy.
+ * `siteUrl` (VITE_SITE_URL) makes the image and canonical URLs absolute, as link previews require.
+ */
+function siteMeta(siteUrl: string): Plugin {
   return {
     name: "site-meta",
     transformIndexHtml() {
       const title = `${site.name} — ${site.role}`
-      return [
+      const image = `${siteUrl}${OG_IMAGE.path}`
+      const imageAlt = `${site.name}, ${site.role}`
+      const meta = (key: "name" | "property", id: string, content: string): HtmlTagDescriptor => ({
+        tag: "meta",
+        attrs: { [key]: id, content },
+        injectTo: "head",
+      })
+      const tags: HtmlTagDescriptor[] = [
         { tag: "title", children: title, injectTo: "head" },
-        { tag: "meta", attrs: { name: "description", content: site.description }, injectTo: "head" },
-        { tag: "meta", attrs: { property: "og:title", content: title }, injectTo: "head" },
-        { tag: "meta", attrs: { property: "og:description", content: site.description }, injectTo: "head" },
-        { tag: "meta", attrs: { property: "og:type", content: "website" }, injectTo: "head" },
-        { tag: "meta", attrs: { name: "twitter:card", content: "summary" }, injectTo: "head" },
-        { tag: "meta", attrs: { name: "twitter:title", content: title }, injectTo: "head" },
-        { tag: "meta", attrs: { name: "twitter:description", content: site.description }, injectTo: "head" },
+        meta("name", "description", site.description),
+        meta("property", "og:type", "website"),
+        meta("property", "og:site_name", site.name),
+        meta("property", "og:title", title),
+        meta("property", "og:description", site.description),
+        meta("property", "og:image", image),
+        meta("property", "og:image:width", String(OG_IMAGE.width)),
+        meta("property", "og:image:height", String(OG_IMAGE.height)),
+        meta("property", "og:image:alt", imageAlt),
+        meta("name", "twitter:card", "summary_large_image"),
+        meta("name", "twitter:title", title),
+        meta("name", "twitter:description", site.description),
+        meta("name", "twitter:image", image),
+        meta("name", "twitter:image:alt", imageAlt),
       ]
+      if (siteUrl) {
+        tags.push(meta("property", "og:url", `${siteUrl}/`))
+        tags.push({ tag: "link", attrs: { rel: "canonical", href: `${siteUrl}/` }, injectTo: "head" })
+      }
+      return tags
     },
   }
 }
 
-export default defineConfig({
-  plugins: [react(), siteMeta()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), siteMeta((loadEnv(mode, process.cwd(), "VITE_").VITE_SITE_URL ?? "").replace(/\/+$/, ""))],
   css: {
     modules: { localsConvention: "camelCaseOnly" },
   },
@@ -32,4 +57,4 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "node",
   },
-})
+}))

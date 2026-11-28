@@ -109,7 +109,7 @@
 }
 
 .subtitle {
-  color: #808080;
+  color: #6e6e6e; /* XP used #808080 (3.95:1 on white); darkened to 5.0:1 */
   font-size: 12px;
 }
 

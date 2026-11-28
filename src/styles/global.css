@@ -17,14 +17,15 @@ body,
   width: 100%;
 }
 
-html,
-body {
+/* The OS is a fixed screen (Root sets data-os); PlainSite scrolls like a normal page. */
+html[data-os],
+html[data-os] body {
   overflow: hidden;
   overscroll-behavior: none;
 }
 
 body {
-  background: #000;
+  background: #0e0e10;
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
