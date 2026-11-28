@@ -6,7 +6,7 @@
 | 2 | Window manager | feat/window-manager | done | 2026-11-27 |
 | 3 | Desktop, Start menu and tray | feat/desktop-shell | done | 2026-11-27 |
 | 4 | Boot and login | feat/boot-login | done | 2026-11-27 |
-| 5 | About Me | feat/about | | |
+| 5 | About Me | feat/about | done | 2026-11-27 |
 | 6 | My Projects | feat/projects | | |
 | 7 | My Resume and Contact Me | feat/resume-contact | | |
 | 8 | Command Prompt | feat/cmd | | |
@@ -26,7 +26,12 @@
 - Check the login footer copy in `src/data/site.ts` (`login.footer`): line 1 is now the prompt's "After you log on, the system's yours to explore."; line 2 "Every window holds a piece of my work." is ours. Keep, change or drop line 2.
 - Hash links use `history.replaceState`, so the browser Back button leaves the site rather than stepping back through windows. Say if you want Back/Forward to move between windows instead.
 - Decide: the minimize/restore animation (150ms toward the taskbar button, CLAUDE.md → Motion) isn't built yet; Prompt 2 only asked for the open animation. Still not built after Prompt 3; say if you want it, and when.
+- Write About Me paragraphs 2–4 in `src/data/site.ts` (`about.paragraphs`, each starts with `[TODO]` and says what it should cover). Paragraph 1 is drafted from `site.bio`; check it.
+- Review the four About Me illustrations (cloud, server, graduation cap, rocket) in `src/assets/icons/AboutIllustration.tsx`. They're placeholders; say if you want different subjects or a character style like the reference.
+- About Me's Back/Forward are always greyed (it's a single page). Help in the menu bar is greyed too, as in the reference. Say if you want either to do something.
 
 ## Notes for later prompts
+- Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
+- `SkillItem.colorOnLight` is the icon color for light OS surfaces (task panes); fall back to `color`.
 - Hash routing is in `src/hooks/hashRoute.ts` (pure, tested) + `useHashRoute.ts` (used by `Desktop`). The hash mirrors the active window's `appId` + `args.slug`, so Prompt 6 only needs `open("projects", { slug })` when navigating inside My Projects to keep `#/projects/<slug>` in sync.
 - Vitest on Windows: run from an upper-case `C:\...` path. From a lower-case `c:\...` cwd every suite fails with "Vitest failed to find the runner" (two copies of the module load because of drive-letter casing).
