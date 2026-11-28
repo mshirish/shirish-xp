@@ -27,7 +27,7 @@ export const site = {
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",
     footer: [
-      "After you log on, the desktop is yours to explore.",
+      "After you log on, the system's yours to explore.",
       "Every window holds a piece of my work.",
     ],
   },

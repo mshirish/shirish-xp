@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from "react"
 import { apps, type AppId } from "../../apps/registry"
+import { useHashRoute } from "../../hooks/useHashRoute"
 import { useWindowsStore } from "../../store/windows"
 import { playSound } from "../sound/useSound"
 import { Taskbar } from "../taskbar/Taskbar"
@@ -21,6 +22,9 @@ export function Desktop() {
     // Logging off or shutting down unmounts the desktop: close every window.
     return () => useWindowsStore.getState().closeAll()
   }, [])
+
+  // Deep links open their window; the active window is mirrored to the hash.
+  useHashRoute()
 
   // Up/Down move between desktop icons.
   const onIconsKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
