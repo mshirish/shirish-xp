@@ -3,3 +3,18 @@
   inset: 0;
   overflow: hidden;
 }
+
+/* Left column of icons. Empty space lets clicks reach the wallpaper. */
+.icons {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  bottom: var(--taskbar-height);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 14px;
+  padding-top: 4px;
+  pointer-events: none;
+}

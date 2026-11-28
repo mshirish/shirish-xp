@@ -8,6 +8,7 @@ export function Wallpaper() {
   return (
     <svg
       className={styles.wallpaper}
+      data-wallpaper
       viewBox="0 0 1600 1000"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"

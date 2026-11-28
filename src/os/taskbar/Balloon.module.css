@@ -1,0 +1,85 @@
+.balloon {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 12px);
+  width: 290px;
+  padding: 8px 10px 10px;
+  border: 1px solid #000;
+  border-radius: 8px;
+  background: var(--balloon-bg);
+  box-shadow: 2px 3px 6px rgb(0 0 0 / 0.35);
+  color: #000;
+  animation: fade-in 150ms ease-out;
+}
+
+/* Tail pointing down at the tray. */
+.balloon::before,
+.balloon::after {
+  content: "";
+  position: absolute;
+  right: 44px;
+  border-style: solid;
+}
+
+.balloon::before {
+  bottom: -13px;
+  border-width: 13px 0 0 14px;
+  border-color: #000 transparent transparent transparent;
+}
+
+.balloon::after {
+  bottom: -11px;
+  right: 45px;
+  border-width: 12px 0 0 12px;
+  border-color: var(--balloon-bg) transparent transparent transparent;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.head strong {
+  flex: 1;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: #444;
+}
+
+.close:hover {
+  border-color: #888;
+  background: #fff;
+}
+
+.close svg {
+  width: 12px;
+  height: 12px;
+}
+
+.balloon p + p {
+  margin-top: 6px;
+}
+
+.link {
+  color: var(--link);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

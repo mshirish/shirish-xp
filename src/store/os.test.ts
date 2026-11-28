@@ -1,5 +1,60 @@
-import { beforeEach, describe, expect, it } from "vitest"
-import { initialPhase, useOsStore, type Phase } from "./os"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { initialPhase, MUTED_KEY, readMuted, useOsStore, type Phase } from "./os"
+
+function fakeStorage() {
+  const data = new Map<string, string>()
+  return {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v),
+    data,
+  }
+}
+
+describe("mute", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    useOsStore.setState({ muted: false })
+  })
+
+  it("toggles and saves the choice", () => {
+    const storage = fakeStorage()
+    vi.stubGlobal("localStorage", storage)
+    useOsStore.getState().toggleMute()
+    expect(useOsStore.getState().muted).toBe(true)
+    expect(storage.data.get(MUTED_KEY)).toBe("1")
+    expect(readMuted()).toBe(true)
+    useOsStore.getState().toggleMute()
+    expect(storage.data.get(MUTED_KEY)).toBe("0")
+    expect(readMuted()).toBe(false)
+  })
+
+  it("survives storage that throws", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("blocked")
+      },
+      setItem: () => {
+        throw new Error("blocked")
+      },
+    })
+    expect(readMuted()).toBe(false)
+    expect(() => useOsStore.getState().toggleMute()).not.toThrow()
+    expect(useOsStore.getState().muted).toBe(true)
+  })
+
+  it("defaults to unmuted when storage is missing", () => {
+    vi.stubGlobal("localStorage", undefined)
+    expect(readMuted()).toBe(false)
+  })
+})
+
+describe("welcome balloon", () => {
+  it("is marked shown once and stays shown", () => {
+    useOsStore.setState({ balloonShown: false })
+    useOsStore.getState().markBalloonShown()
+    expect(useOsStore.getState().balloonShown).toBe(true)
+  })
+})
 
 const setPhase = (phase: Phase) => useOsStore.setState({ phase })
 const phase = () => useOsStore.getState().phase
