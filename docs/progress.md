@@ -8,7 +8,7 @@
 | 4 | Boot and login | feat/boot-login | done | 2026-11-27 |
 | 5 | About Me | feat/about | done | 2026-11-27 |
 | 6 | My Projects | feat/projects | done | 2026-11-27 |
-| 7 | My Resume and Contact Me | feat/resume-contact | | |
+| 7 | My Resume and Contact Me | feat/resume-contact | done | 2026-11-27 |
 | 8 | Command Prompt | feat/cmd | | |
 | 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | | |
 | 10 | AWS hosting | feat/infra | | |
@@ -34,10 +34,18 @@
 - CityFix AI still has `draft: true` (shown as a "Draft" tag in My Projects). CI's draft check will fail this PR until you review its "built" bullets and remove the flag, the same as in earlier PRs.
 - The My Projects header shows your name beside a plain accent square, not the BrandMark. Say if you want the BrandMark there instead.
 - Decide: the in-page site uses the system sans-serif stack (`system-ui, "Segoe UI", …`), not the old site's Space Grotesk / Inter / JetBrains Mono, because CLAUDE.md lists no web fonts beyond Libre Franklin. Adding those fonts would be a new dependency.
+- **Phone number is still in both resume PDFs** (seen while screenshotting Prompt 7). The contact line in `docs/screens/prompt-7/resume-*.png` is blacked out; the PDFs stay git-ignored until you re-export them.
+- Check the Resume and Contact Me copy in `src/data/site.ts` (`resumePage`, `contactPage`): status texts, error messages, "Message sent. Thanks, I'll reply by email."
+- Contact Me requires From, Subject and Message. Say if Subject should be optional (Prompt 11's Lambda will mirror whatever we pick).
+- Contact Me's View menu has one entry ("LinkedIn profile"); Edit, Tools and Help are greyed as in the reference. Ctrl+Enter sends.
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
 - `SkillItem.colorOnLight` is the icon color for light OS surfaces (task panes); fall back to `color`.
 - Hash routing is in `src/hooks/hashRoute.ts` (pure, tested) + `useHashRoute.ts` (used by `Desktop`). The hash mirrors the active window's `appId` + `args.slug`, so Prompt 6 only needs `open("projects", { slug })` when navigating inside My Projects to keep `#/projects/<slug>` in sync.
 - My Projects (Prompt 6): `open("projects", { slug })` from anywhere (for example cmd `open projects devpilot` in Prompt 8) adds that page to the window's own Back/Forward history. Pure logic is in `src/apps/projects/history.ts` and `catalog.ts`.
+- Contact API contract (Prompt 11): `POST` JSON `{ email, subject, message, website }` (`website` is the honeypot; the client never sends when it's filled). Limits in `src/apps/contact/validate.ts` → `LIMITS` (subject 150, message 5000, email 254). Any non-2xx is shown as a send error; the client doesn't read the response body.
+- My Resume accepts `open("resume", { version: "full-stack" })` (for cmd `resume` in Prompt 8). It HEAD-checks the PDF and shows a "not available" message when the response isn't `application/pdf`, so a deploy without the PDFs degrades cleanly.
+- Shared chrome gained `ToolbarLink` (a real `<a>` styled as a toolbar button) and `StatusBar`'s `aside` panel. The status bar is now 24px; at 22px its text was clipped in every Explorer-style window.
+- Windows set `body[data-window-drag]` while dragging/resizing so iframes don't swallow the pointer, and a click into an iframe focuses its window.
 - Vitest on Windows: run from an upper-case `C:\...` path. From a lower-case `c:\...` cwd every suite fails with "Vitest failed to find the runner" (two copies of the module load because of drive-letter casing).

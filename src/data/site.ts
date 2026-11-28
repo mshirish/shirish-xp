@@ -118,6 +118,55 @@ export const site = {
       link: "Go to all projects",
     },
   },
+  /** My Resume window: a PDF viewer. Versions and files are in `resume.ts`. */
+  resumePage: {
+    versionLabel: "Version:",
+    download: "Download",
+    openInNewTab: "Open in new tab",
+    frameTitle: "Resume PDF",
+    status: "Shirish Maharjan — {version} resume",
+    loading: "Opening {version} resume…",
+    missing: {
+      title: "The resume isn't available right now",
+      body: "Email me and I'll send it over.",
+      status: "File not found",
+    },
+  },
+  /** Contact Me window: an e-mail compose window. Limits match the contact API. */
+  contactPage: {
+    to: "Shirish Maharjan <mshirish2002@gmail.com>",
+    labels: { to: "To:", from: "From:", subject: "Subject:", message: "Message" },
+    placeholders: {
+      from: "Your email address",
+      subject: "Subject of your message",
+      message: "Write your message here",
+    },
+    toolbar: {
+      send: "Send Message",
+      newMessage: "New Message",
+      cut: "Cut",
+      copy: "Copy",
+      paste: "Paste",
+      linkedin: "LinkedIn",
+    },
+    status: {
+      idle: "Compose a message to Shirish",
+      sending: "Sending message…",
+      sent: "Message sent. Thanks, I'll reply by email.",
+      error: "The message could not be sent. Try again, or email mshirish2002@gmail.com.",
+      invalid: "Check the highlighted fields.",
+    },
+    errors: {
+      fromRequired: "Enter your email address.",
+      fromInvalid: "Enter a valid email address, like name@example.com.",
+      subjectRequired: "Enter a subject.",
+      subjectTooLong: "The subject can be at most {max} characters.",
+      messageRequired: "Write a message.",
+      messageTooLong: "The message can be at most {max} characters.",
+    },
+    /** Visually hidden label for the honeypot field. People never see or fill it. */
+    honeypotLabel: "Leave this field empty",
+  },
   /** Login screen copy */
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",

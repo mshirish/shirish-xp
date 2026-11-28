@@ -1,0 +1,110 @@
+/* Contact Me: an e-mail compose window. */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--window-bg);
+}
+
+.form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 6px;
+  border-top: 1px solid #fff;
+}
+
+/* To / From / Subject: right-aligned labels, fields filling the rest. */
+.headers {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 6px 6px;
+}
+
+.label {
+  min-width: 52px;
+  padding-top: 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.field,
+.message {
+  width: 100%;
+  border: 1px solid #7f9db9;
+  border-radius: 0;
+  background: #fff;
+}
+
+.field {
+  height: 25px;
+  padding: 0 6px;
+}
+
+.field::placeholder,
+.message::placeholder {
+  color: #8c8a80;
+  font-style: italic;
+}
+
+.field:focus,
+.message:focus {
+  border-color: #3c7fb1;
+  outline: none;
+}
+
+.field:focus-visible,
+.message:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: 1px;
+}
+
+.field[aria-invalid="true"],
+.message[aria-invalid="true"] {
+  border-color: #c4161c;
+  box-shadow: inset 0 0 0 1px rgb(196 22 28 / 0.25);
+}
+
+.field:disabled,
+.message:disabled {
+  background: #f5f4ee;
+  color: #6b6a60;
+}
+
+/* The fixed recipient: read-only, on the window colour, like a resolved address. */
+.to {
+  background: linear-gradient(180deg, #f4f3ee 0%, #e9e7dc 100%);
+  font-weight: 400;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.message {
+  flex: 1;
+  min-height: 80px;
+  padding: 6px 8px;
+  resize: none;
+  line-height: 1.45;
+}
+
+.error {
+  margin-top: 3px;
+  color: #b0141a;
+  font-size: 12px;
+}

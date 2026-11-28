@@ -7,6 +7,14 @@ import styles from "./Window.module.css"
 
 const actions = () => useWindowsStore.getState()
 
+// While a window is dragged or resized, iframes must not swallow the pointer (global.css).
+const setPointerBusy = () => {
+  document.body.dataset.windowDrag = ""
+}
+const clearPointerBusy = () => {
+  delete document.body.dataset.windowDrag
+}
+
 /** Luna window chrome around a lazy-loaded app. Drag by the title bar, resize from edges. */
 export function Window({ win }: { win: WindowState }) {
   const app = appsById[win.appId]
@@ -21,6 +29,17 @@ export function Window({ win }: { win: WindowState }) {
       el.focus({ preventScroll: true })
     }
   }, [active, win.minimized])
+
+  // Clicks inside an iframe (the resume PDF) never reach the window, but they blur the
+  // page and make the iframe the active element: use that to focus this window.
+  useEffect(() => {
+    const onBlur = () => {
+      const el = document.activeElement
+      if (el instanceof HTMLIFrameElement && ref.current?.contains(el)) actions().focus(win.id)
+    }
+    window.addEventListener("blur", onBlur)
+    return () => window.removeEventListener("blur", onBlur)
+  }, [win.id])
 
   const Icon = app.icon
   const Body = app.component
@@ -41,6 +60,10 @@ export function Window({ win }: { win: WindowState }) {
       disableDragging={win.maximized}
       enableResizing={!win.maximized}
       onMouseDown={() => actions().focus(win.id)}
+      onDragStart={setPointerBusy}
+      onDragStop={clearPointerBusy}
+      onResizeStart={setPointerBusy}
+      onResizeStop={clearPointerBusy}
       onDrag={(_, d) => actions().move(win.id, d.x, d.y)}
       onResize={(_, __, el, ___, pos) =>
         actions().resize(win.id, { x: pos.x, y: pos.y, w: el.offsetWidth, h: el.offsetHeight })
