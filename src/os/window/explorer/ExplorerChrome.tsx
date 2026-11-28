@@ -167,6 +167,32 @@ export function ToolbarButton({ icon, label, onClick, disabled, iconOnly }: Tool
   )
 }
 
+interface ToolbarLinkProps {
+  icon: ReactNode
+  label: string
+  href: string
+  /** Opens in a new tab (external sites, files). */
+  newTab?: boolean
+  /** Sets the `download` attribute with this file name. */
+  download?: string
+}
+
+/** A toolbar item that is a real link (external page, file download). Looks like a ToolbarButton. */
+export function ToolbarLink({ icon, label, href, newTab, download }: ToolbarLinkProps) {
+  return (
+    <a
+      className={styles.toolButton}
+      href={href}
+      download={download}
+      target={newTab ? "_blank" : undefined}
+      rel={newTab ? "noopener noreferrer" : undefined}
+    >
+      {icon}
+      <span>{label}</span>
+    </a>
+  )
+}
+
 export function ToolbarSeparator() {
   return <span className={styles.toolSeparator} aria-hidden="true" />
 }
@@ -205,10 +231,14 @@ export function AddressBar({ icon, value, onGo }: AddressBarProps) {
   )
 }
 
-export function StatusBar({ children }: { children: ReactNode }) {
+/** Status bar. `aside` adds a narrow second panel on the right (e.g. a character count). */
+export function StatusBar({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <div className={styles.statusBar} role="status">
-      <span className={styles.statusPanel}>{children}</span>
+    <div className={styles.statusBar}>
+      <span className={styles.statusPanel} role="status">
+        {children}
+      </span>
+      {aside !== undefined && <span className={styles.statusAside}>{aside}</span>}
     </div>
   )
 }

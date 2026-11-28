@@ -69,6 +69,11 @@ a {
   outline-offset: 1px;
 }
 
+/* Set by Window while dragging or resizing, so iframes don't capture the pointer. */
+body[data-window-drag] iframe {
+  pointer-events: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
