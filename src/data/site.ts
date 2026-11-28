@@ -220,6 +220,28 @@ export const site = {
       email: "Or email me at {email}.",
     },
   },
+  /** PlainSite: the one-column version for small screens, crawlers and no-JS visitors. */
+  plain: {
+    banner: "Shirish XP is best on a desktop browser.",
+    skipLink: "Skip to content",
+    nav: "Sections",
+    sections: {
+      projects: "Projects",
+      experience: "Experience",
+      education: "Education",
+      certifications: "Certifications",
+      contact: "Contact",
+      resume: "Resume",
+    },
+    project: {
+      demo: "Live demo",
+      repo: "Repo",
+      tech: "Tech",
+    },
+    credentialLink: "View credential",
+    resumeIntro: "Download my resume as a PDF:",
+    resumeLink: "{version} resume (PDF)",
+  },
   /** Login screen copy */
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",

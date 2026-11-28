@@ -10,7 +10,7 @@
 | 6 | My Projects | feat/projects | done | 2026-11-27 |
 | 7 | My Resume and Contact Me | feat/resume-contact | done | 2026-11-27 |
 | 8 | Command Prompt | feat/cmd | done | 2026-11-27 |
-| 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | | |
+| 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | done | 2026-11-27 |
 | 10 | AWS hosting | feat/infra | | |
 | 11 | Contact backend | feat/contact-api | | |
 | 12 | Polish and launch | feat/launch | | |
@@ -41,6 +41,13 @@
 - Check the Command Prompt copy in `src/data/site.ts` (`cmd`): help descriptions, `whoami` labels, error messages.
 - Command Prompt extras beyond the prompt, say if you'd rather drop them: `open projects <slug>` and `open resume <version>`, `resume <version>`, Shift+Tab cycles back, Esc clears the line. A wrong app, slug or version also plays the error sound (the prompt only named unknown commands).
 - The cmd input has no dotted focus ring; the blinking caret shows focus, as in a real console. On an empty line Tab leaves the window (so keyboard users aren't trapped); on a non-empty line it completes.
+- **Approve or decline `@axe-core/playwright`** (dev dependency). Prompt 9 asks for an axe audit, but CLAUDE.md says to ask before adding dependencies and the install was blocked. `e2e/a11y.spec.ts` is a hand-written subset of axe's serious/critical rules for now; say yes and I'll swap axe in.
+- Decide: XP-palette text on gradients is below 4.5:1 outside windows: login text on `--login-bg` (~3.9:1), clock on the tray (~3:1), taskbar button labels (~4.3:1), Start label (~3.4:1), Start menu footer (~3.9:1), inactive title bars (exempt as inactive UI). Inside windows everything checked passes. Keep for XP fidelity, or darken?
+- Start menu item subtitles went from XP's `#808080` (3.95:1) to `#6E6E6E` (5.0:1); the Explorer "Address" label from `#6B6A60` to `#5F5E55`. Check they still look right.
+- Check the PlainSite copy in `src/data/site.ts` (`plain`). PlainSite shows hero, projects, experience, education, certifications, contact and resume as listed; no skills section. Say if you want skills there too.
+- PlainSite's resume links point at `public/resume/*.pdf`, so they 404 on a deploy until the PDFs are re-exported and un-ignored.
+- `public/og.png` is a placeholder (BrandMark + name on login blue). Set `VITE_SITE_URL` at build time (Prompt 10) so `og:image`, `twitter:image` and the canonical link become absolute; link previews need that.
+- `index.html` now has a one-line inline `<script>` (marks JS as on, so the prerender stays hidden on wide screens). A Content-Security-Policy in Prompt 10 needs to allow it (hash or `'unsafe-inline'` for that script).
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
@@ -53,3 +60,5 @@
 - Windows set `body[data-window-drag]` while dragging/resizing so iframes don't swallow the pointer, and a click into an iframe focuses its window.
 - Vitest on Windows: run from an upper-case `C:\...` path. From a lower-case `c:\...` cwd every suite fails with "Vitest failed to find the runner" (two copies of the module load because of drive-letter casing).
 - Command Prompt (Prompt 8): commands are a table in `src/apps/cmd/commands.ts` (pure; side effects go through `CmdContext.open/exit`), history and Tab completion in `lineEditor.ts`. The output is a `role="log"` region named "Command Prompt output"; the input is a textbox named "Command".
+- Build is three steps (`package.json` → `build`): client build, SSR build of `src/plain/prerender.tsx` into `dist-ssr/`, then `scripts/prerender.mjs` puts PlainSite's HTML inside `#root` and deletes `dist-ssr/`. Initial JS after Prompt 9: 110 KB gzipped (budget 200 KB).
+- `src/Root.tsx` picks PlainSite (< 900px, `hooks/useViewport.ts`) or the OS. Once the OS starts it stays mounted (hidden) when the window narrows. `html[data-os]` locks page scrolling only while the OS shows.

@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["dist/**", "playwright-report/**", "test-results/**", "docs/**"],
+  "ignorePatterns": ["dist/**", "dist-ssr/**", "playwright-report/**", "test-results/**", "docs/**"],
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",

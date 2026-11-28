@@ -1,0 +1,291 @@
+/* PlainSite: one semantic column on the previous portfolio's dark tokens (as in My Projects). */
+
+.page {
+  --p-bg: #0e0e10;
+  --p-surface: #18181c;
+  --p-border: #26262c;
+  --p-border-strong: #3a3a44;
+  --p-text: #f2f2ef;
+  --p-muted: #a3a3ac;
+  --p-accent: #8f9cfa;
+  --p-font: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  min-height: 100%;
+  background: var(--p-bg);
+  color: var(--p-text);
+  font-family: var(--p-font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+.page a {
+  color: var(--p-accent);
+  text-underline-offset: 3px;
+}
+
+/* The arrow after external links: inline-block keeps the link's underline off it. */
+.page a > [aria-hidden="true"] {
+  display: inline-block;
+  margin-left: 2px;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
+.page ul {
+  list-style: none;
+  padding: 0;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--p-surface);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.banner {
+  padding: 10px 16px;
+  background: #00309c;
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+}
+
+.hero,
+.nav,
+.main,
+.footer {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+.hero {
+  padding-top: 40px;
+  padding-bottom: 24px;
+}
+
+.mark {
+  margin-bottom: 16px;
+}
+
+.name {
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.role {
+  margin-top: 4px;
+  color: var(--p-accent);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.meta,
+.note,
+.categories {
+  color: var(--p-muted);
+  font-size: 0.875rem;
+}
+
+.bio {
+  margin-top: 16px;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 16px;
+}
+
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.socialIcon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* Sticky section links; they wrap to a second row on phones rather than scroll sideways. */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--p-border);
+  background: var(--p-bg);
+}
+
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.nav a {
+  display: inline-block;
+  padding-block: 8px;
+  color: var(--p-text);
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a:hover {
+  color: var(--p-accent);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.section {
+  padding-block: 32px 8px;
+  scroll-margin-top: 88px;
+}
+
+.section h2 {
+  margin-bottom: 16px;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+.section h3 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.section h4 {
+  font-size: 1rem;
+}
+
+.project,
+.entry {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--p-border);
+  border-radius: 12px;
+  background: var(--p-surface);
+  scroll-margin-top: 96px;
+}
+
+.thumb {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  margin: -16px -16px 16px;
+  border-radius: 11px 11px 0 0;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.projectName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.draft {
+  padding: 0 8px;
+  border: 1px solid var(--p-border-strong);
+  border-radius: 999px;
+  color: var(--p-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.highlight {
+  margin-top: 8px;
+  color: var(--p-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin-block: 8px 4px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.chips li {
+  padding: 2px 10px;
+  border: 1px solid var(--p-border-strong);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.projectLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 12px;
+}
+
+.projectLinks a {
+  display: inline-block;
+  padding-block: 10px;
+}
+
+.position {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--p-border);
+}
+
+.certs {
+  display: grid;
+  gap: 16px;
+}
+
+.cert {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.cert img {
+  flex: none;
+}
+
+.certName {
+  font-weight: 600;
+}
+
+.resumes a {
+  display: inline-block;
+  padding-block: 10px;
+}
+
+.footer {
+  padding-block: 32px 40px;
+  color: var(--p-muted);
+  font-size: 0.875rem;
+}

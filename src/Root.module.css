@@ -1,0 +1,7 @@
+.os {
+  height: 100%;
+}
+
+.os[hidden] {
+  display: none;
+}
