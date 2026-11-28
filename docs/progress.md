@@ -9,7 +9,7 @@
 | 5 | About Me | feat/about | done | 2026-11-27 |
 | 6 | My Projects | feat/projects | done | 2026-11-27 |
 | 7 | My Resume and Contact Me | feat/resume-contact | done | 2026-11-27 |
-| 8 | Command Prompt | feat/cmd | | |
+| 8 | Command Prompt | feat/cmd | done | 2026-11-27 |
 | 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | | |
 | 10 | AWS hosting | feat/infra | | |
 | 11 | Contact backend | feat/contact-api | | |
@@ -38,6 +38,9 @@
 - Check the Resume and Contact Me copy in `src/data/site.ts` (`resumePage`, `contactPage`): status texts, error messages, "Message sent. Thanks, I'll reply by email."
 - Contact Me requires From, Subject and Message. Say if Subject should be optional (Prompt 11's Lambda will mirror whatever we pick).
 - Contact Me's View menu has one entry ("LinkedIn profile"); Edit, Tools and Help are greyed as in the reference. Ctrl+Enter sends.
+- Check the Command Prompt copy in `src/data/site.ts` (`cmd`): help descriptions, `whoami` labels, error messages.
+- Command Prompt extras beyond the prompt, say if you'd rather drop them: `open projects <slug>` and `open resume <version>`, `resume <version>`, Shift+Tab cycles back, Esc clears the line. A wrong app, slug or version also plays the error sound (the prompt only named unknown commands).
+- The cmd input has no dotted focus ring; the blinking caret shows focus, as in a real console. On an empty line Tab leaves the window (so keyboard users aren't trapped); on a non-empty line it completes.
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
@@ -49,3 +52,4 @@
 - Shared chrome gained `ToolbarLink` (a real `<a>` styled as a toolbar button) and `StatusBar`'s `aside` panel. The status bar is now 24px; at 22px its text was clipped in every Explorer-style window.
 - Windows set `body[data-window-drag]` while dragging/resizing so iframes don't swallow the pointer, and a click into an iframe focuses its window.
 - Vitest on Windows: run from an upper-case `C:\...` path. From a lower-case `c:\...` cwd every suite fails with "Vitest failed to find the runner" (two copies of the module load because of drive-letter casing).
+- Command Prompt (Prompt 8): commands are a table in `src/apps/cmd/commands.ts` (pure; side effects go through `CmdContext.open/exit`), history and Tab completion in `lineEditor.ts`. The output is a `role="log"` region named "Command Prompt output"; the input is a textbox named "Command".
