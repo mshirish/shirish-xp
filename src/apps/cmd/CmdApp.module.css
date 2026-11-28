@@ -1,0 +1,48 @@
+/* Command Prompt: grey text on black, one font size, the input inline after the output. */
+
+.app {
+  height: 100%;
+  min-height: 0;
+  background: #000;
+  color: #c0c0c0;
+  font-family: var(--font-terminal);
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: text;
+}
+
+.screen {
+  height: 100%;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  padding: 2px 4px;
+  scrollbar-color: #c1c1c1 #f0f0f0;
+}
+
+.line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.inputLine {
+  display: flex;
+  white-space: pre;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  caret-color: #c0c0c0;
+  outline: none;
+}
+
+.output ::selection,
+.inputLine ::selection {
+  background: #c0c0c0;
+  color: #000;
+}

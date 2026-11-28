@@ -167,6 +167,59 @@ export const site = {
     /** Visually hidden label for the honeypot field. People never see or fill it. */
     honeypotLabel: "Leave this field empty",
   },
+  /**
+   * Command Prompt. `{name}`, `{app}`, `{list}` etc. are filled in by `apps/cmd/commands.ts`.
+   * The prompt path is built from `shortName`: `C:\Users\Shirish>`.
+   */
+  cmd: {
+    banner: ["Shirish XP [Version 1.0.2026]", "(C) Shirish Maharjan. All rights reserved."],
+    inputLabel: "Command",
+    outputLabel: "Command Prompt output",
+    notRecognized: [
+      "'{name}' is not recognized as an internal or external command,",
+      "operable program or batch file.",
+    ],
+    help: {
+      intro: "Available commands:",
+      outro: "Up and Down recall commands. Tab completes names.",
+      commands: {
+        help: "Lists the available commands.",
+        whoami: "Shows who I am, what I do and where I am.",
+        projects: "Lists my projects.",
+        open: "Opens an app. Example: open projects",
+        resume: "Opens my resume. Example: resume full-stack",
+        contact: "Opens a window to send me a message.",
+        ver: "Shows the Shirish XP version.",
+        cls: "Clears the screen.",
+        exit: "Closes the Command Prompt.",
+      },
+    },
+    whoami: {
+      name: "Name",
+      role: "Role",
+      location: "Location",
+      status: "Status",
+    },
+    projects: {
+      intro: "Projects:",
+      hint: 'Type "open projects" to browse them, or "open projects <slug>" to view one.',
+    },
+    open: {
+      usage: "Usage: open <app>",
+      apps: "Apps: {list}",
+      opening: "Opening {app}...",
+      unknownApp: 'The system cannot find the app "{name}".',
+      unknownProject: 'The system cannot find the project "{name}". Type "projects" to list them.',
+    },
+    resume: {
+      opening: "Opening My Resume ({version})...",
+      unknownVersion: 'There is no resume version "{name}". Versions: {list}.',
+    },
+    contact: {
+      opening: "Opening Contact Me...",
+      email: "Or email me at {email}.",
+    },
+  },
   /** Login screen copy */
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",
