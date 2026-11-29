@@ -7,11 +7,11 @@ interface AllProgramsFlyoutProps {
   onLink: () => void
 }
 
-/** Every app, then GitHub, LinkedIn and Email. */
+/** Every Start menu app (not helpers like Image Viewer), then GitHub, LinkedIn and Email. */
 export function AllProgramsFlyout({ onLaunch, onLink }: AllProgramsFlyoutProps) {
   return (
     <div className={styles.flyout} role="menu" aria-label="All Programs" data-flyout>
-      {apps.map((app) => {
+      {apps.filter((app) => app.startMenu !== false).map((app) => {
         const Icon = app.icon
         return (
           <button

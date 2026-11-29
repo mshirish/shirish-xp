@@ -192,6 +192,7 @@ export const site = {
         ver: "Shows the Shirish XP version.",
         cls: "Clears the screen.",
         exit: "Closes the Command Prompt.",
+        wallpaper: "Lists desktop backgrounds or sets one. Example: wallpaper 3",
       },
     },
     whoami: {
@@ -215,10 +216,53 @@ export const site = {
       opening: "Opening My Resume ({version})...",
       unknownVersion: 'There is no resume version "{name}". Versions: {list}.',
     },
+    wallpaper: {
+      intro: "Desktop backgrounds:",
+      current: "(current)",
+      hint: 'Type "wallpaper <number>" to set one.',
+      set: "Desktop background changed to {title}.",
+      unknown: 'There is no background "{name}". Type "wallpaper" to list them.',
+    },
     contact: {
       opening: "Opening Contact Me...",
       email: "Or email me at {email}.",
     },
+  },
+  /** My Pictures: an Explorer folder of desktop backgrounds (src/data/wallpapers.ts). */
+  picturesPage: {
+    address: "My Pictures",
+    listLabel: "Pictures",
+    taskPaneLabel: "Picture tasks and details",
+    panes: {
+      tasks: "Picture Tasks",
+      setBackground: "Set as desktop background",
+      details: "Details",
+      title: "Title",
+      dimensions: "Dimensions",
+      credit: "Credit",
+      noSelection: "Select a picture to see its details.",
+    },
+    current: "Current",
+    /** Read after a thumbnail's title by screen readers. */
+    currentLabel: "current desktop background",
+    menu: {
+      label: "Picture",
+      open: "Open",
+      setBackground: "Set as Desktop Background",
+    },
+    status: {
+      objects: "{count} objects",
+      selected: "{title}: {width} × {height}",
+      changed: "Desktop background changed",
+    },
+  },
+  /** Image Viewer: one picture with Previous / Next and Set as Desktop Background. */
+  imageViewer: {
+    toolbarLabel: "Image Viewer toolbar",
+    previous: "Previous Image",
+    next: "Next Image",
+    setBackground: "Set as Desktop Background",
+    isBackground: "This is your desktop background",
   },
   /** PlainSite: the one-column version for small screens, crawlers and no-JS visitors. */
   plain: {

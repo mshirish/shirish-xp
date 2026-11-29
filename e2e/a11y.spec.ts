@@ -94,7 +94,7 @@ function audit(): string[] {
 
 const expectClean = async (page: Page) => expect(await page.evaluate(audit)).toEqual([])
 
-const APPS = ["About Me", "My Projects", "My Resume", "Contact Me", "Command Prompt"]
+const APPS = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt"]
 
 test("login screen", async ({ page }) => {
   await page.goto("/")
@@ -121,6 +121,20 @@ test("desktop with the Start menu, then with every app open", async ({ page }) =
     await expect(page.getByRole("dialog", { name })).toBeVisible()
   }
   await page.waitForLoadState("networkidle")
+  await expectClean(page)
+})
+
+test("My Pictures with its context menu, then the Image Viewer", async ({ page }) => {
+  await page.goto("/#/pictures")
+  await page.getByRole("button", { name: /Shirish Maharjan/ }).click()
+  const thumbs = page.getByRole("list", { name: "Pictures" }).getByRole("button")
+  await thumbs.nth(1).click({ button: "right" })
+  await expect(page.getByRole("menu", { name: "Picture" })).toBeVisible()
+  await expectClean(page)
+
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("dialog", { name: /Image Viewer$/ })).toBeVisible()
   await expectClean(page)
 })
 

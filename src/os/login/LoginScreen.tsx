@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
+import { preload } from "react-dom"
 import { AvatarPlaceholder } from "../../assets/icons/AvatarPlaceholder"
 import { site } from "../../data/site"
+import { findWallpaper, wallpaperSrcSet } from "../../data/wallpapers"
 import { useOsStore } from "../../store/os"
 import { unlockAudio } from "../sound/useSound"
 import { BrandMark } from "../brand/BrandMark"
@@ -13,6 +15,10 @@ const WELCOME_MS = 600
 export function LoginScreen() {
   const logIn = useOsStore((s) => s.logIn)
   const [welcoming, setWelcoming] = useState(false)
+
+  // Fetch the current wallpaper (only that one) while the visitor is on this screen.
+  const wallpaper = findWallpaper(useOsStore((s) => s.wallpaperId))
+  preload(wallpaper.src1920, { as: "image", imageSrcSet: wallpaperSrcSet(wallpaper), fetchPriority: "low" })
 
   useEffect(() => {
     if (!welcoming) return

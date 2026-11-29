@@ -12,66 +12,6 @@
   border-top: 1px solid #fff;
 }
 
-/* Left task pane */
-.taskPane {
-  flex: none;
-  width: 200px;
-  overflow: auto;
-  padding: 12px 10px;
-  background: linear-gradient(180deg, #7ba2e7 0%, #6375d6 100%);
-}
-
-.box + .box {
-  margin-top: 12px;
-}
-
-.boxHeading {
-  font-size: inherit;
-}
-
-.boxToggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 25px;
-  padding: 0 4px 0 10px;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(90deg, #fff 0%, #c6d3f7 100%);
-  color: #215dc6;
-  font-weight: 700;
-  text-align: left;
-}
-
-.boxToggle:hover {
-  color: #428eff;
-}
-
-.special .boxToggle {
-  background: linear-gradient(90deg, #0c4ccf 0%, #2a6fe0 100%);
-  color: #fff;
-}
-
-.special .boxToggle:hover {
-  color: #c6d3f7;
-}
-
-.boxToggle:focus-visible {
-  outline: 1px dotted currentColor;
-  outline-offset: -3px;
-}
-
-.boxBody {
-  padding: 9px 10px 10px;
-  border: 1px solid #fff;
-  border-top: 0;
-  background: #d6dff7;
-}
-
-.special .boxBody {
-  background: #eff3ff;
-}
-
 .list {
   display: flex;
   flex-direction: column;

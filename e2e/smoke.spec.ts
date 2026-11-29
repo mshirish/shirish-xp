@@ -46,7 +46,7 @@ test("clicks through boot → login → desktop → shutdown → boot", async ({
 test("desktop icons: click selects, double-click opens, Enter opens", async ({ page }) => {
   await logIn(page)
   const desktop = page.getByRole("group", { name: "Desktop" })
-  const names = ["About Me", "My Projects", "My Resume", "Contact Me", "Command Prompt"]
+  const names = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt"]
   await expect(desktop.getByRole("button")).toHaveCount(names.length)
   for (const [i, name] of names.entries()) {
     await expect(desktop.getByRole("button").nth(i)).toHaveAccessibleName(name)
@@ -91,6 +91,7 @@ test("Start menu: keyboard, All Programs flyout, Esc and outside click", async (
     "About Me",
     "My Projects",
     "My Resume",
+    "My Pictures",
     "Contact Me",
     "Command Prompt",
     "GitHub",
@@ -98,9 +99,7 @@ test("Start menu: keyboard, All Programs flyout, Esc and outside click", async (
     "Email",
   ])
   await expect(flyout.getByRole("menuitem").first()).toBeFocused()
-  await page.keyboard.press("ArrowDown")
-  await page.keyboard.press("ArrowDown")
-  await page.keyboard.press("ArrowDown")
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown")
   await page.keyboard.press("Enter")
   await expect(page.getByRole("dialog", { name: "Contact Me" })).toBeVisible()
   await expect(startMenu(page)).toHaveCount(0)

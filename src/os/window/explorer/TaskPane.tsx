@@ -1,6 +1,15 @@
 import { useId, type ReactNode } from "react"
-import { ChevronCircleIcon } from "../../assets/icons/ChevronCircleIcon"
-import styles from "./AboutApp.module.css"
+import { ChevronCircleIcon } from "../../../assets/icons/ChevronCircleIcon"
+import styles from "./TaskPane.module.css"
+
+/** The blue left column of an Explorer window. Holds TaskBoxes. */
+export function TaskPane({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <nav className={styles.taskPane} aria-label={label}>
+      {children}
+    </nav>
+  )
+}
 
 interface TaskBoxProps {
   title: string
@@ -11,7 +20,7 @@ interface TaskBoxProps {
   children: ReactNode
 }
 
-/** A collapsible blue box in the left task pane. */
+/** A collapsible box in the task pane. */
 export function TaskBox({ title, open, onToggle, special, children }: TaskBoxProps) {
   const bodyId = useId()
   return (

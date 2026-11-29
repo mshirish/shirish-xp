@@ -32,6 +32,11 @@ test-results/
 blob-report/
 playwright/.cache/
 
+# Wallpaper sources (npm run wallpapers turns them into the committed .webp files)
+src/assets/wallpaper/*.jpg
+src/assets/wallpaper/*.jpeg
+src/assets/wallpaper/*.png
+
 # Resume PDFs
 # temporary: re-export without phone number, then remove this line.
 public/resume/*.pdf

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react"
 import { site } from "../../data/site"
 import { playSound } from "../../os/sound/useSound"
+import { useOsStore } from "../../store/os"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
 import { PROMPT, runCommand, type CmdContext } from "./commands"
@@ -51,7 +52,12 @@ export default function CmdApp({ windowId }: AppProps) {
 
   const submit = () => {
     const { open, close } = useWindowsStore.getState()
-    const ctx: CmdContext = { open: (appId, args) => open(appId, args), exit: () => close(windowId) }
+    const ctx: CmdContext = {
+      open: (appId, args) => open(appId, args),
+      exit: () => close(windowId),
+      wallpaperId: () => useOsStore.getState().wallpaperId,
+      setWallpaper: (id) => useOsStore.getState().setWallpaper(id),
+    }
     const result = runCommand(input, ctx)
     if (result.error) playSound("error")
     history.current = pushHistory(history.current, input)

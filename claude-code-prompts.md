@@ -139,6 +139,25 @@ Run these in order, one per session. Start each in a fresh Claude Code session f
 
 ---
 
+## Prompt 9b — My Pictures and desktop backgrounds
+
+> Read CLAUDE.md fully first. Before writing code: add this prompt here and a row to docs/progress.md; update CLAUDE.md (registry ids "pictures" and "imageviewer", My Pictures and Image Viewer under Apps, My Pictures in the Start menu right column above About Me, the wallpaper rules under Performance). `sharp` is approved as a dev dependency for the image script.
+>
+> Source images are numbered `NN-<id>.jpg|png` (first = default). They live in `src/assets/wallpaper/` and are git-ignored (the prompt first said `wallpapers-src/`; Shirish kept them where they were).
+>
+> 1. Image pipeline: `scripts/wallpapers.mjs` (sharp) → `<id>-1920.webp` (≤ 400 KB), `<id>-3840.webp` (≤ 900 KB) and `<id>-thumb.webp` (480px, ≤ 40 KB). Commit only the outputs. npm script `wallpapers`.
+> 2. Data: `src/data/wallpapers.ts`: id, title, width, height, credit (optional), the three imports. Default = first entry.
+> 3. State: `wallpaperId` in `src/store/os.ts` with `setWallpaper(id)`, persisted in localStorage inside try/catch; an unknown or missing id falls back to the default. The desktop uses CSS `image-set()` with 1920/3840, cover, centred. 300 ms crossfade (instant under reduced motion). Preload only the current wallpaper.
+> 4. My Pictures (id "pictures", singleton, desktop icon, our own SVG: yellow folder with a photo): Explorer layout like About Me (Back, Forward, address "My Pictures", status bar); task pane "Picture Tasks" (Set as desktop background, disabled until a picture is selected; no slide show) and "Details" (title, dimensions, credit); Thumbnails view, 160px thumbnails in a white frame with the title below, "Current" badge. Click selects, double-click or Enter opens the Image Viewer, right-click or Shift+F10 opens a context menu (Open, Set as Desktop Background). After setting: status "Desktop background changed" and the badge moves.
+> 5. Image Viewer (id "imageviewer", not on desktop, args `{ wallpaperId }`): picture fitted on light grey, bottom toolbar Previous, Next, Set as Desktop Background; window title "<title> - Image Viewer"; arrow keys previous/next.
+> 6. Command Prompt: `wallpaper` (numbers and titles, marks the current one) and `wallpaper <number>`. Update help. Unit tests.
+> 7. Deep link `#/pictures`.
+> 8. Tests: Vitest for setWallpaper, persistence and fallback. Playwright: open My Pictures, set the 3rd picture via right-click, reload, log in, expect the 3rd as the background.
+>
+> Accessibility per CLAUDE.md. Screenshots in `docs/screens/prompt-9b/`.
+
+---
+
 ## Prompt 10 — AWS hosting (Terraform + deploy)
 
 > Read CLAUDE.md → Infrastructure and deploy.
