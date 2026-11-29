@@ -60,7 +60,7 @@ describe("completions", () => {
 
   it("completes app ids after open", () => {
     expect(completions("open ")).toEqual(apps.map((a) => `open ${a.id}`))
-    expect(completions("open p")).toEqual(["open projects"])
+    expect(completions("open p")).toEqual(["open projects", "open pictures"])
     expect(completions("open c")).toEqual(["open contact", "open cmd"])
   })
 

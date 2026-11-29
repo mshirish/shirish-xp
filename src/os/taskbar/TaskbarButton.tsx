@@ -1,4 +1,4 @@
-import { appsById } from "../../apps/registry"
+import { appsById, windowTitle } from "../../apps/registry"
 import { useWindowsStore, type WindowState } from "../../store/windows"
 import styles from "./Taskbar.module.css"
 
@@ -8,17 +8,18 @@ export function TaskbarButton({ win }: { win: WindowState }) {
   const taskbarClick = useWindowsStore((s) => s.taskbarClick)
   const app = appsById[win.appId]
   const Icon = app.icon
+  const title = windowTitle(app, win.args)
 
   return (
     <button
       type="button"
       className={styles.task}
       aria-pressed={active}
-      title={app.title}
+      title={title}
       onClick={() => taskbarClick(win.id)}
     >
       <Icon size={16} className={styles.taskIcon} />
-      <span className={styles.taskLabel}>{app.title}</span>
+      <span className={styles.taskLabel}>{title}</span>
     </button>
   )
 }

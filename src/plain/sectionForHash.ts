@@ -2,7 +2,8 @@ import { parseHash } from "../hooks/hashRoute"
 
 /**
  * The PlainSite element a deep link points at, so `#/projects/devpilot` on a phone
- * scrolls to that project instead of opening a window. Null when there's nothing to scroll to.
+ * scrolls to that project instead of opening a window. Null when there's nothing to scroll to
+ * (About Me is the hero at the top; the OS-only apps have no section).
  */
 export function sectionForHash(hash: string): string | null {
   const route = parseHash(hash)
@@ -16,6 +17,8 @@ export function sectionForHash(hash: string): string | null {
       return "contact"
     case "about":
     case "cmd":
+    case "pictures":
+    case "imageviewer":
       return null
   }
 }

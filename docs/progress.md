@@ -11,6 +11,7 @@
 | 7 | My Resume and Contact Me | feat/resume-contact | done | 2026-11-27 |
 | 8 | Command Prompt | feat/cmd | done | 2026-11-27 |
 | 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | done | 2026-11-27 |
+| 9b | My Pictures and desktop backgrounds | feat/pictures | done | 2026-11-28 |
 | 10 | AWS hosting | feat/infra | | |
 | 11 | Contact backend | feat/contact-api | | |
 | 12 | Polish and launch | feat/launch | | |
@@ -48,6 +49,11 @@
 - PlainSite's resume links point at `public/resume/*.pdf`, so they 404 on a deploy until the PDFs are re-exported and un-ignored.
 - `public/og.png` is a placeholder (BrandMark + name on login blue). Set `VITE_SITE_URL` at build time (Prompt 10) so `og:image`, `twitter:image` and the canonical link become absolute; link previews need that.
 - `index.html` now has a one-line inline `<script>` (marks JS as on, so the prerender stays hidden on wide screens). A Content-Security-Policy in Prompt 10 needs to allow it (hash or `'unsafe-inline'` for that script).
+- Wallpapers 01, 02 and 05 are the Bliss photo or built on it (02 adds the Windows 11 bloom, 05 the Halo ring); 03 looks like a filtered copy of XP's "Autumn" sample. You approved using them (2026-11-28), and CLAUDE.md now records that exception. They're public once deployed; swap them any time by replacing the sources and running `npm run wallpapers`.
+- Check the wallpaper titles in `src/data/wallpapers.ts`: Default, Night Bloom (file `02-windows-11`; renamed so the UI never says "Windows"), Autumn, Green Field, Halo.
+- Check the My Pictures, Image Viewer and cmd `wallpaper` copy in `src/data/site.ts` (`picturesPage`, `imageViewer`, `cmd.wallpaper`).
+- Green Field's source is 2560×1440, so its "3840" file is 2560 wide (not upscaled). A 3840 source would look sharper on 4K screens.
+- My Pictures' View menu is greyed (Thumbnails is the only view) and there's no slide show, as the prompt said.
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
@@ -62,3 +68,5 @@
 - Command Prompt (Prompt 8): commands are a table in `src/apps/cmd/commands.ts` (pure; side effects go through `CmdContext.open/exit`), history and Tab completion in `lineEditor.ts`. The output is a `role="log"` region named "Command Prompt output"; the input is a textbox named "Command".
 - Build is three steps (`package.json` → `build`): client build, SSR build of `src/plain/prerender.tsx` into `dist-ssr/`, then `scripts/prerender.mjs` puts PlainSite's HTML inside `#root` and deletes `dist-ssr/`. Initial JS after Prompt 9: 110 KB gzipped (budget 200 KB).
 - `src/Root.tsx` picks PlainSite (< 900px, `hooks/useViewport.ts`) or the OS. Once the OS starts it stays mounted (hidden) when the window narrows. `html[data-os]` locks page scrolling only while the OS shows.
+- Wallpapers: `npm run wallpapers` (sharp) regenerates the `.webp` files from the git-ignored `src/assets/wallpaper/NN-<id>.*` sources. State is `wallpaperId` / `setWallpaper` in `store/os.ts`; the desktop layer exposes `data-wallpaper-id` for tests.
+- Shared Explorer pieces now include `TaskPane`/`TaskBox` (moved from About Me) and `ContextMenu` in `src/os/window/explorer/`. Apps can set `windowTitle(args)` in the registry for a dynamic title bar and taskbar label.

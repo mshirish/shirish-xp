@@ -15,7 +15,7 @@ import styles from "./StartMenu.module.css"
 /** Recent items in the order CLAUDE.md → Flow 5 lists them. */
 const RECENT_ORDER: AppId[] = ["about", "cmd", "resume"]
 /** Apps under the links in the right column. */
-const RIGHT_APPS: AppId[] = ["about", "resume"]
+const RIGHT_APPS: AppId[] = ["pictures", "about", "resume"]
 
 const MAIN_ITEMS = "[data-main] [role=menuitem]"
 const FLYOUT_ITEMS = "[data-flyout] [role=menuitem]"

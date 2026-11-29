@@ -19,10 +19,10 @@ import {
   ToolbarSeparator,
   type MenuDef,
 } from "../../os/window/explorer/ExplorerChrome"
+import { TaskBox, TaskPane } from "../../os/window/explorer/TaskPane"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
 import styles from "./AboutApp.module.css"
-import { TaskBox } from "./TaskBox"
 
 type PaneId = "social" | "skills" | "certifications"
 const ALL_OPEN: Record<PaneId, boolean> = { social: true, skills: true, certifications: true }
@@ -63,7 +63,7 @@ export default function AboutApp({ windowId }: AppProps) {
       <AddressBar icon={<AboutIcon size={16} />} value={copy.address} />
 
       <div className={styles.content}>
-        <nav className={styles.taskPane} aria-label="About Me details">
+        <TaskPane label="About Me details">
           <TaskBox title={copy.panes.social} open={panes.social} onToggle={() => toggle("social")} special>
             <ul className={styles.list}>
               {links.map(({ id, label, href, icon: Icon, color }) => (
@@ -116,7 +116,7 @@ export default function AboutApp({ windowId }: AppProps) {
               ))}
             </ul>
           </TaskBox>
-        </nav>
+        </TaskPane>
 
         <div className={styles.pageFrame}>
           <AboutIcon size={360} className={styles.watermark} />

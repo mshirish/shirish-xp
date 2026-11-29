@@ -11,6 +11,7 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 ## Non-negotiables
 
 - **Original assets only.** No Microsoft logos or the four-colour flag, no "Windows" in the UI, no Bliss photo, no icon, cursor or sound files ripped from Windows or other sites. Icons are drawn by us as SVG components. Sounds are CC0 or self-made, with credits in `src/assets/sounds/CREDITS.md`.
+  - **Exception, approved by Shirish on 2026-11-28:** the desktop wallpapers in `src/assets/wallpaper/` may include the Bliss photo and composites built on it (e.g. with the Windows 11 bloom or the Halo ring). They are Shirish's choice and need no credit. Their titles in the UI still never say "Windows".
 - **Brand mark** comes from `src/os/brand/BrandMark.tsx`. Until the final logo lands it renders a placeholder. Never inline the logo anywhere else.
 - **All copy lives in `src/data/`.** Components never hardcode portfolio copy. OS chrome labels ("Start", "Log Off", menu names) may live in components.
 - **Keep it simple and real.** v1 is a basic but convincing XP experience. No games, no Paint, no media player, no easter eggs until asked.
@@ -24,6 +25,7 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 - **react-rnd** for window drag and resize.
 - No router: **hash deep links** (`#/projects/devpilot`) open windows. Hash routing also means S3 needs no SPA rewrites.
 - Vitest (unit, store logic), Playwright (e2e smoke), oxlint.
+- `sharp` (dev only) for `npm run wallpapers` (`scripts/wallpapers.mjs`).
 - react-icons, only for tech and social brand icons referenced from `src/data` (as in the old site's `skills.ts`). OS icons are always our own SVGs.
 - Fonts: UI uses the system stack `Tahoma, Verdana, "Segoe UI", sans-serif` (Tahoma ships on Windows and macOS). Wordmark uses **Libre Franklin 900 italic**, self-hosted via `@fontsource/libre-franklin`. Terminal uses `"Lucida Console", Consolas, "Courier New", monospace`.
 
@@ -43,10 +45,10 @@ src/
     sound/                useSound, sound registry
   apps/
     registry.ts           the one list of apps
-    about/ projects/ resume/ contact/ cmd/
+    about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/
   plain/                  PlainSite: small-screen + SEO version
   store/                  windows.ts, os.ts
-  data/                   site, projects, experience, education, certifications, skills, links
+  data/                   site, projects, experience, education, certifications, skills, links, wallpapers
   assets/                 icons/ (SVG components), wallpaper/, sounds/, projects/, certifications/
   hooks/                  useHashRoute, useReducedMotion, useViewport
   styles/                 tokens.css, global.css
@@ -61,8 +63,9 @@ Every app is one entry in `src/apps/registry.ts`:
 
 ```ts
 interface AppDef {
-  id: "about" | "projects" | "resume" | "contact" | "cmd"
+  id: "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "imageviewer"
   title: string                  // window title and taskbar label
+  windowTitle?: (args?) => string // optional, title from args ("Autumn - Image Viewer")
   icon: IconComponent            // renders at 16, 32 and 48 px
   component: LazyExoticComponent<ComponentType<AppProps>>  // React.lazy
   defaultSize: { w: number; h: number }
@@ -93,10 +96,10 @@ State per window: `id, appId, args, x, y, w, h, z, minimized, maximized, restore
 
 1. **Boot** (~1.5s): black screen, BrandMark + Wordmark centred, marquee progress bar (three blue blocks sliding in a rounded track). Click or any key skips. `prefers-reduced-motion` skips it.
 2. **Login** (every load): Luna login layout from the reference. Left: BrandMark, Wordmark, "To begin, click on Shirish Maharjan to log in". Right: user tile (avatar, name, role). A vertical divider between, dark blue bars top and bottom, footer hint text. Clicking the tile shows "Welcome" for ~600ms, then the desktop.
-3. **Desktop**: wallpaper, icons in a left column (About Me, My Projects, My Resume, Contact Me, Command Prompt). Mouse: single click selects, double click opens. Touch or keyboard: Enter or one tap opens. Clicking empty desktop clears the selection.
+3. **Desktop**: wallpaper, icons in a left column (About Me, My Projects, My Resume, My Pictures, Contact Me, Command Prompt). Mouse: single click selects, double click opens. Touch or keyboard: Enter or one tap opens. Clicking empty desktop clears the selection.
 4. **Welcome balloon** from the tray, once per session, 2s after the desktop appears: "Welcome to Shirish XP" + a link that opens About Me. Auto-hides after 10s, closable.
-5. **Start menu**. Header: avatar + name. Left column: pinned (My Projects, Contact Me), separator, recent (About Me, Command Prompt, My Resume), "All Programs ▸" flyout listing every app plus GitHub, LinkedIn, Email. Right column (light blue): GitHub, LinkedIn, Email, separator, About Me, My Resume. Footer: **Log Off** (back to login) and **Shut Down** (shutdown screen: "It is now safe to close this tab." + Restart). Esc or an outside click closes it.
-6. **Deep links**: `#/about`, `#/projects`, `#/projects/<slug>`, `#/resume`, `#/contact`, `#/cmd`. A deep link still shows login but skips boot, then opens that window on the desktop. Opening or focusing a window updates the hash; closing the last window clears it.
+5. **Start menu**. Header: avatar + name. Left column: pinned (My Projects, Contact Me), separator, recent (About Me, Command Prompt, My Resume), "All Programs ▸" flyout listing every Start menu app (not Image Viewer) plus GitHub, LinkedIn, Email. Right column (light blue): GitHub, LinkedIn, Email, separator, My Pictures, About Me, My Resume. Footer: **Log Off** (back to login) and **Shut Down** (shutdown screen: "It is now safe to close this tab." + Restart). Esc or an outside click closes it.
+6. **Deep links**: `#/about`, `#/projects`, `#/projects/<slug>`, `#/resume`, `#/pictures`, `#/contact`, `#/cmd`. A deep link still shows login but skips boot, then opens that window on the desktop. Opening or focusing a window updates the hash; closing the last window clears it.
 
 ## Design tokens (`src/styles/tokens.css`)
 
@@ -145,7 +148,11 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 **Contact Me** — Outlook-Express-style compose window as in the reference. To (fixed: Shirish Maharjan), From (visitor email), Subject, Message; Send Message toolbar button; LinkedIn button. Client validation, a hidden honeypot field, limits (subject 150, message 5000 chars). POSTs JSON to `import.meta.env.VITE_CONTACT_API_URL`. Status bar shows sending / sent / error. Without the env var (dev), it uses a mock that resolves after 800ms.
 
-**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `apps/cmd/commands.ts` with unit tests.
+**My Pictures** — Explorer layout like About Me: menu bar, toolbar (Back, Forward, greyed), address bar "My Pictures", status bar ("5 objects", the selected picture's size, "Desktop background changed"). Task pane: "Picture Tasks" (Set as desktop background, disabled until a picture is selected) and "Details" (title, dimensions, credit). Main area: white Thumbnails view, 160px pictures in a white frame with the title below; the current wallpaper has a "Current" badge. Click selects, double-click or Enter opens Image Viewer, arrows move, right-click or Shift+F10 opens a context menu (**Open** bold, Set as Desktop Background). Thumbnails are buttons named by title (", current desktop background" on the current one).
+
+**Image Viewer** — not on the desktop or in All Programs; opened with `{ wallpaperId }` (none = current wallpaper). Picture fitted on light grey, bottom toolbar with Previous, Next and Set as Desktop Background (disabled when it already is). Window title "<title> - Image Viewer". Arrow keys go previous/next and wrap.
+
+**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `wallpaper` (lists numbered backgrounds, marks the current one), `wallpaper <number>` (sets it), `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `apps/cmd/commands.ts` with unit tests.
 
 ## Sound
 
@@ -168,7 +175,11 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 ## Performance
 
 - Each app is `React.lazy`; the shell must not import app code.
-- Initial JS ≤ 200KB gzipped. Images WebP with width/height set; videos `preload="none"` with a poster. Wallpaper ≤ 400KB, served as WebP/AVIF.
+- Initial JS ≤ 200KB gzipped. Images WebP with width/height set; videos `preload="none"` with a poster. Wallpapers:
+  - Sources are `src/assets/wallpaper/NN-<id>.jpg|png` (git-ignored; `01` is the default). `npm run wallpapers` writes `<id>-1920.webp` (≤ 400KB), `<id>-3840.webp` (≤ 900KB, never upscaled) and `<id>-thumb.webp` (480px, ≤ 40KB). Commit only the `.webp` outputs; list them in `src/data/wallpapers.ts`.
+  - The desktop uses CSS `image-set()` (1920 at 1x, 3840 at 2x), `background-size: cover`, centred, and crossfades 300ms on change (instant under reduced motion).
+  - Only the current wallpaper loads (preloaded on the login screen); others load on demand (thumbnails in My Pictures, full size in Image Viewer).
+  - The choice is saved in localStorage (`shirish-xp:wallpaper`) inside try/catch; an unknown or missing id falls back to the default.
 - Lighthouse (desktop) ≥ 90 for performance and accessibility on the deployed site.
 
 ## Data

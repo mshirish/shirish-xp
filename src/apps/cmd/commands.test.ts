@@ -2,11 +2,17 @@ import { describe, expect, it, vi } from "vitest"
 import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
+import { wallpapers } from "../../data/wallpapers"
 import { apps } from "../registry"
 import { commandNames, fill, parse, PROMPT, runCommand, type CmdContext } from "./commands"
 
 function setup() {
-  const ctx = { open: vi.fn(), exit: vi.fn() } satisfies CmdContext
+  const ctx = {
+    open: vi.fn(),
+    exit: vi.fn(),
+    wallpaperId: vi.fn(() => wallpapers[0]!.id),
+    setWallpaper: vi.fn(),
+  } satisfies CmdContext
   const run = (input: string) => runCommand(input, ctx)
   return { ctx, run }
 }
@@ -26,7 +32,7 @@ describe("parse and helpers", () => {
   })
 
   it("has exactly the v1 commands", () => {
-    expect(commandNames).toEqual(["help", "whoami", "projects", "open", "resume", "contact", "ver", "cls", "exit"])
+    expect(commandNames).toEqual(["help", "whoami", "projects", "open", "resume", "contact", "wallpaper", "ver", "cls", "exit"])
   })
 })
 
@@ -201,6 +207,38 @@ describe("contact", () => {
     const result = run("contact")
     expect(ctx.open).toHaveBeenCalledWith("contact")
     expect(result.lines.join("\n")).toContain("mshirish2002@gmail.com")
+  })
+})
+
+describe("wallpaper", () => {
+  it("lists every background by number and marks the current one", () => {
+    const { run, ctx } = setup()
+    ctx.wallpaperId.mockReturnValue(wallpapers[1]!.id)
+    const { lines, error } = run("wallpaper")
+    expect(error).toBeUndefined()
+    expect(lines[0]).toBe(site.cmd.wallpaper.intro)
+    for (const [i, w] of wallpapers.entries()) {
+      const line = lines.find((l) => l.trimStart().startsWith(`${i + 1} `))
+      expect(line, w.title).toContain(w.title)
+      expect(line!.endsWith(site.cmd.wallpaper.current)).toBe(i === 1)
+    }
+    expect(lines.at(-1)).toBe(site.cmd.wallpaper.hint)
+    expect(ctx.setWallpaper).not.toHaveBeenCalled()
+  })
+
+  it("sets a background by its number", () => {
+    const { run, ctx } = setup()
+    const third = wallpapers[2]!
+    expect(run("wallpaper 3")).toEqual({ lines: [fill(site.cmd.wallpaper.set, { title: third.title })] })
+    expect(ctx.setWallpaper).toHaveBeenCalledWith(third.id)
+  })
+
+  it.each(["0", String(wallpapers.length + 1), "two", "-1", "1.5"])("rejects %s with an error", (arg) => {
+    const { run, ctx } = setup()
+    const result = run(`wallpaper ${arg}`)
+    expect(result.error).toBe(true)
+    expect(result.lines).toEqual([fill(site.cmd.wallpaper.unknown, { name: arg })])
+    expect(ctx.setWallpaper).not.toHaveBeenCalled()
   })
 })
 

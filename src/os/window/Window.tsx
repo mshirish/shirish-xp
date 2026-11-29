@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useId, useRef } from "react"
 import { Rnd } from "react-rnd"
-import { appsById } from "../../apps/registry"
+import { appsById, windowTitle } from "../../apps/registry"
 import { useWindowsStore, type WindowState } from "../../store/windows"
 import { WindowControls } from "./controls"
 import styles from "./Window.module.css"
@@ -82,7 +82,7 @@ export function Window({ win }: { win: WindowState }) {
         <header className={styles.titleBar} onDoubleClick={() => actions().toggleMaximize(win.id)}>
           <Icon size={16} className={styles.icon} />
           <h2 id={titleId} className={styles.title}>
-            {app.title}
+            {windowTitle(app, win.args)}
           </h2>
           <WindowControls
             maximized={win.maximized}

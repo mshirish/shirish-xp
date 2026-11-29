@@ -1,77 +1,50 @@
+import { useEffect, useState, type CSSProperties } from "react"
+import { findWallpaper as byId, type Wallpaper as WallpaperDef } from "../../data/wallpapers"
+import { useOsStore } from "../../store/os"
 import styles from "./Wallpaper.module.css"
 
+const layerStyle = (w: WallpaperDef): CSSProperties => ({
+  backgroundImage: `image-set(url("${w.src1920}") 1x, url("${w.src3840}") 2x)`,
+})
+
+/** The file image-set will pick on this screen, so the crossfade can wait for it to decode. */
+const pick = (w: WallpaperDef) => (window.devicePixelRatio > 1 ? w.src3840 : w.src1920)
+
 /**
- * Placeholder wallpaper: blue sky, soft clouds, one rolling green hill.
- * The real WebP/AVIF image from src/assets/wallpaper replaces this later.
+ * The desktop background. Only the current wallpaper is loaded; a new one fades in
+ * over the old (300ms, instant with reduced motion) once its file has decoded.
  */
 export function Wallpaper() {
+  const wallpaperId = useOsStore((s) => s.wallpaperId)
+  // Bottom to top. Usually one layer; two while a new wallpaper fades in.
+  const [layers, setLayers] = useState<string[]>(() => [wallpaperId])
+  const top = layers.at(-1)
+
+  useEffect(() => {
+    if (wallpaperId === top) return
+    let cancelled = false
+    const img = new Image()
+    img.src = pick(byId(wallpaperId))
+    const show = () => {
+      if (!cancelled) setLayers((current) => [...current.filter((id) => id !== wallpaperId), wallpaperId])
+    }
+    img.decode().then(show, show)
+    return () => {
+      cancelled = true
+    }
+  }, [wallpaperId, top])
+
   return (
-    <svg
-      className={styles.wallpaper}
-      data-wallpaper
-      viewBox="0 0 1600 1000"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <linearGradient id="wp-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1F5FCF" />
-          <stop offset="0.45" stopColor="#4C8FE6" />
-          <stop offset="0.75" stopColor="#9CC8F5" />
-          <stop offset="1" stopColor="#D8ECFC" />
-        </linearGradient>
-        <linearGradient id="wp-hill" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#7FD155" />
-          <stop offset="0.35" stopColor="#4DAA2E" />
-          <stop offset="1" stopColor="#21701A" />
-        </linearGradient>
-        <radialGradient id="wp-sheen" cx="0.3" cy="0.15" r="0.6">
-          <stop offset="0" stopColor="#E9FFB8" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#E9FFB8" stopOpacity="0" />
-        </radialGradient>
-        <filter id="wp-soft" x="-30%" y="-60%" width="160%" height="220%">
-          <feGaussianBlur stdDeviation="14" />
-        </filter>
-        <filter id="wp-wisp" x="-30%" y="-200%" width="160%" height="500%">
-          <feGaussianBlur stdDeviation="22" />
-        </filter>
-      </defs>
-
-      <rect width="1600" height="1000" fill="url(#wp-sky)" />
-
-      {/* High wisps */}
-      <g fill="#FFFFFF" opacity="0.5" filter="url(#wp-wisp)">
-        <ellipse cx="380" cy="130" rx="300" ry="26" transform="rotate(-8 380 130)" />
-        <ellipse cx="1180" cy="90" rx="260" ry="20" transform="rotate(6 1180 90)" />
-      </g>
-
-      {/* Soft cumulus clouds */}
-      <g fill="#FFFFFF" filter="url(#wp-soft)">
-        <g opacity="0.92">
-          <ellipse cx="1180" cy="420" rx="110" ry="46" />
-          <ellipse cx="1250" cy="395" rx="80" ry="52" />
-          <ellipse cx="1320" cy="425" rx="95" ry="40" />
-        </g>
-        <g opacity="0.8">
-          <ellipse cx="1480" cy="470" rx="90" ry="34" />
-          <ellipse cx="1535" cy="450" rx="60" ry="38" />
-        </g>
-        <g opacity="0.7">
-          <ellipse cx="180" cy="330" rx="120" ry="34" />
-          <ellipse cx="250" cy="310" rx="70" ry="36" />
-        </g>
-      </g>
-
-      {/* The hill */}
-      <path
-        d="M0 560 C 260 420, 520 400, 760 470 S 1260 620, 1600 590 L 1600 1000 L 0 1000 Z"
-        fill="url(#wp-hill)"
-      />
-      <path
-        d="M0 560 C 260 420, 520 400, 760 470 S 1260 620, 1600 590 L 1600 1000 L 0 1000 Z"
-        fill="url(#wp-sheen)"
-      />
-    </svg>
+    <div className={styles.wallpaper} data-wallpaper data-wallpaper-id={top} aria-hidden="true">
+      {layers.map((id, i) => (
+        <div
+          key={id}
+          className={i === 0 ? styles.layer : `${styles.layer} ${styles.fadeIn}`}
+          style={layerStyle(byId(id))}
+          // Once the new layer is fully in, drop the ones under it.
+          onAnimationEnd={() => setLayers((current) => current.slice(current.indexOf(id)))}
+        />
+      ))}
+    </div>
   )
 }

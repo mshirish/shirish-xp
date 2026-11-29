@@ -1,6 +1,7 @@
 import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
+import { wallpapers } from "../../data/wallpapers"
 import { apps, appsById, isAppId, type AppArgs, type AppId } from "../registry"
 
 const copy = site.cmd
@@ -10,6 +11,9 @@ export interface CmdContext {
   open: (appId: AppId, args?: AppArgs) => void
   /** Close this Command Prompt window. */
   exit: () => void
+  /** The current desktop background's id. */
+  wallpaperId: () => string
+  setWallpaper: (id: string) => void
 }
 
 export interface CmdResult {
@@ -123,6 +127,25 @@ export const commands: Command[] = [
     run: (_args, ctx) => {
       ctx.open("contact")
       return ok(copy.contact.opening, fill(copy.contact.email, { email: site.email }))
+    },
+  },
+  {
+    name: "wallpaper",
+    description: descriptions.wallpaper,
+    run: ([number], ctx) => {
+      const w = copy.wallpaper
+      if (!number) {
+        const current = ctx.wallpaperId()
+        const rows = wallpapers.map((wp, i): [string, string] => [
+          `  ${i + 1}`,
+          wp.id === current ? `${wp.title} ${w.current}` : wp.title,
+        ])
+        return ok(w.intro, "", ...columns(rows, 3), "", w.hint)
+      }
+      const picked = /^\d+$/.test(number) ? wallpapers[Number(number) - 1] : undefined
+      if (!picked) return fail(fill(w.unknown, { name: number }))
+      ctx.setWallpaper(picked.id)
+      return ok(fill(w.set, { title: picked.title }))
     },
   },
   {

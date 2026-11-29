@@ -2,11 +2,15 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react"
 import { AboutIcon } from "../assets/icons/AboutIcon"
 import { CmdIcon } from "../assets/icons/CmdIcon"
 import { ContactIcon } from "../assets/icons/ContactIcon"
+import { ImageViewerIcon } from "../assets/icons/ImageViewerIcon"
+import { PicturesIcon } from "../assets/icons/PicturesIcon"
 import { ProjectsIcon } from "../assets/icons/ProjectsIcon"
 import { ResumeIcon } from "../assets/icons/ResumeIcon"
 import type { IconProps } from "../assets/icons/types"
+import { findWallpaper } from "../data/wallpapers"
+import { useOsStore } from "../store/os"
 
-export type AppId = "about" | "projects" | "resume" | "contact" | "cmd"
+export type AppId = "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "imageviewer"
 
 /** Free-form window arguments, e.g. `{ slug: "devpilot" }` for a project page. */
 export type AppArgs = Record<string, string>
@@ -27,6 +31,8 @@ export interface AppDef {
   id: AppId
   /** Window title and taskbar label */
   title: string
+  /** A title that depends on the window's args, e.g. "Autumn - Image Viewer". Defaults to `title`. */
+  windowTitle?: (args?: AppArgs) => string
   /** Renders at 16, 32 and 48 px */
   icon: IconComponent
   component: LazyExoticComponent<ComponentType<AppProps>>
@@ -74,6 +80,17 @@ export const apps: readonly AppDef[] = [
     startMenu: "recent",
   },
   {
+    id: "pictures",
+    title: "My Pictures",
+    icon: PicturesIcon,
+    component: lazy(() => import("./pictures/PicturesApp")),
+    defaultSize: { w: 860, h: 600 },
+    minSize: { w: 520, h: 380 },
+    singleton: true,
+    desktop: true,
+    startMenu: "programs",
+  },
+  {
     id: "contact",
     title: "Contact Me",
     icon: ContactIcon,
@@ -95,9 +112,28 @@ export const apps: readonly AppDef[] = [
     desktop: true,
     startMenu: "recent",
   },
+  {
+    id: "imageviewer",
+    title: "Image Viewer",
+    // Without a wallpaperId it shows the current desktop background.
+    windowTitle: (args) =>
+      `${findWallpaper(args?.wallpaperId ?? useOsStore.getState().wallpaperId).title} - Image Viewer`,
+    icon: ImageViewerIcon,
+    component: lazy(() => import("./imageviewer/ImageViewerApp")),
+    defaultSize: { w: 800, h: 560 },
+    minSize: { w: 420, h: 320 },
+    singleton: true,
+    desktop: false,
+    startMenu: false,
+  },
 ]
 
 export const appsById = Object.fromEntries(apps.map((app) => [app.id, app])) as Record<AppId, AppDef>
+
+/** The title bar and taskbar text for a window of this app. */
+export function windowTitle(app: AppDef, args?: AppArgs): string {
+  return app.windowTitle?.(args) ?? app.title
+}
 
 export function isAppId(value: string): value is AppId {
   return value in appsById

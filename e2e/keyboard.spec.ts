@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 
 // Keyboard only: after page load, every step is a key press (CLAUDE.md → Accessibility).
 
-const APPS = ["About Me", "My Projects", "My Resume", "Contact Me", "Command Prompt"]
+const APPS = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt"]
 
 const isFocused = (target: Locator) => target.evaluate((el) => el === document.activeElement).catch(() => false)
 
