@@ -85,7 +85,10 @@ export const site = {
     media: {
       image: "image",
       images: "images",
-      video: "video",
+      /** Badge on a card's banner: "1 Video" */
+      video: "Video",
+      /** On the banner while the video isn't playing; followed by the video's description for screen readers */
+      play: "Play video",
       screenshot: "Screenshot",
       gallery: "Images",
       previous: "Previous image",
@@ -100,6 +103,7 @@ export const site = {
     },
     sections: {
       howItWorks: "How it works",
+      screenshots: "Screenshots",
       caseStudy: "Case study",
       overview: "Overview",
       built: "What I built",

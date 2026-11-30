@@ -22,8 +22,10 @@ test("home: cards from data, filters and search", async ({ page }) => {
   await expect(cards).toHaveCount(4)
   await expect(cards.nth(0)).toContainText("Levant Table")
   await expect(cards.nth(0)).toContainText("Cloud • Backend")
+  await expect(cards.nth(0)).toContainText("1 Video")
   await expect(cards.nth(0)).toContainText("3 images")
-  await expect(cards.nth(3)).toContainText("1 video")
+  await expect(cards.nth(3)).toContainText("1 Video")
+  await expect(cards.nth(3)).not.toContainText("images")
   await expect(cards.nth(3)).toContainText("1st of 15 teams")
 
   const filters = win.getByRole("navigation", { name: "Filter projects" })
@@ -79,6 +81,7 @@ test("deep link opens a project page with every section in order", async ({ page
 
   const headings = await win.getByRole("heading", { level: 4 }).allTextContents()
   expect(headings).toEqual([
+    "Screenshots",
     "Case study",
     "Cloud & operations",
     "Verification on AWS",
@@ -95,8 +98,8 @@ test("deep link opens a project page with every section in order", async ({ page
   await expect(tabs.getByRole("tab", { name: "Live today" })).toBeFocused()
   await expect(win.getByRole("heading", { name: "Render + Neon" })).toBeVisible()
 
-  // Gallery arrows
-  const gallery = win.getByRole("group", { name: "Levant Table images" })
+  // Screenshots gallery arrows
+  const gallery = win.getByRole("group", { name: "Levant Table screenshots" })
   await expect(gallery.getByText("1 / 3")).toBeVisible()
   await gallery.getByRole("button", { name: "Next image" }).click()
   await expect(gallery.getByText("2 / 3")).toBeVisible()
@@ -105,15 +108,52 @@ test("deep link opens a project page with every section in order", async ({ page
   await expect(gallery.getByText("3 / 3")).toBeVisible()
 })
 
-test("video project: poster, no preload, no autoplay; How it works and Credits", async ({ page }) => {
+const projectVideo = (win: ReturnType<Page["getByRole"]>) => win.locator("figure video")
+const videoState = (win: ReturnType<Page["getByRole"]>) =>
+  projectVideo(win).evaluate((v: HTMLVideoElement) => ({ muted: v.muted, paused: v.paused, loop: v.loop }))
+
+test("project video: muted autoplay, no poster or loop, pauses when the window is minimized", async ({ page }) => {
+  const win = await openProjects(page, "/#/projects/devpilot")
+  const video = projectVideo(win)
+  await expect(video).toHaveAttribute("preload", "metadata")
+  await expect(video).not.toHaveAttribute("poster")
+  await expect(video).toHaveAccessibleName(/DevPilot demo/)
+  await expect.poll(() => videoState(win)).toEqual({ muted: true, paused: false, loop: false })
+  await expect(win.getByRole("button", { name: /^Play video/ })).toHaveCount(0)
+  await expect(win.getByText("Recorded on a local copy")).toBeVisible()
+
+  // A minimized window is display:none, so role queries can't see it; find the video directly.
+  await win.getByRole("button", { name: "Minimize" }).click()
+  await expect
+    .poll(() => page.locator("video[preload=metadata]").evaluate((v: HTMLVideoElement) => v.paused))
+    .toBe(true)
+})
+
+test("with reduced motion the banner stays until the visitor presses play", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
   const win = await openProjects(page, "/#/projects/carttweak")
   await expect(win.getByRole("heading", { name: "How it works", level: 4 })).toBeVisible()
   await expect(win.getByRole("heading", { name: "Credits", level: 4 })).toBeAttached()
-  const video = win.locator("video")
-  await expect(video).toHaveAttribute("preload", "none")
-  await expect(video).toHaveAttribute("poster", /poster/)
-  await expect(video).not.toHaveAttribute("autoplay")
   await expect(win.getByText("Live demo · soon")).toBeVisible()
+  await page.waitForTimeout(500)
+  expect((await videoState(win)).paused).toBe(true)
+
+  await win.getByRole("button", { name: /^Play video: CartTweak/ }).click()
+  await expect.poll(() => videoState(win)).toMatchObject({ paused: false, muted: true })
+  await expect(win.getByRole("button", { name: /^Play video/ })).toHaveCount(0)
+})
+
+test("a card plays its video, muted and looping, while hovered", async ({ page }) => {
+  const win = await openProjects(page)
+  const card = win.getByRole("link", { name: /CityFix AI/ })
+  const cardVideo = card.locator("video")
+  await expect(cardVideo).toHaveAttribute("preload", "none")
+  await card.hover()
+  await expect(cardVideo).toHaveAttribute("data-visible")
+  expect(await cardVideo.evaluate((v: HTMLVideoElement) => ({ muted: v.muted, loop: v.loop }))).toEqual({ muted: true, loop: true })
+  await page.mouse.move(1, 1)
+  await expect(cardVideo).not.toHaveAttribute("data-visible")
+  expect(await cardVideo.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
 })
 
 test("warmupUrl is fetched once per session, on first view", async ({ page }) => {

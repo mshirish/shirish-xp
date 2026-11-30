@@ -27,7 +27,7 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 - Vitest (unit, store logic), Playwright (e2e smoke), oxlint.
 - `sharp` (dev only) for `npm run wallpapers` (`scripts/wallpapers.mjs`).
 - react-icons, only for tech and social brand icons referenced from `src/data` (as in the old site's `skills.ts`). OS icons are always our own SVGs.
-- Fonts: UI uses the system stack `Tahoma, Verdana, "Segoe UI", sans-serif` (Tahoma ships on Windows and macOS). Wordmark uses **Libre Franklin 900 italic**, self-hosted via `@fontsource/libre-franklin`. Terminal uses `"Lucida Console", Consolas, "Courier New", monospace`.
+- Fonts: UI uses the system stack `Tahoma, Verdana, "Segoe UI", sans-serif` (Tahoma ships on Windows and macOS). Wordmark uses **Libre Franklin 900 italic**, self-hosted via `@fontsource/libre-franklin`. Terminal uses `"Lucida Console", Consolas, "Courier New", monospace`. Project banners use each project's own fonts via `@fontsource` (Fraunces 700, DM Sans 400, Geist 400/600, Inter 400/700; latin only), imported only in `apps/projects/banner/fonts.ts`.
 
 ## Structure
 
@@ -142,7 +142,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 **About Me** — XP Explorer layout as in the reference. Toolbar (Back, Forward, My Projects, My Resume), address bar "About Me". Left task pane with collapsible blue boxes: Social Links, Skills (from `skills.ts`), Certifications. Main area on a blue gradient: bio paragraphs with small illustrations, then Experience and Education from data.
 
-**My Projects** — Internet-Explorer-style window: menu bar (File, View, Tools, Help), toolbar (Back, Forward, Home), address bar showing `https://shirish.xp/projects[/slug]`, status bar. The page inside is a **modern dark website** that reuses the previous portfolio's dark tokens (`#0E0E10` bg, `#18181C` surface, `#7C8CF8` accent). Home: header with name, search box, social icons; left filter list (All, Cloud, Backend, AI, Hackathon); 2-column card grid (thumbnail with media count badge, title, category line). Project page: media (gallery or video), subtitle, highlight, tech chips, Live demo / Repo / extra links, demo note, wake note, how it works, case study, architecture diagram with tabs, decisions, credits, limitations. Back and Forward work inside the window. `warmupUrl` is fetched once per session when the project is first viewed.
+**My Projects** — Internet-Explorer-style window: menu bar (File, View, Tools, Help), toolbar (Back, Forward, Home), address bar showing `https://shirish.xp/projects[/slug]`, status bar. The page inside is a **modern dark website** that reuses the previous portfolio's dark tokens (`#0E0E10` bg, `#18181C` surface, `#7C8CF8` accent). Home: header with name, search box, social icons; left filter list (All, Cloud, Backend, AI, Hackathon); 2-column card grid: the project's banner (16:9, drawn in code by `ProjectBanner` from `banner` in `projects.ts`, aria-hidden) with "1 Video" / "N images" badges, then title and category line; on hover or focus the video crossfades in over the banner, muted and looping (not under reduced motion). Project page: the video (banner in its place until it plays; muted autoplay once, none under reduced motion; no loop; banner returns when it ends; pauses on minimize, close or another project), subtitle, highlight, tech chips, Live demo / Repo / extra links, demo note, wake note, a "Screenshots" gallery, how it works, case study, architecture diagram with tabs, decisions, credits, limitations. Back and Forward work inside the window. `warmupUrl` is fetched once per session when the project is first viewed.
 
 **My Resume** — a PDF viewer window: toolbar with a version picker (Software Engineer default, Full Stack), Download and Open in new tab. Body embeds the PDF from `public/resume/`. The PDFs are git-ignored until they're re-exported without the phone number. Until then the Resume app works locally only. Remind me before the first deploy.
 
@@ -175,7 +175,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 ## Performance
 
 - Each app is `React.lazy`; the shell must not import app code.
-- Initial JS ≤ 200KB gzipped. Images WebP with width/height set; videos `preload="none"` with a poster. Wallpapers:
+- Initial JS ≤ 200KB gzipped. Images WebP with width/height set. Project videos: no posters (the banner stands in); sources in git-ignored `video-src/<slug>/brag.mp4`, `npm run videos` writes `src/assets/projects/<slug>/video.mp4` (1280×720, H.264 CRF 26, `+faststart`, AAC 128k only when the source has audio, ≤ 6 MB per 30 s). Cards use `preload="none"`; the open project page uses `preload="metadata"`, so only its video loads. Wallpapers:
   - Sources are `src/assets/wallpaper/NN-<id>.jpg|png` (git-ignored; `01` is the default). `npm run wallpapers` writes `<id>-1920.webp` (≤ 400KB), `<id>-3840.webp` (≤ 900KB, never upscaled) and `<id>-thumb.webp` (480px, ≤ 40KB). Commit only the `.webp` outputs; list them in `src/data/wallpapers.ts`.
   - The desktop uses CSS `image-set()` (1920 at 1x, 3840 at 2x), `background-size: cover`, centred, and crossfades 300ms on change (instant under reduced motion).
   - Only the current wallpaper loads (preloaded on the login screen); others load on demand (thumbnails in My Pictures, full size in Image Viewer).

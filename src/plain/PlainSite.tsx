@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { ExternalLink } from "../apps/projects/links"
-import { thumbnail } from "../apps/projects/catalog"
+import { ProjectBanner } from "../apps/projects/banner/ProjectBanner"
 import { resumeUrl } from "../apps/resume/resumeFile"
 import { certifications } from "../data/certifications"
 import { education } from "../data/education"
@@ -48,6 +48,11 @@ export function PlainSite() {
     if (id) document.getElementById(id)?.scrollIntoView()
   }, [])
 
+  // The banners' fonts live with My Projects; fetch them only when PlainSite shows.
+  useEffect(() => {
+    void import("../apps/projects/banner/fonts")
+  }, [])
+
   return (
     <div className={styles.page}>
       <a href="#main" className={styles.skip}>
@@ -87,12 +92,9 @@ export function PlainSite() {
         <section id="projects" aria-labelledby="projects-title" className={styles.section}>
           <h2 id="projects-title">{copy.sections.projects}</h2>
           {projects.map((project) => {
-            const thumb = thumbnail(project)
             return (
               <article key={project.slug} id={`project-${project.slug}`} className={styles.project}>
-                <div className={styles.thumb} style={{ backgroundColor: project.backdrop }}>
-                  {thumb && <img src={thumb} alt="" width={800} height={500} loading="lazy" decoding="async" />}
-                </div>
+                <ProjectBanner project={project} className={styles.thumb} />
                 <h3 className={styles.projectName}>
                   {project.name}
                   {project.draft && <span className={styles.draft}>{site.projectsPage.draft}</span>}

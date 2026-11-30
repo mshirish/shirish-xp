@@ -3,9 +3,11 @@ import type { Project } from "../../data/projects"
 import { site } from "../../data/site"
 import { mediaSlides, secondaryGallery } from "./catalog"
 import { CloudTabs } from "./diagram/CloudTabs"
+import { ProjectBanner } from "./banner/ProjectBanner"
 import { Gallery } from "./Gallery"
 import { ExternalLink, PeopleList, TextWithPeopleLinked } from "./links"
 import styles from "./ProjectPage.module.css"
+import { ProjectVideo } from "./ProjectVideo"
 import { warmUp } from "./warmup"
 
 const copy = site.projectsPage
@@ -35,8 +37,8 @@ export function DraftTag() {
   return <span className={styles.draft}>{copy.draft}</span>
 }
 
-/** A project's page: every field the data has, in the order of Prompt 6. */
-export function ProjectPage({ project, idPrefix }: { project: Project; idPrefix: string }) {
+/** A project's page: every field the data has, in the order of Prompt 6 (video first since Prompt 9c). */
+export function ProjectPage({ project, idPrefix, paused = false }: { project: Project; idPrefix: string; paused?: boolean }) {
   const { caseStudy, credits, video } = project
   const views = caseStudy?.cloud?.views ?? []
   const decisions = caseStudy?.cloud?.decisions ?? []
@@ -49,25 +51,11 @@ export function ProjectPage({ project, idPrefix }: { project: Project; idPrefix:
 
   return (
     <article className={styles.page} aria-labelledby={id("title")}>
-      {/* 1. Media */}
+      {/* 1. Media: the video, with the banner in its place until it plays */}
       {video ? (
-        <figure className={styles.media}>
-          <div className={styles.mediaBox} style={{ aspectRatio: video.aspect ?? "16/10" }}>
-            {/* No autoplay: the visitor starts it (some videos have sound). */}
-            <video
-              src={video.src}
-              poster={video.poster}
-              aria-label={video.description}
-              controls
-              playsInline
-              preload="none"
-              className={styles.video}
-            />
-          </div>
-          {video.note && <figcaption className={styles.galleryCaption}>{video.note}</figcaption>}
-        </figure>
+        <ProjectVideo project={project} paused={paused} />
       ) : (
-        <Gallery key={project.slug} slides={slides} label={`${project.name} ${copy.media.gallery.toLowerCase()}`} />
+        <ProjectBanner project={project} className={styles.mediaFrame} />
       )}
 
       {/* 2. Name, subtitle, highlight */}
@@ -109,6 +97,13 @@ export function ProjectPage({ project, idPrefix }: { project: Project; idPrefix:
       </div>
       {project.demoNote && <p className={styles.note}>{project.demoNote}</p>}
       {project.wakeNote && <p className={`${styles.note} ${styles.wake}`}>{project.wakeNote}</p>}
+
+      {/* Screenshots under the video (DevPilot's captioned set, Levant's storefront) */}
+      {slides.length > 0 && (
+        <Section id={id("screenshots")} label={copy.sections.screenshots}>
+          <Gallery key={project.slug} slides={slides} label={`${project.name} ${copy.sections.screenshots.toLowerCase()}`} />
+        </Section>
+      )}
 
       {/* 5. How it works */}
       {project.howItWorks && project.howItWorks.length > 0 && (

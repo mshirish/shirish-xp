@@ -16,6 +16,7 @@ import {
 } from "../../os/window/explorer/ExplorerChrome"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
+import "./banner/fonts"
 import { filterProjects, findProject, type Filter } from "./catalog"
 import {
   canGoBack,
@@ -46,6 +47,8 @@ const addressFor = (page: Page) => (page ? `${copy.address}/${page}` : copy.addr
 export default function ProjectsApp({ windowId, args }: AppProps) {
   const openApp = useWindowsStore((s) => s.open)
   const closeWindow = useWindowsStore((s) => s.close)
+  // A minimized window keeps its page mounted; the project video pauses.
+  const minimized = useWindowsStore((s) => s.windows.find((w) => w.id === windowId)?.minimized ?? false)
   const argPage: Page = args?.slug ?? null
 
   const [history, setHistory] = useState(() => createHistory(argPage))
@@ -190,7 +193,7 @@ export default function ProjectsApp({ windowId, args }: AppProps) {
                 onShowAll={showAll}
               />
             ) : project ? (
-              <ProjectPage key={project.slug} project={project} idPrefix={windowId} />
+              <ProjectPage key={project.slug} project={project} idPrefix={windowId} paused={minimized} />
             ) : (
               <div className={styles.notFound}>
                 <h3 tabIndex={-1} data-page-heading>

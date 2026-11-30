@@ -29,8 +29,8 @@ export interface MediaSlide {
 const SCREENSHOT = { width: 800, height: 500 }
 
 /**
- * The gallery at the top of a project page. When the captioned `gallery` already holds
- * every screenshot in `images`, it is the gallery (DevPilot). Otherwise the screenshots
+ * The "Screenshots" gallery under a project's video. When the captioned `gallery` already holds
+ * every screenshot in `images`, it is that gallery (DevPilot). Otherwise the screenshots
  * are, and `gallery` gets its own section further down (Levant Table's AWS evidence).
  */
 export function mediaSlides(project: Project, altPrefix: string): MediaSlide[] {
@@ -38,7 +38,7 @@ export function mediaSlides(project: Project, altPrefix: string): MediaSlide[] {
   return project.images.map((src, i) => ({ src, alt: `${altPrefix} ${i + 1} of ${project.name}`, ...SCREENSHOT }))
 }
 
-/** The `gallery` when it isn't already the top media, else undefined. */
+/** The `gallery` when it isn't already the Screenshots gallery, else undefined. */
 export function secondaryGallery(project: Project): { title: string; slides: MediaSlide[] } | undefined {
   const { gallery } = project
   if (!gallery?.items.length || galleryCoversImages(project)) return undefined
@@ -53,13 +53,7 @@ function galleryCoversImages(project: Project) {
 
 const toSlide = ({ src, alt, caption, width, height }: GalleryItem): MediaSlide => ({ src, alt, caption, width, height })
 
-/** What a card's badge counts: one video, or the top gallery's images. */
-export function mediaCount(project: Project): { kind: "video" | "image"; count: number } {
-  if (project.video) return { kind: "video", count: 1 }
-  return { kind: "image", count: mediaSlides(project, "").length }
-}
-
-/** Card thumbnail: the video poster, else the first screenshot. */
-export function thumbnail(project: Project): string | undefined {
-  return project.video?.poster ?? project.images[0]
+/** What the badges on a card's banner count: the video, and the screenshots under it. */
+export function mediaCounts(project: Project): { videos: number; images: number } {
+  return { videos: project.video ? 1 : 0, images: mediaSlides(project, "").length }
 }

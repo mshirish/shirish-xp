@@ -9,10 +9,10 @@ import devpilotLanding from "../assets/projects/devpilot/01-landing.webp"
 import devpilotRepositories from "../assets/projects/devpilot/02-repositories.webp"
 import devpilotOverview from "../assets/projects/devpilot/03-overview.webp"
 import devpilotChat from "../assets/projects/devpilot/04-chat.webp"
-import carttweakVideo from "../assets/projects/carttweak/brag.mp4"
-import carttweakPoster from "../assets/projects/carttweak/poster.webp"
-import cityfixVideo from "../assets/projects/cityfix/demo.mp4"
-import cityfixPoster from "../assets/projects/cityfix/poster.webp"
+import levantVideo from "../assets/projects/levant-table/video.mp4"
+import devpilotVideo from "../assets/projects/devpilot/video.mp4"
+import cityfixVideo from "../assets/projects/cityfix-ai/video.mp4"
+import carttweakVideo from "../assets/projects/carttweak/video.mp4"
 
 export interface DiagramNode {
   id: string
@@ -60,6 +60,31 @@ export interface Person {
 
 export type ProjectCategory = "cloud" | "backend" | "ai" | "hackathon"
 
+/** Text style on a project banner. Font families must be loaded in apps/projects/banner/fonts.ts. */
+export interface BannerText {
+  fontFamily: string
+  fontWeight: number
+  color: string
+  /** Letter spacing in px at the banner's design size (480px wide); scales with the banner */
+  letterSpacing?: number
+}
+
+/**
+ * The 16:9 card drawn in code for each project (ProjectBanner): the card image, the
+ * video's placeholder before it plays, and PlainSite's picture. Sizes are at 480px wide.
+ */
+export interface ProjectBanner {
+  /** Any CSS background, e.g. a colour or a gradient */
+  background: string
+  /** A logo left of the name, drawn in apps/projects/banner/logos.tsx */
+  logo?: "devpilot" | "cityfix-ai"
+  name: BannerText
+  /** Short line between the name and the tagline */
+  rule?: { width: number; height: number; radius?: number; color: string }
+  /** One line under the name */
+  line: BannerText & { text: string }
+}
+
 export interface Project {
   slug: string
   name: string
@@ -87,14 +112,16 @@ export interface Project {
   gallery?: { title: string; items: GalleryItem[] }
   /** Copy not yet verified against the project's repo. CI refuses to merge drafts. */
   draft?: boolean
+  banner: ProjectBanner
+  /** The primary media: a 16:9 clip encoded by `npm run videos`. The banner stands in until it plays. */
   video?: {
     src: string
-    poster: string
+    /** Accessible name of the video */
     description: string
-    /** Media box shape, so the video isn't cropped. Defaults to "16/10". */
-    aspect?: "16/9" | "16/10"
-    /** Shown under the video; must say so when the video uses sample data */
-    note?: string
+    /** Shown under the video; must say so when the video uses sample data or saved results */
+    note: string
+    /** Only then does the player offer sound */
+    hasAudio: boolean
   }
   caseStudy?: {
     overview: string
@@ -114,6 +141,23 @@ export const projects: Project[] = [
       "Online ordering with Stripe deposits and pickup scheduling for a four-department food store.",
     tech: ["Python", "Django", "PostgreSQL", "HTMX", "Stripe", "Docker", "Terraform", "AWS"],
     backdrop: "#4E9A51",
+    banner: {
+      background: "#F5ECD8",
+      name: { fontFamily: "'Fraunces', Georgia, serif", fontWeight: 700, color: "#5A3424", letterSpacing: -0.5 },
+      rule: { width: 40, height: 2, color: "#C49A6A" },
+      line: {
+        text: "Online ordering with Stripe and pickup scheduling",
+        fontFamily: "'DM Sans', system-ui, sans-serif",
+        fontWeight: 400,
+        color: "#5C4E3E",
+      },
+    },
+    video: {
+      src: levantVideo,
+      description: "Levant Table demo: browsing the menu, adding to the cart, choosing a pickup date and paying the deposit with Stripe in test mode.",
+      note: "Recorded on a local copy with placeholder store data and Stripe test mode.",
+      hasAudio: false,
+    },
     images: [levantTable1, levantTable2, levantTable3],
     repoUrl: "https://github.com/mshirish/Store-Website",
     demoUrl: "https://levant-table.onrender.com",
@@ -249,6 +293,23 @@ export const projects: Project[] = [
       "GitHub Actions",
     ],
     backdrop: "#0D9488",
+    banner: {
+      background: "#F0FDFA",
+      logo: "devpilot",
+      name: { fontFamily: "'Geist', system-ui, sans-serif", fontWeight: 600, color: "#0F172A", letterSpacing: -1 },
+      line: {
+        text: "Ask a codebase questions in plain English",
+        fontFamily: "'Geist', system-ui, sans-serif",
+        fontWeight: 400,
+        color: "#475569",
+      },
+    },
+    video: {
+      src: devpilotVideo,
+      description: "DevPilot demo: indexing a repository, asking a question in plain English and opening a cited file on GitHub.",
+      note: "Recorded on a local copy indexing a small demo repository; the answer is real.",
+      hasAudio: false,
+    },
     images: [devpilotChat, devpilotOverview, devpilotRepositories],
     repoUrl: "https://github.com/mshirish/DevPilot",
     demoUrl: "https://dev-pilot-blush.vercel.app/login",
@@ -352,22 +413,32 @@ export const projects: Project[] = [
   {
     slug: "cityfix-ai",
     name: "CityFix AI",
-    subtitle: "Residents report city problems with a photo; staff get an AI-scored, priority-ranked queue",
+    subtitle: "Residents report city problems with a photo; staff see AI-scored priorities",
     summary:
-      "A civic reporting platform: GPT-4o Vision classifies each photo report and scores its urgency, and city staff work from a dashboard ranked by priority instead of arrival time.",
+      "A civic reporting platform: GPT-4o Vision classifies each photo report and scores its urgency, impact and priority, and city staff see every report's priority on a dashboard.",
     highlight: "2nd of 15 teams · Clark IEEE Hackathon 2026",
     categories: ["ai", "hackathon"],
     tech: ["Next.js 14", "TypeScript", "Supabase PostgreSQL", "OpenAI GPT-4o", "Zod", "Leaflet", "Tailwind CSS"],
     backdrop: "#1D4ED8",
-    images: [cityfixPoster],
+    banner: {
+      background: "linear-gradient(135deg, #EFF6FF, #DBEAFE)",
+      logo: "cityfix-ai",
+      name: { fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 700, color: "#1E3A8A" },
+      line: {
+        text: "Report city problems with a photo",
+        fontFamily: "'Inter', system-ui, sans-serif",
+        fontWeight: 400,
+        color: "#334155",
+      },
+    },
+    images: [],
     repoUrl: "https://github.com/adnannazirahmed/CityFixAI",
     // demoUrl: add once hosted
     video: {
       src: cityfixVideo,
-      poster: cityfixPoster,
-      aspect: "16/9",
-      description: "CityFix AI demo: a pothole report, its AI scores, and the city dashboard.",
-      note: "Demo mode with sample reports.",
+      description: "CityFix AI demo: a pothole photo report, its GPT-4o urgency, impact and priority scores, the staff dashboard and the public issue map.",
+      note: "Demo mode: a saved GPT-4o result, no live AI calls.",
+      hasAudio: false,
     },
     credits: {
       text: "Built in 24 hours at the Clark IEEE Hackathon, April 2026, with",
@@ -379,12 +450,12 @@ export const projects: Project[] = [
     howItWorks: [
       "Report: a resident uploads a photo, pins the location and describes the issue, or reports through a chat in one of 8 languages.",
       "Analyze: GPT-4o Vision classifies the issue from what the photo shows, flags a mismatch with the description, and returns severity, scores and a formal civic summary as JSON validated with Zod.",
-      "Score: priority is 60% urgency and 40% impact, with boosts near schools, hospitals and transit stops, for duplicate reports of the same issue within 300 m, for days unresolved, and for accessibility hazards.",
-      "Act: staff see reports ranked by priority on a dashboard with a map, duplicate clusters and an equity heatmap of neighborhoods with many unresolved issues.",
+      "Score: each report's urgency, impact and priority are the average of GPT-4o's scores and rule-based ones. The rule-based priority is 60% urgency and 40% impact, with boosts near schools, hospitals and transit stops, for duplicate reports of the same issue within 300 m, for days unresolved, and for accessibility hazards.",
+      "Act: staff see each report's priority on a dashboard, newest first, with critical reports in an alerts box, a map, duplicate clusters and an equity heatmap of neighborhoods with many unresolved issues.",
     ],
     caseStudy: {
       overview:
-        "City issue reporting runs on hotlines and web forms that produce vague, unranked complaints, so staff spend their time triaging instead of fixing. CityFix AI turns a resident's photo into a scored report and gives staff a queue ranked by priority.",
+        "City issue reporting runs on hotlines and web forms that produce vague complaints, so staff spend their time triaging instead of fixing. CityFix AI turns a resident's photo into a report scored for urgency, impact and priority, so staff can see what needs attention first.",
       built: [
         "The multilingual chat intake: residents describe an issue in any of 8 languages; GPT-4o mini asks follow-up questions, maps it to a city category and department with its response-time target, flags emergencies for escalation, and writes a formal English report for staff.",
         "Photo-based assessment: GPT-4o Vision classifies the issue from the image, flags when the photo doesn't match the description, and returns severity, urgency, impact and a confidence score, validated against a Zod schema, with a keyword-based fallback when no API key is set.",
@@ -419,14 +490,29 @@ export const projects: Project[] = [
       "USDA FoodData Central",
     ],
     backdrop: "#0E6B4E",
-    images: [carttweakPoster],
+    banner: {
+      background: "#FBFAF6",
+      name: {
+        fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+        fontWeight: 900,
+        color: "#141414",
+        letterSpacing: -1.5,
+      },
+      rule: { width: 48, height: 5, radius: 3, color: "#0E6B4E" },
+      line: {
+        text: "Grocery swaps for your nutrition goal and budget",
+        fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+        fontWeight: 400,
+        color: "#45453F",
+      },
+    },
+    images: [],
     repoUrl: "https://github.com/mshirish/carttweak",
     video: {
       src: carttweakVideo,
-      poster: carttweakPoster,
-      aspect: "16/9",
       description: "CartTweak launch video: a shopping list, nutrition goals, a budget and a suggested swap.",
       note: "Launch video: illustrative nutrition and prices, sample data.",
+      hasAudio: true,
     },
     credits: {
       text: "Built at Hack4Good (Clark Computing Club, Clark University), November 2026, with",

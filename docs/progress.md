@@ -12,6 +12,7 @@
 | 8 | Command Prompt | feat/cmd | done | 2026-11-27 |
 | 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | done | 2026-11-27 |
 | 9b | My Pictures and desktop backgrounds | feat/pictures | done | 2026-11-28 |
+| 9c | Project videos + banners | feat/project-videos | done | 2026-11-29 |
 | 10 | AWS hosting | feat/infra | | |
 | 11 | Contact backend | feat/contact-api | | |
 | 12 | Polish and launch | feat/launch | | |
@@ -54,6 +55,11 @@
 - Check the My Pictures, Image Viewer and cmd `wallpaper` copy in `src/data/site.ts` (`picturesPage`, `imageViewer`, `cmd.wallpaper`).
 - Green Field's source is 2560×1440, so its "3840" file is 2560 wide (not upscaled). A 3840 source would look sharper on 4K screens.
 - My Pictures' View menu is greyed (Thumbnails is the only view) and there's no slide show, as the prompt said.
+- **Levant video: verify AWS lines + remove Stripe 'Save my information' frame, then `npm run videos`.** The shipped cut shows the ticked Link box with the Mobile number field (~15.5 s) and AWS card lines the stack doesn't back (see `docs/video-recipe.md` §10). Before Prompt 10's first deploy.
+- Check the new video notes and descriptions in `src/data/projects.ts` (Levant: "Recorded on a local copy with placeholder store data and Stripe test mode."; DevPilot: "Recorded on a local copy indexing a small demo repository; the answer is real."). CityFix's is the one you gave; CartTweak's is unchanged.
+- Check the CityFix copy changes (subtitle, summary, How it works "Score" and "Act", case-study overview). CityFix keeps `draft: true`, so CI still blocks merging.
+- The CityFix logo on its banner leaves out the source logo's yellow AI sparkle (the prompt said pin + skyline). Say if you want the sparkle back.
+- Sound control: the project video uses the browser's controls. Chromium and Safari show a volume button only when the file has audio (CartTweak); Firefox shows a greyed one on silent clips.
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
@@ -70,3 +76,4 @@
 - `src/Root.tsx` picks PlainSite (< 900px, `hooks/useViewport.ts`) or the OS. Once the OS starts it stays mounted (hidden) when the window narrows. `html[data-os]` locks page scrolling only while the OS shows.
 - Wallpapers: `npm run wallpapers` (sharp) regenerates the `.webp` files from the git-ignored `src/assets/wallpaper/NN-<id>.*` sources. State is `wallpaperId` / `setWallpaper` in `store/os.ts`; the desktop layer exposes `data-wallpaper-id` for tests.
 - Shared Explorer pieces now include `TaskPane`/`TaskBox` (moved from About Me) and `ContextMenu` in `src/os/window/explorer/`. Apps can set `windowTitle(args)` in the registry for a dynamic title bar and taskbar label.
+- Project videos: sources in git-ignored `video-src/<slug>/brag.mp4`; `npm run videos` re-encodes all of them. Banner data is `banner` in `projects.ts`, drawn by `apps/projects/banner/ProjectBanner.tsx` (sizes are px at 480px wide, scaled by `--u`). Fonts load from `apps/projects/banner/fonts.ts` (own chunk; PlainSite imports it on demand).

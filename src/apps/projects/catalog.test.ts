@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { projects } from "../../data/projects"
-import { filterProjects, findProject, mediaCount, mediaSlides, secondaryGallery, thumbnail } from "./catalog"
+import { filterProjects, findProject, mediaCounts, mediaSlides, secondaryGallery } from "./catalog"
 
 const slugs = (list: { slug: string }[]) => list.map((p) => p.slug)
 const get = (slug: string) => findProject(slug)!
@@ -45,15 +45,19 @@ describe("media", () => {
     expect(secondaryGallery(levant)!.slides).toHaveLength(4)
   })
 
-  it("counts a video as one video and uses its poster as the thumbnail", () => {
-    const cart = get("carttweak")
-    expect(mediaCount(cart)).toEqual({ kind: "video", count: 1 })
-    expect(thumbnail(cart)).toBe(cart.video!.poster)
+  it("counts the video and the screenshots under it", () => {
+    expect(mediaCounts(get("devpilot"))).toEqual({ videos: 1, images: 4 })
+    expect(mediaCounts(get("levant-table"))).toEqual({ videos: 1, images: 3 })
+    expect(mediaCounts(get("cityfix-ai"))).toEqual({ videos: 1, images: 0 })
+    expect(mediaCounts(get("carttweak"))).toEqual({ videos: 1, images: 0 })
   })
 
-  it("counts images in the top gallery", () => {
-    expect(mediaCount(get("devpilot"))).toEqual({ kind: "image", count: 4 })
-    expect(mediaCount(get("levant-table"))).toEqual({ kind: "image", count: 3 })
+  it("every project has a video and a banner whose line fits on one line", () => {
+    for (const p of projects) {
+      expect(p.video, p.slug).toBeDefined()
+      expect(p.video!.note, p.slug).not.toBe("")
+      expect(p.banner.line.text.length, p.slug).toBeLessThanOrEqual(52)
+    }
   })
 
   it("findProject returns undefined for an unknown slug", () => {
