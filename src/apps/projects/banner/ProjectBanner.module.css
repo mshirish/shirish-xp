@@ -1,0 +1,50 @@
+/* 16:9, 12px radius, everything centred. Sizes scale with the banner's width via --u. */
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  container-type: inline-size;
+}
+
+.banner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.content {
+  /* 1px at 480px wide and above; smaller below that. */
+  --u: min(1px, calc(100cqi / 480));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  max-width: 100%;
+  padding: 0 calc(20 * var(--u));
+  text-align: center;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.title svg {
+  flex: none;
+  display: block;
+}
+
+.rule {
+  display: block;
+}
+
+.line {
+  line-height: 1.35;
+  white-space: nowrap;
+}
