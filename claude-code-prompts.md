@@ -158,6 +158,22 @@ Run these in order, one per session. Start each in a fresh Claude Code session f
 
 ---
 
+## Prompt 9c — Project videos + banners
+
+> Read CLAUDE.md. Sources: `video-src/<slug>/brag.mp4` for levant-table, devpilot, cityfix-ai; copy CartTweak's old `brag.mp4` into `video-src/carttweak/`. No poster images: the banner is the poster.
+>
+> 0. CityFix copy (`docs/video-notes/cityfix.md` is the truth): the app doesn't sort by priority, and the dashboard blends AI and rule-based scores. Subtitle "Residents report city problems with a photo; staff see AI-scored priorities"; remove every "ranked by priority" claim; describe scoring as it really works. Video note "Demo mode: a saved GPT-4o result, no live AI calls." Keep `draft: true`.
+> 1. `scripts/videos.mjs` + npm `videos` (ffmpeg): `src/assets/projects/<slug>/video.mp4`, 1280×720, H.264 CRF 26, +faststart, ≤ 6 MB per 30 s; AAC 128k only if the source has audio. Git-ignore `video-src/`. Delete the old CartTweak `brag.mp4` and `poster.webp`.
+> 2. `ProjectBanner` drawn in code, 16:9, radius 12px, centred: logo + name (~44px), optional accent rule, one line (17px), from a `banner` field per project (colours, fonts and lines as specified for Levant Table, DevPilot, CityFix AI and CartTweak). Fonts via @fontsource, latin only, only those weights, imported only in the projects chunk. Banner is aria-hidden; contrast ≥ 4.5:1.
+> 3. Data: each project gets `video { src, description, note, hasAudio }`. Video is the primary media; screenshots stay below as a "Screenshots" gallery (keep Levant's AWS evidence).
+> 4. Card: banner + title + category. Badges "1 Video" (+ "N images"), black 65%, white 12px. Hover/focus: video crossfades in, muted, looped; fades back on leave. `preload="none"`. Reduced motion: banner only. PlainSite uses the banner too.
+> 5. Project page: banner until the video can play; playsInline, controls, muted autoplay once (none under reduced motion), no loop, banner returns when it ends. Sound control only if `hasAudio`. `preload="metadata"`, only the open project's video loads. Pause on minimize, close or another project.
+> 6. e2e: `#/projects/devpilot` → video muted; minimize → paused.
+>
+> Screenshots of the grid and one project page in `docs/screens/prompt-9c/`.
+
+---
+
 ## Prompt 10 — AWS hosting (Terraform + deploy)
 
 > Read CLAUDE.md → Infrastructure and deploy.

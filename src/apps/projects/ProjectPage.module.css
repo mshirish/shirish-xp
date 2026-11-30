@@ -15,9 +15,51 @@
 
 /* The top media stays a little narrower than the text, so the name shows without scrolling. */
 .page > .media,
-.page > .gallery {
+.page > .mediaFrame {
+  width: 100%;
   max-width: 680px;
   margin: 0 auto;
+}
+
+/* Banner + video share one 16:9 frame; the banner sits under the video until it plays. */
+.mediaFrame {
+  border: 1px solid var(--p-border-strong);
+}
+
+.mediaFrame .video {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transition: opacity 300ms ease-out;
+}
+
+.mediaFrame .video[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.playButton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 7%;
+  cursor: pointer;
+}
+
+.playButton svg {
+  transition: transform 120ms ease-out;
+}
+
+.playButton:hover svg,
+.playButton:focus-visible svg {
+  transform: scale(1.08);
+}
+
+.playButton:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: -4px;
+  border-radius: 12px;
 }
 
 .mediaBox {
