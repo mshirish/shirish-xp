@@ -1,0 +1,21 @@
+/* An XP hyperlink that is really a button: opens a window instead of navigating. */
+.link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 1px;
+}

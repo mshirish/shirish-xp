@@ -228,3 +228,16 @@
 .page a:focus-visible {
   outline-color: #fff;
 }
+
+/*
+ * In-text links on the blue page. XP's #0033CC is ~1.4:1 on this blue, so they take the
+ * page's link colour instead (white, ≥ 4.5:1) and stay underlined to stand out from the text.
+ */
+.page .inlineLink {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.page .inlineLink:hover {
+  color: #fff3c4;
+}

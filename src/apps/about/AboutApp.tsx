@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { AboutIcon } from "../../assets/icons/AboutIcon"
 import { AboutIllustration } from "../../assets/icons/AboutIllustration"
+import { CertificateIcon } from "../../assets/icons/CertificateIcon"
 import { NavArrowIcon } from "../../assets/icons/NavArrowIcon"
 import { ProjectsIcon } from "../../assets/icons/ProjectsIcon"
 import { ResumeIcon } from "../../assets/icons/ResumeIcon"
@@ -10,6 +11,8 @@ import { experience } from "../../data/experience"
 import { links } from "../../data/links"
 import { site } from "../../data/site"
 import { skillGroups } from "../../data/skills"
+import { LinkButton } from "../../os/richtext/LinkButton"
+import { RichText } from "../../os/richtext/RichText"
 import {
   AddressBar,
   MenuBar,
@@ -21,7 +24,7 @@ import {
 } from "../../os/window/explorer/ExplorerChrome"
 import { TaskBox, TaskPane } from "../../os/window/explorer/TaskPane"
 import { useWindowsStore } from "../../store/windows"
-import type { AppProps } from "../registry"
+import { isAppId, type AppProps } from "../registry"
 import styles from "./AboutApp.module.css"
 
 type PaneId = "social" | "skills" | "certifications"
@@ -105,9 +108,16 @@ export default function AboutApp({ windowId }: AppProps) {
             <ul className={styles.list}>
               {certifications.map((cert) => (
                 <li key={cert.name} className={styles.cert}>
-                  <img src={cert.badge} alt="" width={64} height={64} className={styles.badge} loading="lazy" />
+                  {cert.badge ? (
+                    <img src={cert.badge} alt="" width={64} height={64} className={styles.badge} loading="lazy" />
+                  ) : (
+                    <CertificateIcon size={64} className={styles.badge} />
+                  )}
                   <span className={styles.certName}>{cert.name}</span>
-                  <span className={styles.certIssuer}>{cert.issuer}</span>
+                  <span className={styles.certIssuer}>
+                    {cert.issuer}
+                    {cert.date && ` · ${cert.date}`}
+                  </span>
                   <a className={styles.paneLink} href={cert.credentialUrl} target="_blank" rel="noreferrer">
                     {copy.panes.credentialLink}
                     <span className="visually-hidden"> for {cert.name}</span>
@@ -127,7 +137,30 @@ export default function AboutApp({ windowId }: AppProps) {
               {copy.paragraphs.map((p) => (
                 <div key={p.text} className={styles.paragraph}>
                   <AboutIllustration name={p.illustration} size={56} className={styles.illustration} />
-                  <p>{p.text}</p>
+                  <p>
+                    <RichText
+                      text={p.text}
+                      renderLink={(link) => {
+                        // project:<slug> opens My Projects on that page, like #/projects/<slug>.
+                        if (link.kind === "project") {
+                          return (
+                            <LinkButton className={styles.inlineLink} onClick={() => openApp("projects", { slug: link.target })}>
+                              {link.label}
+                            </LinkButton>
+                          )
+                        }
+                        const appId = link.target
+                        if (isAppId(appId)) {
+                          return (
+                            <LinkButton className={styles.inlineLink} onClick={() => openApp(appId)}>
+                              {link.label}
+                            </LinkButton>
+                          )
+                        }
+                        return link.label
+                      }}
+                    />
+                  </p>
                 </div>
               ))}
 

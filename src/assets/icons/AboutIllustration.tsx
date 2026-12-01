@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react"
 import type { IconProps } from "./types"
 
-export type AboutIllustrationId = "cloud" | "server" | "graduation" | "rocket"
+export type AboutIllustrationId = "cloud" | "server" | "graduation" | "trophy" | "rocket"
 
 interface AboutIllustrationProps extends IconProps {
   name: string
@@ -71,6 +71,17 @@ const pictures: Record<AboutIllustrationId, (p: PictureProps) => ReactNode> = {
       <path d="M28 22 L45 26 V38" fill="none" stroke="#F0A21E" strokeWidth="1.6" />
       <path d="M43 38 H47 L46 45 H44 Z" fill="#F0A21E" />
       <circle cx="28" cy="22" r="2" fill="#F0A21E" />
+    </>
+  ),
+  /** A gold cup with handles on a dark base. */
+  trophy: ({ gloss }) => (
+    <>
+      <path d="M17 13 C9 13 8 25 18 28 M39 13 C47 13 48 25 38 28" fill="none" stroke="#C98A10" strokeWidth="3" strokeLinecap="round" />
+      <path d="M16 9 H40 V18 C40 27 34 32 28 32 C22 32 16 27 16 18 Z" fill="#F5B82E" stroke="#9A6508" strokeWidth="1.3" />
+      <path d="M19 11 H25 C23 15 23 22 25 28 C20 25 19 20 19 11 Z" fill={gloss} />
+      <path d="M25 32 H31 L32 39 H24 Z" fill="#E0A020" stroke="#9A6508" strokeWidth="1.2" />
+      <rect x="17" y="39" width="22" height="8" rx="1.5" fill="#3A4566" stroke="#141A2B" strokeWidth="1.2" />
+      <path d="M23 43 H33" stroke="#F0A21E" strokeWidth="1.6" />
     </>
   ),
   /** A small rocket climbing to the top right. */
