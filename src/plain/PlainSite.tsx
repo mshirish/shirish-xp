@@ -9,12 +9,31 @@ import { links } from "../data/links"
 import { projects } from "../data/projects"
 import { resumeVersions } from "../data/resume"
 import { site } from "../data/site"
+import { CertificateIcon } from "../assets/icons/CertificateIcon"
 import { BrandMark } from "../os/brand/BrandMark"
+import { RichText } from "../os/richtext/RichText"
+import type { Segment } from "../os/richtext/parse"
 import { sectionForHash } from "./sectionForHash"
 import styles from "./PlainSite.module.css"
 
 const copy = site.plain
 const SECTIONS = ["projects", "experience", "education", "certifications", "contact", "resume"] as const
+
+/** Sections an `app:<id>` link in the copy jumps to; other apps show as plain text. */
+const APP_SECTIONS: Partial<Record<string, (typeof SECTIONS)[number]>> = {
+  projects: "projects",
+  contact: "contact",
+  resume: "resume",
+}
+
+/** An in-text link from the copy, as an anchor to its section on this page. */
+function sectionLink(link: Extract<Segment, { type: "link" }>) {
+  const id =
+    link.kind === "project"
+      ? projects.some((p) => p.slug === link.target) && `project-${link.target}`
+      : APP_SECTIONS[link.target]
+  return id ? <a href={`#${id}`}>{link.label}</a> : link.label
+}
 
 /** A link from `links.ts`; mailto opens in place, the rest in a new tab. */
 function SocialLink({ link }: { link: (typeof links)[number] }) {
@@ -69,6 +88,13 @@ export function PlainSite() {
           {site.location} · {site.status}
         </p>
         <p className={styles.bio}>{site.bio}</p>
+        {site.about.paragraphs
+          .filter((p) => !p.intro)
+          .map((p) => (
+            <p key={p.text} className={styles.about}>
+              <RichText text={p.text} renderLink={sectionLink} />
+            </p>
+          ))}
         <ul className={styles.socials}>
           {links.map((link) => (
             <li key={link.id}>
@@ -162,10 +188,17 @@ export function PlainSite() {
           <ul className={styles.certs}>
             {certifications.map((cert) => (
               <li key={cert.name} className={styles.cert}>
-                <img src={cert.badge} alt="" width={64} height={64} loading="lazy" decoding="async" />
+                {cert.badge ? (
+                  <img src={cert.badge} alt="" width={64} height={64} loading="lazy" decoding="async" />
+                ) : (
+                  <CertificateIcon size={64} className={styles.certIcon} />
+                )}
                 <div>
                   <p className={styles.certName}>{cert.name}</p>
-                  <p className={styles.note}>{cert.issuer}</p>
+                  <p className={styles.note}>
+                    {cert.issuer}
+                    {cert.date && ` · ${cert.date}`}
+                  </p>
                   <ExternalLink href={cert.credentialUrl}>{copy.credentialLink}</ExternalLink>
                 </div>
               </li>

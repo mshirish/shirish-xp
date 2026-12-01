@@ -105,6 +105,10 @@
   margin-top: 16px;
 }
 
+.about {
+  margin-top: 12px;
+}
+
 .socials {
   display: flex;
   flex-wrap: wrap;
@@ -264,7 +268,8 @@
   align-items: flex-start;
 }
 
-.cert img {
+.cert img,
+.certIcon {
   flex: none;
 }
 

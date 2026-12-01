@@ -41,19 +41,19 @@ test("About Me task pane: links, collapsible boxes and the AWS credential", asyn
 
   await expect(pane.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/mshirish")
   await expect(pane.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:mshirish2002@gmail.com")
-  await expect(pane.getByRole("link", { name: /View credential/ })).toHaveAttribute(
+  await expect(pane.getByRole("link", { name: /View credential for AWS/ })).toHaveAttribute(
     "href",
     /credly\.com\/badges\//,
   )
 
   const skills = pane.getByRole("button", { name: "Skills" })
   await expect(skills).toHaveAttribute("aria-expanded", "true")
-  await expect(pane.getByText("Terraform")).toBeVisible()
+  await expect(pane.getByText("Terraform", { exact: true })).toBeVisible()
   await skills.click()
   await expect(skills).toHaveAttribute("aria-expanded", "false")
-  await expect(pane.getByText("Terraform")).toBeHidden()
+  await expect(pane.getByText("Terraform", { exact: true })).toBeHidden()
   await skills.press("Enter")
-  await expect(pane.getByText("Terraform")).toBeVisible()
+  await expect(pane.getByText("Terraform", { exact: true })).toBeVisible()
 })
 
 test("About Me menu bar: View collapses all boxes, File → Close closes the window", async ({ page }) => {
@@ -76,4 +76,20 @@ test("About Me menu bar: View collapses all boxes, File → Close closes the win
   await menubar.getByRole("menuitem", { name: "File" }).click()
   await about.getByRole("menuitem", { name: "Close" }).click()
   await expect(page.getByRole("dialog", { name: "About Me" })).toHaveCount(0)
+})
+
+test("About Me in-text links open My Projects on a project, and other apps", async ({ page }) => {
+  const about = await openAbout(page)
+  await expect(about.getByText(/placed 1st of 15 teams at Hack4Good/)).toBeVisible()
+
+  await about.getByRole("button", { name: "CityFix AI" }).click()
+  const projects = page.getByRole("dialog", { name: "My Projects" })
+  await expect(projects.getByRole("heading", { name: "CityFix AI", level: 3 })).toBeVisible()
+  await expect(page).toHaveURL(/#\/projects\/cityfix-ai$/)
+  // My Projects is the active window, above About Me.
+  await expect(page.getByRole("group", { name: "Open windows" }).locator("[aria-pressed=true]")).toHaveText("My Projects")
+
+  await about.getByRole("heading", { name: "About Me", level: 2 }).click()
+  await about.getByRole("button", { name: "Contact Me" }).click()
+  await expect(page.getByRole("dialog", { name: "Contact Me" })).toBeVisible()
 })

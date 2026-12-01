@@ -7,7 +7,7 @@ export const site = {
   location: "Worcester, MA",
   email: "mshirish2002@gmail.com",
   tagline: "Cloud & Backend Engineer",
-  bio: "I'm a Cloud & Backend Engineer. I build APIs, design SQL databases, and run them on AWS with Terraform, containers and CI/CD. I'm finishing my MS in Computer Science at Clark University (December 2026) and hold the AWS Solutions Architect – Associate certification.",
+  bio: "I'm a Cloud & Backend Engineer. I build APIs, design SQL databases, and run them on AWS with Terraform, containers and CI/CD. I'm finishing my MS in Computer Science at Clark University (December 2026) and hold the AWS Solutions Architect – Associate and HashiCorp Terraform Associate certifications.",
   description:
     "Portfolio of Shirish Maharjan, a Cloud & Backend Engineer working on APIs, SQL and AWS infrastructure, and an MS Computer Science student at Clark University.",
   contactHeadline: "Let's work together.",
@@ -23,7 +23,7 @@ export const site = {
     linkPrefix: "Get started:",
     linkLabel: "About Me",
   },
-  /** About Me window. Paragraphs marked [TODO] are Shirish's to write. */
+  /** About Me window. */
   about: {
     heading: "About Me",
     address: "About Me",
@@ -38,23 +38,32 @@ export const site = {
       experience: "Experience",
       education: "Education",
     },
-    /** Each paragraph gets a small illustration beside it (see AboutIllustration). */
+    /**
+     * Each paragraph gets a small illustration beside it (see AboutIllustration).
+     * Inline links: `[label](project:<slug>)` opens a project page, `[label](app:<id>)` opens an app.
+     * `intro` paragraphs repeat the bio, so PlainSite (which shows the bio) skips them.
+     */
     paragraphs: [
       {
         illustration: "cloud",
-        text: "I'm Shirish, a Cloud & Backend Engineer. I build APIs, design SQL databases, and run them on AWS with Terraform, containers and CI/CD. I hold the AWS Solutions Architect – Associate certification.",
+        intro: true,
+        text: "I'm Shirish, a Cloud & Backend Engineer. I build APIs, design SQL databases, and run them on AWS with Terraform, containers and CI/CD. I hold the AWS Solutions Architect – Associate and HashiCorp Terraform Associate certifications.",
       },
       {
         illustration: "server",
-        text: "[TODO] How you got into backend and DevOps work: the Clover Tech Nepal internship, shipping APIs at AMNIL Technologies, what you enjoy about it.",
+        text: "My first experience with DevOps was an internship at Clover Tech Nepal, where I helped containerize .NET Core services and move their releases into a GitHub Actions pipeline, taking deployments from about an hour to 15 minutes. At AMNIL Technologies, I focused on backend development: building ASP.NET Core APIs for a healthcare platform, delivering a biometric verification system for a bank, and adding features to a .NET mobile app with 2,000+ active users. I find it most rewarding to take something slow, manual, or brittle and make it fast, automatic, and reliable.",
       },
       {
         illustration: "graduation",
-        text: "[TODO] Studying: your bachelor's at Islington College (London Metropolitan University), then the MS in Computer Science at Clark University (December 2026), and what you're focusing on there.",
+        text: "I graduated with a Bachelor of Information Technology from Islington College in Kathmandu, in collaboration with London Metropolitan University. I'm currently pursuing an MS in Computer Science at Clark University (graduating December 2026), building depth in backend, DevOps, cloud, and AI automation.",
+      },
+      {
+        illustration: "trophy",
+        text: "Outside of school, you can find me at hackathons, where I placed 1st of 15 teams at Hack4Good with [CartTweak](project:carttweak) and 2nd of 15 at the Clark IEEE Hackathon with [CityFix AI](project:cityfix-ai).",
       },
       {
         illustration: "rocket",
-        text: "[TODO] What you're looking for next and how you like to work. End with an invitation to open My Projects or Contact Me.",
+        text: "I would love to work on cloud, DevOps, or backend engineering, owning a service from its API down to the infrastructure it is deployed on. I like small, reviewable changes, infrastructure as code, and documentation detailed enough that the next person doesn't have to ask. Open [My Projects](app:projects) to see what I've built, or [Contact Me](app:contact) to reach out.",
       },
     ],
   },
