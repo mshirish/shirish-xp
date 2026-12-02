@@ -50,8 +50,9 @@ interface ProjectPageProps {
 }
 
 /**
- * A project's page: breadcrumb, name and subtitle, then the media beside the summary, tech,
- * links and notes, then every section the data has.
+ * A project's page: breadcrumb, name and subtitle, then the media beside the summary, links
+ * and notes, the Screenshots gallery, then What it is → What I built → How it works → Tech →
+ * Architecture → Design decisions → Limitations → Credits (each only when the data has it).
  */
 export function ProjectPage({ project, idPrefix, paused = false, onHome }: ProjectPageProps) {
   const { caseStudy, credits, video } = project
@@ -95,14 +96,6 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
         <div className={styles.aside}>
           <p>{project.summary}</p>
 
-          <ul className={styles.chips} aria-label={copy.sections.tech}>
-            {project.tech.map((t) => (
-              <li key={t} className={styles.chip}>
-                {t}
-              </li>
-            ))}
-          </ul>
-
           <div className={styles.links}>
             {project.demoUrl ? (
               <ExternalLink href={project.demoUrl} className={styles.button}>
@@ -141,7 +134,21 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
         </Section>
       )}
 
-      {/* 5. How it works */}
+      {/* What it is */}
+      {caseStudy && (
+        <Section id={id("overview")} label={copy.sections.overview}>
+          <p className={styles.body}>{caseStudy.overview}</p>
+        </Section>
+      )}
+
+      {/* What I built */}
+      {caseStudy && caseStudy.built.length > 0 && (
+        <Section id={id("built")} label={copy.sections.built}>
+          <BulletList items={caseStudy.built} />
+        </Section>
+      )}
+
+      {/* How it works */}
       {project.howItWorks && project.howItWorks.length > 0 && (
         <Section id={id("how")} label={copy.sections.howItWorks}>
           <ol className={styles.steps}>
@@ -152,42 +159,46 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
         </Section>
       )}
 
-      {/* 6. Case study: overview, what I built */}
-      {caseStudy && (
-        <Section id={id("case")} label={copy.sections.caseStudy}>
-          <h5 className={styles.subheading}>{copy.sections.overview}</h5>
-          <p className={styles.body}>{caseStudy.overview}</p>
-          {caseStudy.built.length > 0 && (
-            <>
-              <h5 className={styles.subheading}>{copy.sections.built}</h5>
-              <BulletList items={caseStudy.built} />
-            </>
-          )}
-        </Section>
-      )}
+      {/* Tech: XP-button tags */}
+      <Section id={id("tech")} label={copy.sections.tech}>
+        <ul className={styles.chips}>
+          {project.tech.map((t) => (
+            <li key={t} className={styles.chip}>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-      {/* 7. Architecture diagram, with tabs when there is more than one view */}
+      {/* Architecture diagram, with tabs when there is more than one view */}
       {views.length > 0 && (
-        <Section id={id("arch")} label={views.length > 1 ? copy.sections.cloud : copy.sections.architecture}>
+        <Section id={id("arch")} label={copy.sections.architecture}>
           <CloudTabs key={project.slug} views={views} />
         </Section>
       )}
 
-      {/* Captioned evidence that isn't the top media (Levant Table's AWS verification) */}
+      {/* Captioned evidence for the architecture (Levant Table's AWS verification) */}
       {extra && (
         <Section id={id("gallery")} label={extra.title}>
           <Gallery key={`${project.slug}-extra`} slides={extra.slides} label={extra.title} />
         </Section>
       )}
 
-      {/* 8. Decisions */}
+      {/* Design decisions */}
       {decisions.length > 0 && (
         <Section id={id("decisions")} label={copy.sections.decisions}>
           <BulletList items={decisions} />
         </Section>
       )}
 
-      {/* 9. Credits */}
+      {/* Limitations */}
+      {caseStudy?.limitations && caseStudy.limitations.length > 0 && (
+        <Section id={id("limits")} label={copy.sections.limitations}>
+          <BulletList items={caseStudy.limitations} />
+        </Section>
+      )}
+
+      {/* Credits */}
       {credits && (
         <Section id={id("credits")} label={copy.sections.credits}>
           <p className={styles.body}>
@@ -198,13 +209,6 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
               <TextWithPeopleLinked text={credits.detail} people={credits.people} linkClassName={styles.textLink} />
             </p>
           )}
-        </Section>
-      )}
-
-      {/* 10. Limitations */}
-      {caseStudy?.limitations && caseStudy.limitations.length > 0 && (
-        <Section id={id("limits")} label={copy.sections.limitations}>
-          <BulletList items={caseStudy.limitations} />
         </Section>
       )}
     </article>

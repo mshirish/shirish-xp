@@ -128,7 +128,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 12px;
   padding: 0;
   list-style: none;
 }
@@ -192,17 +191,6 @@ a.button:active {
 /* Sections */
 .section {
   margin-top: 26px;
-}
-
-.subheading {
-  margin: 14px 0 6px;
-  color: #0a246a;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.subheading:first-of-type {
-  margin-top: 0;
 }
 
 .body + .body {

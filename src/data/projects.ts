@@ -205,14 +205,13 @@ export const projects: Project[] = [
       ],
     },
     caseStudy: {
-      overview:
-        "Levant Table is a fictional family store whose cake and catering orders ran on phone calls, so orders got missed and large ones no-showed. Customers now order online, pay a deposit that commits the order, and choose a pickup window; staff run every order from the admin back office.",
+      overview: "A fictional family store took cake and catering orders by phone, so orders got missed and large ones never showed up. Now customers order online, pay a deposit to confirm, and pick a pickup time. Staff manage every order from one admin page.",
       built: [
-        "Payment confirmation that never trusts the browser: the success redirect, a signed Stripe webhook and a reconcile command (run on demand or on a schedule) all go through one locked function, so each order is confirmed and emailed exactly once.",
-        "Four product types that price differently (cakes by size, meat by the pound, groceries by unit, catering by tray or weight), modeled with Django multi-table inheritance.",
-        "Orders snapshot prices, tax, the deposit split and the pickup window at checkout, so editing a product later never rewrites an order.",
-        "Pickup windows derived from store hours and closures, with a next-open-day rule.",
-        "31 tests with Stripe mocked, per-line tax math to the cent, and service logic kept separate from HTTP views.",
+        "Secure Stripe payments: every order is confirmed exactly once, even if the customer closes the browser.",
+        "A database for four product types priced differently: by size, by pound, by unit and by tray.",
+        "Orders save their prices and pickup time at checkout, so later product edits never change past orders.",
+        "Pickup times calculated from store hours and holidays.",
+        "31 automated tests covering payments and tax math.",
       ],
       cloud: {
         views: [
@@ -220,8 +219,7 @@ export const projects: Project[] = [
             id: "live",
             tabLabel: "Live today",
             title: "Render + Neon",
-            caption:
-              "The running demo: one Docker web service on Render, serverless Postgres on Neon, and uploaded media on Cloudflare R2.",
+            caption: "The live demo runs on free hosting: Render for the app, Neon for the database, Cloudflare R2 for images.",
             nodes: [
               { id: "visitor", label: "Visitor", col: 0, row: 0 },
               { id: "render", label: "Render web service", sublabel: "Docker · gunicorn · Django · WhiteNoise", col: 1, row: 0 },
@@ -240,10 +238,8 @@ export const projects: Project[] = [
             id: "aws",
             tabLabel: "AWS",
             title: "ALB + Auto Scaling + RDS",
-            caption:
-              "Provisioned with Terraform and verified end to end, then torn down to save cost. Recreated with one command.",
-            note:
-              "Security groups: ALB → app → database, each tier open only to the one before it. VPC across two availability zones.",
+            caption: "Built on AWS with Terraform, tested end to end, then shut down to save cost. One command rebuilds it.",
+            note: "Each layer only accepts traffic from the layer in front of it, across two availability zones.",
             nodes: [
               { id: "visitor", label: "Visitor", col: 0, row: 0 },
               { id: "alb", label: "Application Load Balancer", sublabel: "HTTP :80 · health check /healthz/", col: 1, row: 0 },
@@ -262,15 +258,14 @@ export const projects: Project[] = [
           },
         ],
         decisions: [
-          "/healthz/ answers before host checks and never touches the database, so load-balancer probes reach it from a private IP and stay green during a database failover.",
-          "Twelve-factor config: every setting comes from environment variables, SECRET_KEY and DATABASE_URL have no insecure fallback, and production security switches on by env var, so the same image runs over HTTP in a lab and HTTPS in production.",
-          "Non-root python:3.12-slim container with gunicorn and WhiteNoise; migrations and collectstatic run at startup, so builds need no secrets.",
-          "Self-healing recovery: a reconcile command checks every unconfirmed order against Stripe, confirming paid ones and clearing abandoned checkouts.",
+          "A health check that doesn't depend on the database, so the load balancer keeps serving during a database failover.",
+          "All settings come from environment variables, so one container image runs in testing and production.",
+          "A non-root Docker container with no secrets baked into the build.",
         ],
       },
       limitations: [
-        "Refunds are manual: cancelling emails the customer, and staff refund the deposit in the Stripe dashboard.",
-        "Payments run in Stripe test mode only; it's a public demo and never processes real cards.",
+        "Refunds are done by hand in the Stripe dashboard.",
+        "Payments run in Stripe test mode only, since it's a public demo.",
       ],
     },
   },
@@ -278,9 +273,8 @@ export const projects: Project[] = [
     slug: "devpilot",
     name: "DevPilot",
     categories: ["ai", "backend"],
-    subtitle: "Ask questions about a codebase in plain English, with answers that cite the source files",
-    summary:
-      "A RAG assistant for GitHub repos: it indexes the code into pgvector and answers questions with clickable source citations.",
+    subtitle: "Ask questions about a codebase in plain English; every answer shows its source files",
+    summary: "An AI assistant for GitHub repositories. It reads the code and answers questions about it, linking to the files it used.",
     tech: [
       "Java 21",
       "Spring Boot",
@@ -320,14 +314,12 @@ export const projects: Project[] = [
     credits: {
       text: "Capstone project at Clark University, built with",
       people: [{ name: "Aashutosh Paneru", href: "https://github.com/Aashutosh17" }],
-      detail:
-        "Aashutosh built user management, GitHub OAuth sign-in and security, and the first indexing utilities with the pgvector setup.",
     },
     howItWorks: [
-      "Connect: sign in with GitHub (or as a demo guest) and pick a repository.",
-      "Index: files are fetched and filtered (no build output, lockfiles or files over 100 KB), split into token-sized chunks headed with their file path, embedded with Gemini, and stored in Postgres with pgvector.",
-      "Retrieve: each question is embedded and matched against that repository's chunks only, taking the 8 closest by cosine distance from an HNSW index.",
-      "Answer: Gemini writes the reply from those chunks, streamed token by token over server-sent events, with each source file shown as a clickable citation.",
+      "Connect: sign in with GitHub and pick a repository.",
+      "Index: the code is split into small pieces and stored in a searchable database (Postgres with pgvector).",
+      "Ask: your question is matched to the most relevant pieces of code.",
+      "Answer: Google's Gemini writes the answer live, with each source file as a clickable link.",
     ],
     gallery: {
       title: "Screenshots",
@@ -363,15 +355,12 @@ export const projects: Project[] = [
       ],
     },
     caseStudy: {
-      overview:
-        "Understanding an unfamiliar codebase means opening file after file to trace how one feature works. DevPilot connects to GitHub, indexes a repository, and answers questions about it in plain English, citing the files each answer came from.",
+      overview: "Learning a new codebase means opening file after file to see how one feature works. DevPilot connects to GitHub, reads a repository, and answers questions about it in plain English, with links to the files behind each answer.",
       built: [
-        "The retrieval and chat pipeline: repository-scoped vector search, a prompt built from the matched chunks, answers streamed over SSE, and citation chips linking to the source files. The model call stops if the visitor leaves mid-answer.",
-        "The indexing service and its recovery: jobs interrupted by a server restart are marked failed on startup, so a repository never stays stuck in “indexing”.",
-        "A read-only demo mode: guest sessions without GitHub, one preset repository, no syncing or indexing for visitors, and question caps per visitor and per day to stay inside the free AI quota.",
-        "Free-tier hosting on Vercel, Render and Neon: Vercel proxies the API and OAuth paths so the session cookie stays first-party, and the database pool can drop to zero so Neon can sleep.",
-        "Gemini free-tier handling: embeddings throttled to 90 a minute, 30–120 second backoff on rate limits, and a clear message when the daily quota runs out.",
-        "Integration tests for demo mode, question caps and chat-failure cleanup; GitHub Actions builds and tests the backend against Postgres with pgvector and builds the frontend.",
+        "The question-and-answer pipeline: finds the right code, builds the AI prompt and streams the answer live.",
+        "Reliable indexing: if the server restarts mid-job, the repository is marked failed and can be retried instead of getting stuck.",
+        "A free public demo: guest sign-in, one sample repository and daily question limits that keep it within the free AI quota.",
+        "Free hosting on Vercel, Render and Neon, with automated tests in GitHub Actions.",
       ],
       cloud: {
         views: [
@@ -398,15 +387,15 @@ export const projects: Project[] = [
           },
         ],
         decisions: [
-          "Same-origin by proxy: browsers don't send cookies to a different site on API calls, so Vercel forwards the backend's paths instead of the app needing a custom domain.",
-          "GitHub OAuth tokens are encrypted at rest, and the demo asks GitHub only for read:user.",
-          "Embeddings are stored at 1536 dimensions so pgvector's HNSW index can be used (it supports up to 2000).",
+          "The frontend forwards API calls to the backend, so sign-in works without a custom domain.",
+          "GitHub sign-in tokens are encrypted in the database, and the demo only asks for basic profile access.",
+          "Free-tier AI limits are handled with automatic retries and a clear message when the daily quota runs out.",
         ],
       },
       limitations: [
-        "The demo is read-only: one preloaded repository and a few questions per visitor.",
-        "Answers depend on Gemini's free daily quota; when it runs out, the demo asks visitors to come back tomorrow.",
-        "Indexing runs in memory on a single backend instance: a restart stops the job, which is then marked failed so it can be retried.",
+        "The demo is read-only: one sample repository and a few questions per visitor.",
+        "When the free daily AI quota runs out, the demo asks visitors to come back tomorrow.",
+        "Indexing runs on a single server; a restart stops the job, which can then be retried.",
       ],
     },
   },
@@ -414,8 +403,7 @@ export const projects: Project[] = [
     slug: "cityfix-ai",
     name: "CityFix AI",
     subtitle: "Residents report city problems with a photo; staff see AI-scored priorities",
-    summary:
-      "A civic reporting platform: GPT-4o Vision classifies each photo report and scores its urgency, impact and priority, and city staff see every report's priority on a dashboard.",
+    summary: "A city reporting app: residents send a photo of a problem, and AI scores how urgent it is so staff can see what matters most.",
     highlight: "2nd of 15 teams · Clark IEEE Hackathon 2026",
     categories: ["ai", "hackathon"],
     tech: ["Next.js 14", "TypeScript", "Supabase PostgreSQL", "OpenAI GPT-4o", "Zod", "Leaflet", "Tailwind CSS"],
@@ -441,31 +429,30 @@ export const projects: Project[] = [
       hasAudio: false,
     },
     credits: {
-      text: "Built in 24 hours at the Clark IEEE Hackathon, April 2026, with",
+      text: "Built in 24 hours at the Clark IEEE Hackathon (April 2026), in a team of 3 with",
       people: [
         { name: "Adnan", href: "https://github.com/adnannazirahmed" },
         { name: "Rojesh", href: "https://github.com/Rjshrestha" },
       ],
     },
     howItWorks: [
-      "Report: a resident uploads a photo, pins the location and describes the issue, or reports through a chat in one of 8 languages.",
-      "Analyze: GPT-4o Vision classifies the issue from what the photo shows, flags a mismatch with the description, and returns severity, scores and a formal civic summary as JSON validated with Zod.",
-      "Score: each report's urgency, impact and priority are the average of GPT-4o's scores and rule-based ones. The rule-based priority is 60% urgency and 40% impact, with boosts near schools, hospitals and transit stops, for duplicate reports of the same issue within 300 m, for days unresolved, and for accessibility hazards.",
-      "Act: staff see each report's priority on a dashboard, newest first, with critical reports in an alerts box, a map, duplicate clusters and an equity heatmap of neighborhoods with many unresolved issues.",
+      "Report: a resident uploads a photo and pins the location, or describes the problem in a chat in one of 8 languages.",
+      "Analyze: AI (GPT-4o) identifies the problem from the photo and flags when it doesn't match the description.",
+      "Score: each report gets urgency, impact and priority scores, combining the AI's view with rules such as being near a school or hospital.",
+      "Act: staff see every report's priority on a dashboard, with urgent ones highlighted and a map of all issues.",
     ],
     caseStudy: {
-      overview:
-        "City issue reporting runs on hotlines and web forms that produce vague complaints, so staff spend their time triaging instead of fixing. CityFix AI turns a resident's photo into a report scored for urgency, impact and priority, so staff can see what needs attention first.",
+      overview: "Cities collect problem reports through hotlines and web forms, and staff spend hours sorting vague complaints. CityFix AI turns a resident's photo into a scored report, so staff can quickly see which problems are most urgent.",
       built: [
-        "The multilingual chat intake: residents describe an issue in any of 8 languages; GPT-4o mini asks follow-up questions, maps it to a city category and department with its response-time target, flags emergencies for escalation, and writes a formal English report for staff.",
-        "Photo-based assessment: GPT-4o Vision classifies the issue from the image, flags when the photo doesn't match the description, and returns severity, urgency, impact and a confidence score, validated against a Zod schema, with a keyword-based fallback when no API key is set.",
-        "Location-aware severity scoring: base urgency and impact per category, scaled by severity, with boosts within 200 m and 500 m of schools, hospitals, bus stops and intersections, capped at 100.",
-        "The PostgreSQL schema: reports, duplicate clusters, status history and neighborhood insights, with 0–100 check constraints on every score and indexes for the dashboard's status, priority, category, neighborhood and recency filters.",
+        "The multilingual chat: residents report in any of 8 languages; the AI asks follow-up questions and writes a clear report for staff.",
+        "Photo assessment: AI reads the photo and rates severity, with keyword rules as a backup when no AI key is set.",
+        "Location-aware scoring: reports near schools, hospitals and bus stops score higher.",
+        "The PostgreSQL database design for reports, duplicates and status history.",
       ],
       limitations: [
-        "Not hosted yet; the repo runs in a zero-config demo mode with 25 sample reports.",
-        "Schools, hospitals and transit stops are hard-coded demo points, not a live city dataset.",
-        "Admin access is one shared login with a cookie session.",
+        "Not hosted yet; it runs in a demo mode with 25 sample reports.",
+        "Schools, hospitals and bus stops are sample locations, not real city data.",
+        "Staff sign in with one shared admin login.",
       ],
     },
     draft: true, // [CONFIRM] remove after checking "built" reflects your part
@@ -474,9 +461,8 @@ export const projects: Project[] = [
     slug: "carttweak",
     name: "CartTweak",
     categories: ["hackathon", "backend"],
-    subtitle: "Rates a grocery haul and suggests swaps that fit a nutrition goal and a budget",
-    summary:
-      "Upload a Kroger receipt or a list: CartTweak scores the haul's nutrition and suggests up to two swaps within your budget.",
+    subtitle: "Scores your groceries and suggests healthier swaps within your budget",
+    summary: "Upload a Kroger receipt or a shopping list. CartTweak scores how healthy it is and suggests up to two swaps that fit your goal and budget.",
     highlight: "1st of 15 teams · Hack4Good 2026",
     tech: [
       "TypeScript",
@@ -515,25 +501,23 @@ export const projects: Project[] = [
       hasAudio: true,
     },
     credits: {
-      text: "Built at Hack4Good (Clark Computing Club, Clark University), November 2026, with",
+      text: "Built at Hack4Good (Clark University), November 2026, in a team of 4 with",
       people: [{ name: "Adnan" }, { name: "Dikshya" }, { name: "Rojesh" }],
     },
     howItWorks: [
-      "Start with what you buy: photograph a Kroger receipt, upload its PDF, paste a list or try the demo list.",
-      "Check what was read: the receipt is read in the browser, and every line is confirmed before anything is matched.",
-      "Match: items are matched to products at the chosen Kroger store, and nutrition comes from USDA FoodData Central by barcode.",
-      "Score and swap: the haul gets a nutrition score out of 100, then up to two swaps that fit the goal and budget, compared per 100 g and by checkout price.",
+      "Add groceries: photograph a Kroger receipt, upload a PDF or paste a list.",
+      "Confirm: the receipt is read in your browser, and you check each item.",
+      "Match: items are matched to Kroger products and USDA nutrition data.",
+      "Swap: you get a health score out of 100 and up to two swaps that fit your goal and budget.",
     ],
     caseStudy: {
-      overview:
-        "Healthier groceries are hard to pick in the aisle: labels use different serving sizes, and the better option might cost more. CartTweak reads what you already buy, scores it, and suggests up to two swaps that move you toward one goal (more fiber or protein, less added sugar or sodium) without breaking your trip budget.",
+      overview: "Picking healthier groceries in the store is hard: labels use different serving sizes, and the better option may cost more. CartTweak reads what you already buy, scores it, and suggests up to two swaps toward one goal, like more protein or less sugar, without going over budget.",
       built: [
-        "The swap engine: same-kind-of-food groups, goal thresholds, ranking within a whole-trip budget, and checkout cost in whole packages at regular price, with promotions shown separately and money kept in integer cents.",
-        "Strict data matching: a packaged product gets nutrition only when its Kroger barcode and a USDA record normalize to the same GTIN-14 with a valid check digit; unknown values stay unknown, never zero.",
-        "A haul score out of 100 from the original 2017 Nutri-Score algorithm, weighted by what was spent, with a low-confidence flag when too little of the haul can be scored.",
-        "Receipt reading in the browser with Tesseract: deskewing, side-by-side receipt splitting and Kroger abbreviation expansion, then a check screen where the shopper confirms each line. Payment and ID lines are removed.",
-        "A Hono API that is the only place the Kroger and USDA keys live, with a disk cache, adaptive concurrency and progress updates for slow first runs.",
-        "300 tests in Vitest, including ones replayed from recorded live API responses.",
+        "The swap engine: finds similar foods that meet your goal and fit your whole-trip budget, with prices tracked exactly to the cent.",
+        "Strict product matching: nutrition shows only when the barcode matches USDA data exactly; unknown values stay unknown.",
+        "A health score out of 100 based on Nutri-Score, weighted by what you spent.",
+        "Receipt reading in the browser (Tesseract OCR), so receipt images never leave your device.",
+        "A backend API (Hono) that keeps the Kroger and USDA keys private, with 300 automated tests.",
       ],
       cloud: {
         views: [
@@ -556,15 +540,15 @@ export const projects: Project[] = [
           },
         ],
         decisions: [
-          "Images never leave the device: OCR runs client-side and only the confirmed lines are sent.",
-          "API keys exist only on the server; the browser never calls Kroger or USDA directly.",
-          "Store-specific code sits behind a ChainAdapter and a receipt-parser registry, so another chain can be added without touching the engine.",
+          "Receipt images never leave your device; only the confirmed item lines are sent.",
+          "API keys live only on the server; the browser never calls Kroger or USDA directly.",
+          "Store-specific code is kept separate, so other grocery chains can be added later.",
         ],
       },
       limitations: [
-        "Kroger only for now, with prices from the selected Kroger store.",
-        "Uses the original 2017 Nutri-Score; US labels don't list fruit and vegetable content, so it counts as zero except for fresh produce.",
-        "Some USDA label records are years old; the app flags them as possibly outdated.",
+        "Works with Kroger only for now.",
+        "Uses the 2017 Nutri-Score; US labels don't list fruit and vegetable content, so only fresh produce gets that credit.",
+        "Some USDA records are old; the app flags them as possibly outdated.",
       ],
     },
   },

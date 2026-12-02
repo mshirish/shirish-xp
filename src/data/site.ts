@@ -7,7 +7,7 @@ export const site = {
   location: "Worcester, MA",
   email: "mshirish2002@gmail.com",
   tagline: "Cloud & Backend Engineer",
-  bio: "I'm a Cloud & Backend Engineer. I build APIs, design SQL databases, and run them on AWS with Terraform, containers and CI/CD. I'm finishing my MS in Computer Science at Clark University (December 2026) and hold the AWS Solutions Architect – Associate and HashiCorp Terraform Associate certifications.",
+  bio: "I'm a Cloud & Backend Engineer. I can build APIs, design databases, and deploy applications on AWS with Terraform. I'm finishing my MS in Computer Science at Clark University (December 2026) and hold certificates from AWS and HashiCorp.",
   description:
     "Portfolio of Shirish Maharjan, a Cloud & Backend Engineer working on APIs, SQL and AWS infrastructure, and an MS Computer Science student at Clark University.",
   contactHeadline: "Let's work together.",
@@ -47,7 +47,7 @@ export const site = {
       {
         illustration: "cloud",
         intro: true,
-        text: "I'm Shirish, a Cloud & Backend Engineer. I build APIs, design SQL databases, and run them on AWS with Terraform, containers and CI/CD. I hold the AWS Solutions Architect – Associate and HashiCorp Terraform Associate certifications.",
+        text: "I'm Shirish, a Cloud & Backend Engineer. I can build APIs, design databases, and deploy applications on AWS with Terraform. I hold certificates from AWS and HashiCorp.",
       },
       {
         illustration: "server",
@@ -55,7 +55,7 @@ export const site = {
       },
       {
         illustration: "graduation",
-        text: "I graduated with a Bachelor of Information Technology from Islington College in Kathmandu, in collaboration with London Metropolitan University. I'm currently pursuing an MS in Computer Science at Clark University (graduating December 2026), building depth in backend, DevOps, cloud, and AI automation.",
+        text: "I graduated with a Bachelor of Information Technology from Islington College (affiliated with London Metropolitan University) in Kathmandu. I'm currently pursuing an MS in Computer Science at Clark University (graduating December 2026). Throughout my studies, I've built depth in backend, DevOps, cloud, and automation.",
       },
       {
         illustration: "trophy",
@@ -129,18 +129,17 @@ export const site = {
       demoSoon: "Live demo · soon",
       repo: "Repo",
     },
+    /** Project page sections, in page order (Screenshots sits under the video). */
     sections: {
-      howItWorks: "How it works",
       screenshots: "Screenshots",
-      caseStudy: "Case study",
-      overview: "Overview",
+      overview: "What it is",
       built: "What I built",
-      architecture: "Architecture",
-      cloud: "Cloud & operations",
-      decisions: "Key decisions",
-      credits: "Credits",
-      limitations: "Known limitations",
+      howItWorks: "How it works",
       tech: "Tech",
+      architecture: "Architecture",
+      decisions: "Design decisions",
+      limitations: "Limitations",
+      credits: "Credits",
     },
     tabsLabel: "Deployment",
     newTab: "(opens in a new tab)",

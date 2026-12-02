@@ -82,11 +82,13 @@ test("deep link opens a project page with every section in order", async ({ page
   const headings = await win.getByRole("heading", { level: 4 }).allTextContents()
   expect(headings).toEqual([
     "Screenshots",
-    "Case study",
-    "Cloud & operations",
+    "What it is",
+    "What I built",
+    "Tech",
+    "Architecture",
     "Verification on AWS",
-    "Key decisions",
-    "Known limitations",
+    "Design decisions",
+    "Limitations",
   ])
 
   // Architecture tabs: click and arrow keys
