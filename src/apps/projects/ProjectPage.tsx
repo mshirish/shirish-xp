@@ -5,6 +5,8 @@ import { mediaSlides, secondaryGallery } from "./catalog"
 import { CloudTabs } from "./diagram/CloudTabs"
 import { ProjectBanner } from "./banner/ProjectBanner"
 import { Gallery } from "./Gallery"
+import heading from "./heading.module.css"
+import { inWindowClick } from "./inWindowClick"
 import { ExternalLink, PeopleList, TextWithPeopleLinked } from "./links"
 import styles from "./ProjectPage.module.css"
 import { ProjectVideo } from "./ProjectVideo"
@@ -15,9 +17,11 @@ const copy = site.projectsPage
 function Section({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <section className={styles.section} aria-labelledby={id}>
-      <h4 id={id} className={styles.eyebrow}>
-        {label}
-      </h4>
+      <div className={heading.rule}>
+        <h4 id={id} className={heading.heading}>
+          {label}
+        </h4>
+      </div>
       {children}
     </section>
   )
@@ -37,8 +41,19 @@ export function DraftTag() {
   return <span className={styles.draft}>{copy.draft}</span>
 }
 
-/** A project's page: every field the data has, in the order of Prompt 6 (video first since Prompt 9c). */
-export function ProjectPage({ project, idPrefix, paused = false }: { project: Project; idPrefix: string; paused?: boolean }) {
+interface ProjectPageProps {
+  project: Project
+  idPrefix: string
+  paused?: boolean
+  /** Back to the grid, inside the window (the breadcrumb's "Projects"). */
+  onHome: () => void
+}
+
+/**
+ * A project's page: breadcrumb, name and subtitle, then the media beside the summary, tech,
+ * links and notes, then every section the data has.
+ */
+export function ProjectPage({ project, idPrefix, paused = false, onHome }: ProjectPageProps) {
   const { caseStudy, credits, video } = project
   const views = caseStudy?.cloud?.views ?? []
   const decisions = caseStudy?.cloud?.decisions ?? []
@@ -51,52 +66,73 @@ export function ProjectPage({ project, idPrefix, paused = false }: { project: Pr
 
   return (
     <article className={styles.page} aria-labelledby={id("title")}>
-      {/* 1. Media: the video, with the banner in its place until it plays */}
-      {video ? (
-        <ProjectVideo project={project} paused={paused} />
-      ) : (
-        <ProjectBanner project={project} className={styles.mediaFrame} />
-      )}
+      <nav aria-label={copy.breadcrumb} className={styles.breadcrumb}>
+        <a href="#/projects" data-status={copy.address} onClick={(e) => inWindowClick(e, onHome)}>
+          {copy.heading}
+        </a>
+        <span aria-hidden="true"> › </span>
+        <span aria-current="page">{project.name}</span>
+      </nav>
 
-      {/* 2. Name, subtitle, highlight */}
       <header className={styles.header}>
         <h3 id={id("title")} className={styles.title} tabIndex={-1} data-page-heading>
           {project.name}
           {project.draft && <DraftTag />}
         </h3>
         <p className={styles.subtitle}>{project.subtitle}</p>
-        {project.highlight && <p className={styles.highlight}>{project.highlight}</p>}
       </header>
 
-      {/* 3. Tech chips */}
-      <ul className={styles.chips} aria-label={copy.sections.tech}>
-        {project.tech.map((t) => (
-          <li key={t} className={styles.chip}>
-            {t}
-          </li>
-        ))}
-      </ul>
+      <div className={styles.intro}>
+        {/* The video, with the banner in its place until it plays, in a beveled frame */}
+        <div className={styles.bevel}>
+          {video ? (
+            <ProjectVideo project={project} paused={paused} />
+          ) : (
+            <ProjectBanner project={project} className={styles.mediaFrame} />
+          )}
+        </div>
 
-      {/* 4. Links, then demo and wake notes */}
-      <div className={styles.links}>
-        {project.demoUrl ? (
-          <ExternalLink href={project.demoUrl} className={styles.primaryButton}>
-            {copy.links.demo}
-          </ExternalLink>
-        ) : (
-          <span className={styles.soonButton}>{copy.links.demoSoon}</span>
-        )}
-        <ExternalLink href={project.repoUrl} className={styles.secondaryButton}>
-          {copy.links.repo}
-        </ExternalLink>
-        {project.extraLinks?.map((link) => (
-          <ExternalLink key={link.href} href={link.href} className={styles.textLink}>
-            {link.label}
-          </ExternalLink>
-        ))}
+        <div className={styles.aside}>
+          <p>{project.summary}</p>
+
+          <ul className={styles.chips} aria-label={copy.sections.tech}>
+            {project.tech.map((t) => (
+              <li key={t} className={styles.chip}>
+                {t}
+              </li>
+            ))}
+          </ul>
+
+          <div className={styles.links}>
+            {project.demoUrl ? (
+              <ExternalLink href={project.demoUrl} className={styles.button}>
+                {copy.links.demo}
+              </ExternalLink>
+            ) : (
+              <span className={`${styles.button} ${styles.soon}`}>{copy.links.demoSoon}</span>
+            )}
+            <ExternalLink href={project.repoUrl} className={styles.button}>
+              {copy.links.repo}
+            </ExternalLink>
+            {project.extraLinks?.map((link) => (
+              <ExternalLink key={link.href} href={link.href} className={styles.textLink}>
+                {link.label}
+              </ExternalLink>
+            ))}
+          </div>
+
+          {(project.demoNote || project.wakeNote) && (
+            <div className={styles.tooltip}>
+              {[project.wakeNote, project.demoNote].filter(Boolean).map((note, i) => (
+                <p key={i}>
+                  {i === 0 && <strong>{copy.noteLabel} </strong>}
+                  {note}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-      {project.demoNote && <p className={styles.note}>{project.demoNote}</p>}
-      {project.wakeNote && <p className={`${styles.note} ${styles.wake}`}>{project.wakeNote}</p>}
 
       {/* Screenshots under the video (DevPilot's captioned set, Levant's storefront) */}
       {slides.length > 0 && (

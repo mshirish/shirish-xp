@@ -10,12 +10,13 @@ import { DraftTag } from "./ProjectPage"
 
 const copy = site.projectsPage
 
-function badges(project: Project): string[] {
+/** One pill: "1 Video · 3 images". */
+function badge(project: Project): string {
   const { videos, images } = mediaCounts(project)
   const out: string[] = []
   if (videos) out.push(`${videos} ${copy.media.video}`)
   if (images) out.push(`${images} ${images === 1 ? copy.media.image : copy.media.images}`)
-  return out
+  return out.join(" · ")
 }
 
 /**
@@ -73,20 +74,14 @@ export function ProjectCard({ project, onOpen }: { project: Project; onOpen: (sl
             onPause={() => setPlaying(false)}
           />
         )}
-        <span className={styles.badges}>
-          {badges(project).map((b) => (
-            <span key={b} className={styles.badge}>
-              {b}
-            </span>
-          ))}
-        </span>
+        {badge(project) && <span className={styles.badge}>{badge(project)}</span>}
       </ProjectBanner>
       <span className={styles.text}>
         <span className={styles.cardTitle}>
           {project.name}
           {project.draft && <DraftTag />}
         </span>
-        <span className={styles.category}>{project.categories.map((c) => copy.filters[c]).join(" • ")}</span>
+        <span className={styles.category}>{project.categories.map((c) => copy.filters[c]).join(" · ")}</span>
         {project.highlight && <span className={styles.highlight}>{project.highlight}</span>}
       </span>
     </a>

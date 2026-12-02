@@ -1,0 +1,66 @@
+/* The task pane beside the My Projects page: About Me's pane, a little wider. */
+.pane {
+  width: 220px;
+  overflow: visible;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Filters and links: XP task links (dark blue on the pale box body, ≥ 4.5:1). */
+.filter,
+.pane .link {
+  color: #0c3aae;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.filter {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  cursor: pointer;
+}
+
+.filter:hover,
+.pane .link:hover {
+  color: #3d80f5;
+  text-decoration: underline;
+}
+
+.filter[aria-pressed="true"] {
+  color: #0a246a;
+  font-weight: 700;
+}
+
+.marker {
+  flex: none;
+  width: 12px;
+  font-size: 11px;
+}
+
+.filter:focus-visible,
+.pane .link:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 1px;
+}
+
+.detailStrong {
+  color: #000;
+  font-weight: 700;
+}
+
+.detail {
+  color: #000;
+  font-size: 13px;
+}
+
+.detailStrong + .detail {
+  margin-top: 6px;
+}

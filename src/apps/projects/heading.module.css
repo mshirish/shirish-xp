@@ -1,0 +1,27 @@
+/* The blue page heading with a gradient rule under it: the grid title and every project section. */
+.rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, #3a6fd8, transparent) 1;
+}
+
+.heading {
+  color: #0a246a;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.heading:focus {
+  outline: none;
+}
+
+.muted {
+  color: #5a5a5a;
+  font-size: 13px;
+}

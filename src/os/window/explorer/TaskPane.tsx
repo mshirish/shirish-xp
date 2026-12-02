@@ -3,9 +3,9 @@ import { ChevronCircleIcon } from "../../../assets/icons/ChevronCircleIcon"
 import styles from "./TaskPane.module.css"
 
 /** The blue left column of an Explorer window. Holds TaskBoxes. */
-export function TaskPane({ label, children }: { label: string; children: ReactNode }) {
+export function TaskPane({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <nav className={styles.taskPane} aria-label={label}>
+    <nav className={className ? `${styles.taskPane} ${className}` : styles.taskPane} aria-label={label}>
       {children}
     </nav>
   )

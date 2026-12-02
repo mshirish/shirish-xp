@@ -2,10 +2,10 @@ import { useLayoutEffect, useRef, useState, type FocusEvent, type PointerEvent }
 import { HomeIcon } from "../../assets/icons/HomeIcon"
 import { NavArrowIcon } from "../../assets/icons/NavArrowIcon"
 import { ProjectsIcon } from "../../assets/icons/ProjectsIcon"
-import { SearchIcon } from "../../assets/icons/SiteIcons"
 import { links } from "../../data/links"
 import { projects } from "../../data/projects"
 import { site } from "../../data/site"
+import { BrandMark } from "../../os/brand/BrandMark"
 import {
   AddressBar,
   MenuBar,
@@ -32,6 +32,7 @@ import {
 import { HomePage } from "./HomePage"
 import { inWindowClick } from "./inWindowClick"
 import { ProjectPage } from "./ProjectPage"
+import { ProjectsTaskPane } from "./ProjectsTaskPane"
 import styles from "./ProjectsApp.module.css"
 
 const copy = site.projectsPage
@@ -41,7 +42,7 @@ const addressFor = (page: Page) => (page ? `${copy.address}/${page}` : copy.addr
 
 /**
  * My Projects: a browser-style window (menu bar, toolbar, address bar, status bar)
- * around a modern dark website. Back and Forward walk the window's own history;
+ * around an XP-era web page: a blue header, the task pane, and the grid or a project page. Back and Forward walk the window's own history;
  * every visit also updates the window args, so the hash follows (`#/projects/<slug>`).
  */
 export default function ProjectsApp({ windowId, args }: AppProps) {
@@ -158,10 +159,11 @@ export default function ProjectsApp({ windowId, args }: AppProps) {
         <div className={styles.site}>
           <header className={styles.siteHeader}>
             <a href="#/projects" className={styles.brand} data-status={copy.address} onClick={(e) => inWindowClick(e, home)}>
-              <span className={styles.brandMark} aria-hidden="true" />
-              {site.name}
+              <BrandMark size={28} className={styles.brandMark} />
+              <span className={styles.brandName}>{site.name}</span>
+              <span className={styles.brandSection}>· {copy.section}</span>
             </a>
-            <div className={styles.search} role="search">
+            <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
               <input
                 type="search"
                 className={styles.searchInput}
@@ -170,42 +172,48 @@ export default function ProjectsApp({ windowId, args }: AppProps) {
                 value={query}
                 onChange={(e) => onSearch(e.target.value)}
               />
-              <SearchIcon size={18} className={styles.searchIcon} />
-            </div>
+              {/* Results update as you type; the button is there because XP pages had one. */}
+              <button type="submit" className={styles.searchButton}>
+                {copy.search.button}
+              </button>
+            </form>
             <ul className={styles.social}>
-              {SOCIAL.map(({ id, label, href, icon: Icon }) => (
+              {SOCIAL.map(({ id, label, href }) => (
                 <li key={id}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className={styles.socialLink}>
-                    <Icon size={22} aria-hidden="true" />
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={styles.socialLink}>
+                    {label}
+                    <span className="visually-hidden"> {copy.newTab}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </header>
 
-          <main className={styles.main}>
-            {page === null ? (
-              <HomePage
-                projects={filterProjects(projects, filter, query)}
-                filter={filter}
-                onFilter={setFilter}
-                onOpen={navigate}
-                onShowAll={showAll}
-              />
-            ) : project ? (
-              <ProjectPage key={project.slug} project={project} idPrefix={windowId} paused={minimized} />
-            ) : (
-              <div className={styles.notFound}>
-                <h3 tabIndex={-1} data-page-heading>
-                  {copy.notFound.title}
-                </h3>
-                <p>{copy.notFound.body}</p>
-                <a href="#/projects" data-status={copy.address} onClick={(e) => inWindowClick(e, home)}>
-                  {copy.notFound.link}
-                </a>
-              </div>
-            )}
-          </main>
+          <div className={styles.body}>
+            <ProjectsTaskPane project={project} home={page === null} filter={filter} onFilter={setFilter} onHome={home} />
+            <main className={styles.main}>
+              {page === null ? (
+                <HomePage
+                  projects={filterProjects(projects, filter, query)}
+                  filter={filter}
+                  onOpen={navigate}
+                  onShowAll={showAll}
+                />
+              ) : project ? (
+                <ProjectPage key={project.slug} project={project} idPrefix={windowId} paused={minimized} onHome={home} />
+              ) : (
+                <div className={styles.notFound}>
+                  <h3 tabIndex={-1} data-page-heading>
+                    {copy.notFound.title}
+                  </h3>
+                  <p>{copy.notFound.body}</p>
+                  <a href="#/projects" data-status={copy.address} onClick={(e) => inWindowClick(e, home)}>
+                    {copy.notFound.link}
+                  </a>
+                </div>
+              )}
+            </main>
+          </div>
         </div>
       </div>
 

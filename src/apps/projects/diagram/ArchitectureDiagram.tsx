@@ -57,7 +57,7 @@ function Diagram({ view, layout, className = "" }: { view: CloudView; layout: "g
 
       {boxes.map((b) => (
         <g key={b.node.id}>
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={10} strokeWidth={1} className={styles.nodeBox} />
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={3} strokeWidth={1} className={styles.nodeBox} />
           <text className={styles.nodeLabel} fontSize={LABEL_SIZE} fontWeight={600}>
             {b.labelLines.map((line, i) => (
               <tspan key={i} x={b.x + PAD_X} y={b.y + PAD_Y + LABEL_SIZE * 0.8 + i * (LABEL_SIZE + LINE_GAP)}>

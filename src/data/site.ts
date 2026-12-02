@@ -67,7 +67,7 @@ export const site = {
       },
     ],
   },
-  /** My Projects window: a dark website inside a browser window. */
+  /** My Projects window: an XP-era web page inside a browser window. */
   projectsPage: {
     /** Address bar base; a project page appends `/<slug>`. */
     address: "https://shirish.xp/projects",
@@ -77,13 +77,32 @@ export const site = {
       notFound: "Cannot find the page",
     },
     heading: "Projects",
+    /** After the name in the page header: "Shirish Maharjan · Projects" */
+    section: "Projects",
     search: {
       label: "Search projects by name or tech",
-      placeholder: "Search",
+      placeholder: "Search projects or tech",
+      button: "Search",
     },
+    /** Muted text beside the grid heading */
+    count: { one: "1 project", other: "{count} projects" },
+    hoverHint: "hover a card to preview its video",
     filtersLabel: "Filter projects",
+    /** The blue task pane on the left */
+    panes: {
+      label: "Project tasks and places",
+      places: "Other places",
+      tasks: "Project tasks",
+      openDemo: "Open the live demo",
+      viewSource: "View source on GitHub",
+      backToAll: "Back to all projects",
+      details: "Details",
+    },
+    breadcrumb: "Breadcrumb",
+    /** Bold lead-in of the demo and wake notes */
+    noteLabel: "Note:",
     filters: {
-      all: "All",
+      all: "All projects",
       cloud: "Cloud",
       backend: "Backend",
       ai: "AI",

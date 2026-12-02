@@ -21,7 +21,7 @@ test("home: cards from data, filters and search", async ({ page }) => {
   const cards = win.getByRole("region", { name: "Projects" }).getByRole("listitem")
   await expect(cards).toHaveCount(4)
   await expect(cards.nth(0)).toContainText("Levant Table")
-  await expect(cards.nth(0)).toContainText("Cloud • Backend")
+  await expect(cards.nth(0)).toContainText("Cloud · Backend")
   await expect(cards.nth(0)).toContainText("1 Video")
   await expect(cards.nth(0)).toContainText("3 images")
   await expect(cards.nth(3)).toContainText("1 Video")
