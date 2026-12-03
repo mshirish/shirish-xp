@@ -32,7 +32,9 @@ test-results/
 blob-report/
 playwright/.cache/
 
-# Wallpaper sources (npm run wallpapers turns them into the committed .webp files)
+# Wallpaper sources: original photos with EXIF/GPS. npm run wallpapers turns them into the
+# committed, metadata-free .webp files in src/assets/wallpaper/.
+wallpapers-src/
 src/assets/wallpaper/*.jpg
 src/assets/wallpaper/*.jpeg
 src/assets/wallpaper/*.png

@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { DEFAULT_WALLPAPER_ID, wallpapers } from "../data/wallpapers"
+import { backgrounds, DEFAULT_WALLPAPER_ID } from "../data/wallpapers"
 
 /** The shell's top-level phases. App.tsx renders one screen per phase. */
 export type Phase = "boot" | "login" | "desktop" | "shutdown"
@@ -55,7 +55,7 @@ export const WALLPAPER_KEY = "shirish-xp:wallpaper"
 
 /** A known wallpaper id, or the default for anything else (missing, renamed, tampered with). */
 export function resolveWallpaperId(id: string | null | undefined): string {
-  return wallpapers.some((w) => w.id === id) ? id! : DEFAULT_WALLPAPER_ID
+  return backgrounds.some((w) => w.id === id) ? id! : DEFAULT_WALLPAPER_ID
 }
 
 /** Reads the saved wallpaper. Storage can be missing or throw (private mode). */
@@ -88,7 +88,7 @@ interface OsState {
   shutDown: () => void
   restart: () => void
   toggleMute: () => void
-  /** Sets and saves the desktop background. Unknown ids are ignored. */
+  /** Sets and saves the desktop background. Unknown ids and portrait photos are ignored. */
   setWallpaper: (id: string) => void
   markBalloonShown: () => void
 }
@@ -115,7 +115,7 @@ export const useOsStore = create<OsState>()((set, get) => {
       set({ muted })
     },
     setWallpaper(id) {
-      if (!wallpapers.some((w) => w.id === id)) return
+      if (!backgrounds.some((w) => w.id === id)) return
       saveWallpaperId(id)
       set({ wallpaperId: id })
     },

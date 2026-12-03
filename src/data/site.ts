@@ -255,6 +255,8 @@ export const site = {
       hint: 'Type "wallpaper <number>" to set one.',
       set: "Desktop background changed to {title}.",
       unknown: 'There is no background "{name}". Type "wallpaper" to list them.',
+      /** Under the list: portrait photos are in My Pictures but can't be backgrounds. */
+      portraitNote: "Portrait photos are in My Pictures but can't be backgrounds.",
     },
     define: {
       usage: "Usage: define <term>",
@@ -291,6 +293,7 @@ export const site = {
       objects: "{count} objects",
       selected: "{title}: {width} × {height}",
       changed: "Desktop background changed",
+      portrait: "Portrait photos can't be used as the background.",
     },
   },
   /** Glossary: every term from `glossary.ts`, by category, with a search box. */
@@ -329,6 +332,7 @@ export const site = {
     next: "Next Image",
     setBackground: "Set as Desktop Background",
     isBackground: "This is your desktop background",
+    portrait: "Portrait photos can't be used as the background.",
   },
   /** PlainSite: the one-column version for small screens, crawlers and no-JS visitors. */
   plain: {

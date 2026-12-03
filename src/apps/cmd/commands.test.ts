@@ -3,7 +3,7 @@ import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
 import { findTermById } from "../../data/glossary"
-import { wallpapers } from "../../data/wallpapers"
+import { backgrounds, wallpapers } from "../../data/wallpapers"
 import { apps } from "../registry"
 import { commandNames, fill, parse, PROMPT, runCommand, type CmdContext } from "./commands"
 
@@ -256,27 +256,39 @@ describe("glossary", () => {
 describe("wallpaper", () => {
   it("lists every background by number and marks the current one", () => {
     const { run, ctx } = setup()
-    ctx.wallpaperId.mockReturnValue(wallpapers[1]!.id)
+    ctx.wallpaperId.mockReturnValue(backgrounds[1]!.id)
     const { lines, error } = run("wallpaper")
     expect(error).toBeUndefined()
     expect(lines[0]).toBe(site.cmd.wallpaper.intro)
-    for (const [i, w] of wallpapers.entries()) {
+    for (const [i, w] of backgrounds.entries()) {
       const line = lines.find((l) => l.trimStart().startsWith(`${i + 1} `))
       expect(line, w.title).toContain(w.title)
       expect(line!.endsWith(site.cmd.wallpaper.current)).toBe(i === 1)
     }
-    expect(lines.at(-1)).toBe(site.cmd.wallpaper.hint)
+    expect(lines.slice(-2)).toEqual([site.cmd.wallpaper.hint, site.cmd.wallpaper.portraitNote])
     expect(ctx.setWallpaper).not.toHaveBeenCalled()
+  })
+
+  it("leaves portrait photos out of the numbered list", () => {
+    const portraits = wallpapers.filter((w) => w.orientation === "portrait")
+    expect(portraits.length).toBeGreaterThan(0)
+    // Each row is "  <n>  <title>[ (current)]"
+    const titles = setup()
+      .run("wallpaper")
+      .lines.map((l) => l.match(/^\s+\d+\s+(.*?)(?: \(current\))?$/)?.[1])
+      .filter(Boolean)
+    expect(titles).toEqual(backgrounds.map((w) => w.title))
+    for (const p of portraits) expect(titles).not.toContain(p.title)
   })
 
   it("sets a background by its number", () => {
     const { run, ctx } = setup()
-    const third = wallpapers[2]!
+    const third = backgrounds[2]!
     expect(run("wallpaper 3")).toEqual({ lines: [fill(site.cmd.wallpaper.set, { title: third.title })] })
     expect(ctx.setWallpaper).toHaveBeenCalledWith(third.id)
   })
 
-  it.each(["0", String(wallpapers.length + 1), "two", "-1", "1.5"])("rejects %s with an error", (arg) => {
+  it.each(["0", String(backgrounds.length + 1), "two", "-1", "1.5"])("rejects %s with an error", (arg) => {
     const { run, ctx } = setup()
     const result = run(`wallpaper ${arg}`)
     expect(result.error).toBe(true)

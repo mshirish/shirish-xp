@@ -2,7 +2,7 @@ import { findTerm } from "../../data/glossary"
 import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
-import { wallpapers } from "../../data/wallpapers"
+import { backgrounds } from "../../data/wallpapers"
 import { apps, appsById, isAppId, type AppArgs, type AppId } from "../registry"
 
 const copy = site.cmd
@@ -137,13 +137,13 @@ export const commands: Command[] = [
       const w = copy.wallpaper
       if (!number) {
         const current = ctx.wallpaperId()
-        const rows = wallpapers.map((wp, i): [string, string] => [
+        const rows = backgrounds.map((wp, i): [string, string] => [
           `  ${i + 1}`,
           wp.id === current ? `${wp.title} ${w.current}` : wp.title,
         ])
-        return ok(w.intro, "", ...columns(rows, 3), "", w.hint)
+        return ok(w.intro, "", ...columns(rows, 3), "", w.hint, w.portraitNote)
       }
-      const picked = /^\d+$/.test(number) ? wallpapers[Number(number) - 1] : undefined
+      const picked = /^\d+$/.test(number) ? backgrounds[Number(number) - 1] : undefined
       if (!picked) return fail(fill(w.unknown, { name: number }))
       ctx.setWallpaper(picked.id)
       return ok(fill(w.set, { title: picked.title }))

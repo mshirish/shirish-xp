@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type KeyboardEvent, type MouseEvent } fr
 import { NavArrowIcon } from "../../assets/icons/NavArrowIcon"
 import { PicturesIcon } from "../../assets/icons/PicturesIcon"
 import { site } from "../../data/site"
-import { wallpapers, type Wallpaper } from "../../data/wallpapers"
+import { canBeBackground, wallpapers, type Wallpaper } from "../../data/wallpapers"
 import { ContextMenu } from "../../os/window/explorer/ContextMenu"
 import {
   AddressBar,
@@ -22,6 +22,12 @@ const copy = site.picturesPage
 
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (m, k: string) => String(values[k] ?? m))
+
+/** Thumbnails are 480px on the long edge. */
+const thumbSize = (w: Wallpaper) =>
+  w.width >= w.height
+    ? { width: 480, height: Math.round((480 * w.height) / w.width) }
+    : { width: Math.round((480 * w.width) / w.height), height: 480 }
 
 interface MenuState {
   id: string
@@ -44,6 +50,7 @@ export default function PicturesApp({ windowId }: AppProps) {
   const viewRef = useRef<HTMLDivElement>(null)
 
   const selected = wallpapers.find((w) => w.id === selectedId)
+  const selectedCanBeBackground = !!selected && canBeBackground(selected)
 
   const select = (id: string) => {
     setSelectedId(id)
@@ -110,7 +117,11 @@ export default function PicturesApp({ windowId }: AppProps) {
       label: "File",
       entries: [
         { label: copy.menu.open, onSelect: () => selected && view(selected), disabled: !selected },
-        { label: copy.menu.setBackground, onSelect: () => selected && setAsBackground(selected), disabled: !selected },
+        {
+          label: copy.menu.setBackground,
+          onSelect: () => selected && setAsBackground(selected),
+          disabled: !selectedCanBeBackground,
+        },
         { label: "Close", onSelect: () => closeWindow(windowId) },
       ],
     },
@@ -120,9 +131,11 @@ export default function PicturesApp({ windowId }: AppProps) {
 
   const status = changed
     ? copy.status.changed
-    : selected
-      ? fill(copy.status.selected, { title: selected.title, width: selected.width, height: selected.height })
-      : fill(copy.status.objects, { count: wallpapers.length })
+    : selected && !selectedCanBeBackground
+      ? copy.status.portrait
+      : selected
+        ? fill(copy.status.selected, { title: selected.title, width: selected.width, height: selected.height })
+        : fill(copy.status.objects, { count: wallpapers.length })
 
   return (
     <div className={styles.app}>
@@ -140,7 +153,7 @@ export default function PicturesApp({ windowId }: AppProps) {
             <button
               type="button"
               className={styles.task}
-              disabled={!selected}
+              disabled={!selectedCanBeBackground}
               onClick={() => selected && setAsBackground(selected)}
             >
               <PicturesIcon size={16} />
@@ -202,7 +215,7 @@ export default function PicturesApp({ windowId }: AppProps) {
                     }}
                   >
                     <span className={styles.frame}>
-                      <img src={w.thumb} alt="" width={480} height={270} loading="lazy" decoding="async" draggable={false} />
+                      <img src={w.thumb} alt="" {...thumbSize(w)} loading="lazy" decoding="async" draggable={false} />
                       {current && (
                         <span className={styles.badge} aria-hidden="true">
                           {copy.current}
@@ -226,6 +239,7 @@ export default function PicturesApp({ windowId }: AppProps) {
                 { label: copy.menu.open, isDefault: true, onSelect: () => view(wallpapers.find((w) => w.id === menu.id)!) },
                 {
                   label: copy.menu.setBackground,
+                  disabled: !canBeBackground(wallpapers.find((w) => w.id === menu.id)!),
                   onSelect: () => {
                     setAsBackground(wallpapers.find((w) => w.id === menu.id)!)
                     requestAnimationFrame(() => thumbButton(menu.id)?.focus())

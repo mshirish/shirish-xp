@@ -156,6 +156,16 @@ describe("wallpaper", () => {
     expect(readWallpaperId()).toBe(third)
   })
 
+  it("ignores portrait photos, set or saved", () => {
+    const portrait = wallpapers.find((w) => w.orientation === "portrait")!
+    const storage = fakeStorage()
+    vi.stubGlobal("localStorage", storage)
+    useOsStore.getState().setWallpaper(portrait.id)
+    expect(useOsStore.getState().wallpaperId).toBe(DEFAULT_WALLPAPER_ID)
+    expect(storage.data.has(WALLPAPER_KEY)).toBe(false)
+    expect(resolveWallpaperId(portrait.id)).toBe(DEFAULT_WALLPAPER_ID)
+  })
+
   it("ignores unknown ids", () => {
     const storage = fakeStorage()
     vi.stubGlobal("localStorage", storage)

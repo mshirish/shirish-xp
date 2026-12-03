@@ -4,11 +4,11 @@ import { useOsStore } from "../../store/os"
 import styles from "./Wallpaper.module.css"
 
 const layerStyle = (w: WallpaperDef): CSSProperties => ({
-  backgroundImage: `image-set(url("${w.src1920}") 1x, url("${w.src3840}") 2x)`,
+  backgroundImage: `image-set(url("${w.src1920}") 1x, url("${w.src2560}") 2x)`,
 })
 
 /** The file image-set will pick on this screen, so the crossfade can wait for it to decode. */
-const pick = (w: WallpaperDef) => (window.devicePixelRatio > 1 ? w.src3840 : w.src1920)
+const pick = (w: WallpaperDef) => (window.devicePixelRatio > 1 ? w.src2560 : w.src1920)
 
 /**
  * The desktop background. Only the current wallpaper is loaded; a new one fades in

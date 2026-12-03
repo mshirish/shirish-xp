@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from "react"
 import { NextImageIcon, PreviousImageIcon, SetBackgroundIcon } from "../../assets/icons/ViewerIcons"
 import { site } from "../../data/site"
-import { findWallpaper, wallpapers, wallpaperSrcSet } from "../../data/wallpapers"
+import { canBeBackground, findWallpaper, wallpapers, wallpaperSrcSet } from "../../data/wallpapers"
 import { useOsStore } from "../../store/os"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
@@ -24,6 +24,8 @@ export default function ImageViewerApp({ windowId, args }: AppProps) {
   const picture = findWallpaper(args?.wallpaperId ?? currentId)
   const index = wallpapers.indexOf(picture)
   const isBackground = picture.id === currentId
+  const portrait = !canBeBackground(picture)
+  const setLabel = portrait ? copy.portrait : isBackground ? copy.isBackground : copy.setBackground
 
   // Show another picture by updating this window's args, so its title follows.
   const step = (delta: number) => {
@@ -71,12 +73,12 @@ export default function ImageViewerApp({ windowId, args }: AppProps) {
         <button
           type="button"
           className={styles.button}
-          aria-label={isBackground ? copy.isBackground : copy.setBackground}
-          title={isBackground ? copy.isBackground : copy.setBackground}
-          disabled={isBackground}
+          aria-label={setLabel}
+          title={setLabel}
+          disabled={isBackground || portrait}
           onClick={() => setWallpaper(picture.id)}
         >
-          <SetBackgroundIcon disabled={isBackground} />
+          <SetBackgroundIcon disabled={isBackground || portrait} />
         </button>
       </div>
     </div>
