@@ -24,6 +24,8 @@ export interface WindowState extends Rect {
 export interface AppMeta {
   defaultSize: Size
   minSize: Size
+  /** Size for a new window from its args; such a window opens centred instead of cascaded. */
+  openSize?: (args: AppArgs | undefined, desktop: Size) => Size
   singleton: boolean
 }
 
@@ -103,10 +105,15 @@ export function createWindowsStore(getApp: (id: AppId) => AppMeta, desktop: Size
         }
 
         const desk = s.desktop
-        const w = Math.min(app.defaultSize.w, desk.w)
-        const h = Math.min(app.defaultSize.h, desk.h)
+        const wanted = app.openSize?.(args, desk)
+        const size = wanted
+          ? { w: Math.max(wanted.w, app.minSize.w), h: Math.max(wanted.h, app.minSize.h) }
+          : app.defaultSize
+        const w = Math.min(size.w, desk.w)
+        const h = Math.min(size.h, desk.h)
 
-        const last = s.windows.at(-1)
+        // Sized-to-content windows (the Image Viewer) open centred; the rest cascade.
+        const last = wanted ? null : s.windows.at(-1)
         const anchor = last ? (last.restoreRect ?? last) : null
         const x = anchor ? anchor.x + CASCADE : Math.round((desk.w - w) / 2)
         const y = anchor ? anchor.y + CASCADE : Math.round((desk.h - h) / 2)

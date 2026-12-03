@@ -14,7 +14,13 @@ const meta: Record<AppId, AppMeta> = {
   contact: { defaultSize: { w: 1400, h: 900 }, minSize: { w: 200, h: 150 }, singleton: true },
   cmd: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: false },
   glossary: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
-  imageviewer: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
+  // Sized from its args, like the real Image Viewer: `w`/`h` args stand in for a photo.
+  imageviewer: {
+    defaultSize: { w: 400, h: 300 },
+    minSize: { w: 200, h: 150 },
+    openSize: (args) => ({ w: Number(args?.w ?? 600), h: Number(args?.h ?? 400) }),
+    singleton: true,
+  },
 }
 
 let store: ReturnType<typeof createWindowsStore>
@@ -94,6 +100,28 @@ describe("open", () => {
     const b = s().open("cmd")
     expect(a).not.toBe(b)
     expect(s().windows).toHaveLength(2)
+  })
+})
+
+describe("open with openSize", () => {
+  it("sizes the window from its args and centres it, ignoring the cascade", () => {
+    s().open("about")
+    const id = s().open("imageviewer", { w: "600", h: "400" })
+    expect(win(id)).toMatchObject({ w: 600, h: 400, x: (DESK.w - 600) / 2, y: (DESK.h - 400) / 2 })
+  })
+
+  it("keeps the window at least minSize and at most the desktop", () => {
+    const small = s().open("imageviewer", { w: "50", h: "60" })
+    expect(win(small)).toMatchObject({ w: 200, h: 150 })
+    s().close(small)
+    const big = s().open("imageviewer", { w: "5000", h: "5000" })
+    expect(win(big)).toMatchObject({ w: DESK.w, h: DESK.h, x: 0, y: 0 })
+  })
+
+  it("re-opening the singleton with new args keeps its size (Previous / Next don't jump)", () => {
+    const id = s().open("imageviewer", { w: "600", h: "400" })
+    s().open("imageviewer", { w: "300", h: "700" })
+    expect(win(id)).toMatchObject({ w: 600, h: 400, args: { w: "300", h: "700" } })
   })
 })
 

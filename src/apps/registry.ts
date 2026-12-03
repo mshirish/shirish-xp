@@ -28,6 +28,29 @@ export interface Size {
   h: number
 }
 
+/** Window chrome around an app's body (tokens.css: --titlebar-height, --frame-width). */
+const TITLE_BAR = 30
+const FRAME = 3
+/** Image Viewer layout (ImageViewerApp.module.css): grey margin round the photo, bottom toolbar. */
+const VIEWER_PADDING = 12
+const VIEWER_TOOLBAR = 40
+/** The photo may fill at most this much of the desktop when the viewer opens. */
+const VIEWER_FIT = 0.85
+
+/**
+ * The Image Viewer's opening size: the photo fitted within 85% of the desktop (never enlarged
+ * past its own size), plus the grey margin, toolbar, title bar and frame. Uses the size in
+ * wallpapers.ts, so no image has to load first.
+ */
+export function imageViewerSize(args: AppArgs | undefined, desktop: Size): Size {
+  const picture = findWallpaper(args?.wallpaperId ?? useOsStore.getState().wallpaperId)
+  const scale = Math.min((desktop.w * VIEWER_FIT) / picture.width, (desktop.h * VIEWER_FIT) / picture.height, 1)
+  return {
+    w: Math.round(picture.width * scale) + 2 * VIEWER_PADDING + 2 * FRAME,
+    h: Math.round(picture.height * scale) + 2 * VIEWER_PADDING + VIEWER_TOOLBAR + TITLE_BAR + FRAME,
+  }
+}
+
 export interface AppDef {
   id: AppId
   /** Window title and taskbar label */
@@ -39,6 +62,8 @@ export interface AppDef {
   component: LazyExoticComponent<ComponentType<AppProps>>
   defaultSize: Size
   minSize: Size
+  /** A size worked out from the args when a new window opens (centred, kept ≥ minSize); else `defaultSize`. */
+  openSize?: (args: AppArgs | undefined, desktop: Size) => Size
   singleton: boolean
   /** Shows a desktop icon */
   desktop: boolean
@@ -133,6 +158,7 @@ export const apps: readonly AppDef[] = [
     icon: ImageViewerIcon,
     component: lazy(() => import("./imageviewer/ImageViewerApp")),
     defaultSize: { w: 800, h: 560 },
+    openSize: imageViewerSize,
     minSize: { w: 420, h: 320 },
     singleton: true,
     desktop: false,
