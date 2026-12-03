@@ -94,7 +94,7 @@ function audit(): string[] {
 
 const expectClean = async (page: Page) => expect(await page.evaluate(audit)).toEqual([])
 
-const APPS = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt"]
+const APPS = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt", "Glossary"]
 
 test("login screen", async ({ page }) => {
   await page.goto("/")

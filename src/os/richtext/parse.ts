@@ -3,18 +3,19 @@
  *
  *   "Open [My Projects](app:projects) or read about [CartTweak](project:carttweak)."
  *
- * `project:<slug>` opens a project page, `app:<id>` opens an app. Anything else that looks
+ * `project:<slug>` opens a project page, `app:<id>` opens an app, `term:<id>` marks a glossary
+ * term (src/data/glossary.ts) with a hover definition. Anything else that looks
  * like a token (unknown kind, empty label) stays as plain text, exactly as written.
  */
 
-export type LinkKind = "project" | "app"
+export type LinkKind = "project" | "app" | "term"
 
 export type Segment =
   | { type: "text"; text: string }
   | { type: "link"; label: string; kind: LinkKind; target: string }
 
 const TOKEN = /\[([^\]]+)\]\(([a-z]+):([a-z0-9-]+)\)/g
-const KINDS: readonly string[] = ["project", "app"] satisfies LinkKind[]
+const KINDS: readonly string[] = ["project", "app", "term"] satisfies LinkKind[]
 
 export function parseRichText(input: string): Segment[] {
   const segments: Segment[] = []

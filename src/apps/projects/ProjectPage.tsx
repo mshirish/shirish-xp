@@ -4,12 +4,14 @@ import { site } from "../../data/site"
 import { mediaSlides, secondaryGallery } from "./catalog"
 import { CloudTabs } from "./diagram/CloudTabs"
 import { ProjectBanner } from "./banner/ProjectBanner"
+import { TermLabel } from "../../os/glossary/Term"
 import { Gallery } from "./Gallery"
 import heading from "./heading.module.css"
 import { inWindowClick } from "./inWindowClick"
 import { ExternalLink, PeopleList, TextWithPeopleLinked } from "./links"
 import styles from "./ProjectPage.module.css"
 import { ProjectVideo } from "./ProjectVideo"
+import { Prose } from "./Prose"
 import { warmUp } from "./warmup"
 
 const copy = site.projectsPage
@@ -31,7 +33,9 @@ function BulletList({ items }: { items: string[] }) {
   return (
     <ul className={styles.bullets}>
       {items.map((item) => (
-        <li key={item}>{item}</li>
+        <li key={item}>
+          <Prose text={item} />
+        </li>
       ))}
     </ul>
   )
@@ -94,7 +98,9 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
         </div>
 
         <div className={styles.aside}>
-          <p>{project.summary}</p>
+          <p>
+            <Prose text={project.summary} />
+          </p>
 
           <div className={styles.links}>
             {project.demoUrl ? (
@@ -137,7 +143,9 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
       {/* What it is */}
       {caseStudy && (
         <Section id={id("overview")} label={copy.sections.overview}>
-          <p className={styles.body}>{caseStudy.overview}</p>
+          <p className={styles.body}>
+            <Prose text={caseStudy.overview} />
+          </p>
         </Section>
       )}
 
@@ -153,7 +161,9 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
         <Section id={id("how")} label={copy.sections.howItWorks}>
           <ol className={styles.steps}>
             {project.howItWorks.map((step) => (
-              <li key={step}>{step}</li>
+              <li key={step}>
+                <Prose text={step} />
+              </li>
             ))}
           </ol>
         </Section>
@@ -164,7 +174,7 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
         <ul className={styles.chips}>
           {project.tech.map((t) => (
             <li key={t} className={styles.chip}>
-              {t}
+              <TermLabel name={t} className={styles.chipTerm} />
             </li>
           ))}
         </ul>

@@ -277,6 +277,20 @@
   font-weight: 600;
 }
 
+.glossary {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.term {
+  scroll-margin-top: 16px;
+}
+
+.termName {
+  font-weight: 600;
+}
+
 .resumes a {
   display: inline-block;
   padding-block: 10px;

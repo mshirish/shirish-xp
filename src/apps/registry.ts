@@ -2,6 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from "react"
 import { AboutIcon } from "../assets/icons/AboutIcon"
 import { CmdIcon } from "../assets/icons/CmdIcon"
 import { ContactIcon } from "../assets/icons/ContactIcon"
+import { GlossaryIcon } from "../assets/icons/GlossaryIcon"
 import { ImageViewerIcon } from "../assets/icons/ImageViewerIcon"
 import { PicturesIcon } from "../assets/icons/PicturesIcon"
 import { ProjectsIcon } from "../assets/icons/ProjectsIcon"
@@ -10,7 +11,7 @@ import type { IconProps } from "../assets/icons/types"
 import { findWallpaper } from "../data/wallpapers"
 import { useOsStore } from "../store/os"
 
-export type AppId = "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "imageviewer"
+export type AppId = "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "glossary" | "imageviewer"
 
 /** Free-form window arguments, e.g. `{ slug: "devpilot" }` for a project page. */
 export type AppArgs = Record<string, string>
@@ -111,6 +112,17 @@ export const apps: readonly AppDef[] = [
     singleton: true,
     desktop: true,
     startMenu: "recent",
+  },
+  {
+    id: "glossary",
+    title: "Glossary",
+    icon: GlossaryIcon,
+    component: lazy(() => import("./glossary/GlossaryApp")),
+    defaultSize: { w: 860, h: 620 },
+    minSize: { w: 520, h: 380 },
+    singleton: true,
+    desktop: true,
+    startMenu: "programs",
   },
   {
     id: "imageviewer",

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
+import { findTermById } from "../../data/glossary"
 import { wallpapers } from "../../data/wallpapers"
 import { apps } from "../registry"
 import { commandNames, fill, parse, PROMPT, runCommand, type CmdContext } from "./commands"
@@ -32,7 +33,7 @@ describe("parse and helpers", () => {
   })
 
   it("has exactly the v1 commands", () => {
-    expect(commandNames).toEqual(["help", "whoami", "projects", "open", "resume", "contact", "wallpaper", "ver", "cls", "exit"])
+    expect(commandNames).toEqual(["help", "whoami", "projects", "open", "resume", "contact", "wallpaper", "define", "glossary", "ver", "cls", "exit"])
   })
 })
 
@@ -207,6 +208,48 @@ describe("contact", () => {
     const result = run("contact")
     expect(ctx.open).toHaveBeenCalledWith("contact")
     expect(result.lines.join("\n")).toContain("mshirish2002@gmail.com")
+  })
+})
+
+describe("define", () => {
+  const terraform = findTermById("terraform")!
+  const lb = findTermById("load-balancer")!
+
+  it("prints the term, its short line and its docs URL", () => {
+    const { lines, error } = setup().run("define terraform")
+    expect(error).toBeUndefined()
+    expect(lines).toEqual(["Terraform", `  ${terraform.short}`, `  ${terraform.docsUrl}`])
+  })
+
+  it("matches the id, the term or an alias, ignoring case, across several words", () => {
+    const { run } = setup()
+    for (const input of ["define load-balancer", "define Load Balancer", "define ALB", "define application load balancer"]) {
+      expect(run(input).lines[0], input).toBe(lb.term)
+    }
+    expect(run("define CI/CD").lines[0]).toBe("CI/CD")
+    expect(run("define k8s").lines[0]).toBe("Kubernetes")
+  })
+
+  it("explains an unknown term and points to the glossary", () => {
+    const { lines, error } = setup().run("define cobol")
+    expect(error).toBe(true)
+    expect(lines).toEqual([site.cmd.define.notFound])
+  })
+
+  it("prints usage without a term", () => {
+    const { lines, error } = setup().run("define")
+    expect(error).toBeUndefined()
+    expect(lines).toEqual([site.cmd.define.usage])
+  })
+})
+
+describe("glossary", () => {
+  it("opens the Glossary", () => {
+    const { run, ctx } = setup()
+    const { lines, error } = run("glossary")
+    expect(error).toBeUndefined()
+    expect(ctx.open).toHaveBeenCalledWith("glossary")
+    expect(lines).toEqual(["Opening Glossary..."])
   })
 })
 

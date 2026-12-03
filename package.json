@@ -15,7 +15,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "wallpapers": "node scripts/wallpapers.mjs",
-    "videos": "node scripts/videos.mjs"
+    "videos": "node scripts/videos.mjs",
+    "check:links": "node scripts/check-glossary-links.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",

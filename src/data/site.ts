@@ -47,11 +47,11 @@ export const site = {
       {
         illustration: "cloud",
         intro: true,
-        text: "I'm Shirish, a Cloud & Backend Engineer. I can build APIs, design databases, and deploy applications on AWS with Terraform. I hold certificates from AWS and HashiCorp.",
+        text: "I'm Shirish, a Cloud & Backend Engineer. I can build [APIs](term:api), design databases, and deploy applications on [AWS](term:aws) with [Terraform](term:terraform). I hold certificates from AWS and HashiCorp.",
       },
       {
         illustration: "server",
-        text: "My first experience with DevOps was an internship at Clover Tech Nepal, where I helped containerize .NET Core services and move their releases into a GitHub Actions pipeline, taking deployments from about an hour to 15 minutes. At AMNIL Technologies, I focused on backend development: building ASP.NET Core APIs for a healthcare platform, delivering a biometric verification system for a bank, and adding features to a .NET mobile app with 2,000+ active users. I find it most rewarding to take something slow, manual, or brittle and make it fast, automatic, and reliable.",
+        text: "My first experience with DevOps was an internship at Clover Tech Nepal, where I helped [containerize](term:container) [.NET Core](term:aspnet-core) services and move their releases into a [GitHub Actions](term:github-actions) pipeline, taking deployments from about an hour to 15 minutes. At AMNIL Technologies, I focused on backend development: building ASP.NET Core APIs for a healthcare platform, delivering a biometric verification system for a bank, and adding features to a .NET mobile app with 2,000+ active users. I find it most rewarding to take something slow, manual, or brittle and make it fast, automatic, and reliable.",
       },
       {
         illustration: "graduation",
@@ -63,7 +63,7 @@ export const site = {
       },
       {
         illustration: "rocket",
-        text: "I would love to work on cloud, DevOps, or backend engineering, owning a service from its API down to the infrastructure it is deployed on. I like small, reviewable changes, infrastructure as code, and documentation detailed enough that the next person doesn't have to ask. Open [My Projects](app:projects) to see what I've built, or [Contact Me](app:contact) to reach out.",
+        text: "I would love to work on cloud, DevOps, or backend engineering, owning a service from its API down to the infrastructure it is deployed on. I like small, reviewable changes, [infrastructure as code](term:iac), and documentation detailed enough that the next person doesn't have to ask. Open [My Projects](app:projects) to see what I've built, or [Contact Me](app:contact) to reach out.",
       },
     ],
   },
@@ -224,6 +224,8 @@ export const site = {
         cls: "Clears the screen.",
         exit: "Closes the Command Prompt.",
         wallpaper: "Lists desktop backgrounds or sets one. Example: wallpaper 3",
+        define: "Explains a tool or term. Example: define terraform",
+        glossary: "Opens the Glossary of tools and terms.",
       },
     },
     whoami: {
@@ -253,6 +255,10 @@ export const site = {
       hint: 'Type "wallpaper <number>" to set one.',
       set: "Desktop background changed to {title}.",
       unknown: 'There is no background "{name}". Type "wallpaper" to list them.',
+    },
+    define: {
+      usage: "Usage: define <term>",
+      notFound: 'No definition found. Type "glossary" to browse.',
     },
     contact: {
       opening: "Opening Contact Me...",
@@ -287,6 +293,35 @@ export const site = {
       changed: "Desktop background changed",
     },
   },
+  /** Glossary: every term from `glossary.ts`, by category, with a search box. */
+  glossaryPage: {
+    address: "Glossary",
+    taskPaneLabel: "Glossary categories and places",
+    panes: {
+      categories: "Categories",
+      places: "Other places",
+    },
+    categories: {
+      all: "All",
+      cloud: "Cloud",
+      devops: "DevOps",
+      backend: "Backend",
+      data: "Data",
+      ai: "AI",
+      frontend: "Frontend",
+      tools: "Tools",
+    },
+    search: {
+      label: "Search the glossary",
+      placeholder: "Search terms and descriptions",
+    },
+    listLabel: "Terms",
+    aliases: "Also:",
+    docsLink: "Official docs",
+    empty: "No terms match your search.",
+    showAll: "Show all terms",
+    status: { one: "1 term", other: "{count} terms" },
+  },
   /** Image Viewer: one picture with Previous / Next and Set as Desktop Background. */
   imageViewer: {
     toolbarLabel: "Image Viewer toolbar",
@@ -307,7 +342,10 @@ export const site = {
       certifications: "Certifications",
       contact: "Contact",
       resume: "Resume",
+      glossary: "Glossary",
     },
+    glossaryIntro: "Tools and terms used on this site, in plain words.",
+    glossaryDocs: "Official docs",
     project: {
       demo: "Live demo",
       repo: "Repo",

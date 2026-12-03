@@ -13,6 +13,7 @@ const meta: Record<AppId, AppMeta> = {
   pictures: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
   contact: { defaultSize: { w: 1400, h: 900 }, minSize: { w: 200, h: 150 }, singleton: true },
   cmd: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: false },
+  glossary: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
   imageviewer: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
 }
 

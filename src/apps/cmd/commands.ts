@@ -1,3 +1,4 @@
+import { findTerm } from "../../data/glossary"
 import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
@@ -146,6 +147,25 @@ export const commands: Command[] = [
       if (!picked) return fail(fill(w.unknown, { name: number }))
       ctx.setWallpaper(picked.id)
       return ok(fill(w.set, { title: picked.title }))
+    },
+  },
+  {
+    name: "define",
+    description: descriptions.define,
+    // Multi-word terms work: `define load balancer`, `define ci/cd`.
+    run: (words) => {
+      if (words.length === 0) return ok(copy.define.usage)
+      const entry = findTerm(words.join(" "))
+      if (!entry) return fail(copy.define.notFound)
+      return ok(entry.term, `  ${entry.short}`, `  ${entry.docsUrl}`)
+    },
+  },
+  {
+    name: "glossary",
+    description: descriptions.glossary,
+    run: (_args, ctx) => {
+      ctx.open("glossary")
+      return ok(fill(copy.open.opening, { app: appsById.glossary.title }))
     },
   },
   {

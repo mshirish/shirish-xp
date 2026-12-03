@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 
 // Keyboard only: after page load, every step is a key press (CLAUDE.md → Accessibility).
 
-const APPS = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt"]
+const APPS = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt", "Glossary"]
 
 const isFocused = (target: Locator) => target.evaluate((el) => el === document.activeElement).catch(() => false)
 
@@ -41,7 +41,7 @@ test("open every app from the desktop icons", async ({ page }) => {
   for (const [i, name] of APPS.entries()) {
     if (i > 0) {
       // Back from the open window to the icon column (it comes first in tab order), then up it.
-      await pressUntilFocused(page, "Shift+Tab", desktopIcon(page, APPS.at(-1)!), 80)
+      await pressUntilFocused(page, "Shift+Tab", desktopIcon(page, APPS.at(-1)!), 160)
       await pressUntilFocused(page, "ArrowUp", desktopIcon(page, name), APPS.length)
     }
     await page.keyboard.press("Enter")

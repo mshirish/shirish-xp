@@ -45,10 +45,10 @@ src/
     sound/                useSound, sound registry
   apps/
     registry.ts           the one list of apps
-    about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/
+    about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/ glossary/
   plain/                  PlainSite: small-screen + SEO version
   store/                  windows.ts, os.ts
-  data/                   site, projects, experience, education, certifications, skills, links, wallpapers
+  data/                   site, projects, experience, education, certifications, skills, links, wallpapers, glossary
   assets/                 icons/ (SVG components), wallpaper/, sounds/, projects/, certifications/
   hooks/                  useHashRoute, useReducedMotion, useViewport
   styles/                 tokens.css, global.css
@@ -63,7 +63,7 @@ Every app is one entry in `src/apps/registry.ts`:
 
 ```ts
 interface AppDef {
-  id: "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "imageviewer"
+  id: "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "glossary" | "imageviewer"
   title: string                  // window title and taskbar label
   windowTitle?: (args?) => string // optional, title from args ("Autumn - Image Viewer")
   icon: IconComponent            // renders at 16, 32 and 48 px
@@ -96,10 +96,10 @@ State per window: `id, appId, args, x, y, w, h, z, minimized, maximized, restore
 
 1. **Boot** (~1.5s): black screen, BrandMark + Wordmark centred, marquee progress bar (three blue blocks sliding in a rounded track). Click or any key skips. `prefers-reduced-motion` skips it.
 2. **Login** (every load): Luna login layout from the reference. Left: BrandMark, Wordmark, "To begin, click on Shirish Maharjan to log in". Right: user tile (avatar, name, role). A vertical divider between, dark blue bars top and bottom, footer hint text. Clicking the tile shows "Welcome" for ~600ms, then the desktop.
-3. **Desktop**: wallpaper, icons in a left column (About Me, My Projects, My Resume, My Pictures, Contact Me, Command Prompt). Mouse: single click selects, double click opens. Touch or keyboard: Enter or one tap opens. Clicking empty desktop clears the selection.
+3. **Desktop**: wallpaper, icons in a left column (About Me, My Projects, My Resume, My Pictures, Contact Me, Command Prompt, Glossary). Mouse: single click selects, double click opens. Touch or keyboard: Enter or one tap opens. Clicking empty desktop clears the selection.
 4. **Welcome balloon** from the tray, once per session, 2s after the desktop appears: "Welcome to Shirish XP" + a link that opens About Me. Auto-hides after 10s, closable.
-5. **Start menu**. Header: avatar + name. Left column: pinned (My Projects, Contact Me), separator, recent (About Me, Command Prompt, My Resume), "All Programs ▸" flyout listing every Start menu app (not Image Viewer) plus GitHub, LinkedIn, Email. Right column (light blue): GitHub, LinkedIn, Email, separator, My Pictures, About Me, My Resume. Footer: **Log Off** (back to login) and **Shut Down** (shutdown screen: "It is now safe to close this tab." + Restart). Esc or an outside click closes it.
-6. **Deep links**: `#/about`, `#/projects`, `#/projects/<slug>`, `#/resume`, `#/pictures`, `#/contact`, `#/cmd`. A deep link still shows login but skips boot, then opens that window on the desktop. Opening or focusing a window updates the hash; closing the last window clears it.
+5. **Start menu**. Header: avatar + name. Left column: pinned (My Projects, Contact Me), separator, recent (About Me, Command Prompt, My Resume), "All Programs ▸" flyout listing every Start menu app (not Image Viewer) plus GitHub, LinkedIn, Email. Right column (light blue): GitHub, LinkedIn, Email, separator, My Pictures, About Me, My Resume, Glossary. Footer: **Log Off** (back to login) and **Shut Down** (shutdown screen: "It is now safe to close this tab." + Restart). Esc or an outside click closes it.
+6. **Deep links**: `#/about`, `#/projects`, `#/projects/<slug>`, `#/resume`, `#/pictures`, `#/contact`, `#/cmd`, `#/glossary`, `#/glossary/<term id>`. A deep link still shows login but skips boot, then opens that window on the desktop. Opening or focusing a window updates the hash; closing the last window clears it.
 
 ## Design tokens (`src/styles/tokens.css`)
 
@@ -152,7 +152,11 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 **Image Viewer** — not on the desktop or in All Programs; opened with `{ wallpaperId }` (none = current wallpaper). Picture fitted on light grey, bottom toolbar with Previous, Next and Set as Desktop Background (disabled when it already is). Window title "<title> - Image Viewer". Arrow keys go previous/next and wrap.
 
-**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `wallpaper` (lists numbered backgrounds, marks the current one), `wallpaper <number>` (sets it), `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `apps/cmd/commands.ts` with unit tests.
+**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `wallpaper` (lists numbered backgrounds, marks the current one), `wallpaper <number>` (sets it), `define <term>` (short line + docs URL; matches id, term or alias), `glossary` (opens the app), `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `apps/cmd/commands.ts` with unit tests.
+
+**Glossary** — Explorer layout like About Me: toolbar (Back, Forward, greyed), address bar "Glossary", status bar with the term count. Task pane: "Categories" (All, Cloud, DevOps, Backend, Data, AI, Frontend, Tools with counts) and "Other places" (About Me, My Projects). Main: search box (term, aliases, description), then the terms A–Z in the chosen category: term bold `#0A246A`, its short line, an "Official docs" link (new tab). Opened with `{ slug: <term id> }` it scrolls to and highlights that term. Desktop icon (a blue book), Start menu under All Programs and in the right column.
+
+**Term tooltips** — tech tags and the About Me skills get one automatically (term or alias, case-insensitive); in copy, `[label](term:<id>)` marks only the first mention of each term per page (About Me is one page, each project page is one). Dotted underline; XP tooltip (`#FFFFE1`, 1px black, Tahoma 12px, max 260px, term in bold + its short line) after 400 ms on hover, right away on keyboard focus, Esc hides it, `aria-describedby`. Click or Enter opens the Glossary on that term; on touch, the first tap shows the tooltip and the second opens the Glossary.
 
 ## Sound
 
@@ -163,7 +167,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 ## Small screens, SEO, accessibility
 
-- **Below 900px wide**, render `PlainSite` instead of the OS: one semantic column (hero, projects, experience, education, certifications, contact links, resume download) built from the same `src/data`, with a banner "Shirish XP is best on a desktop browser." A full mobile version comes later.
+- **Below 900px wide**, render `PlainSite` instead of the OS: one semantic column (hero, projects, experience, education, certifications, contact links, resume download, glossary; term links point to its entries) built from the same `src/data`, with a banner "Shirish XP is best on a desktop browser." A full mobile version comes later.
 - **SEO**: at build time, prerender `PlainSite` to static HTML inside `index.html` (react-dom/server) so crawlers and no-JS visitors get real content. Title, meta description, Open Graph and Twitter tags come from `site.ts`.
 - **Accessibility**: windows are `role="dialog"` with `aria-labelledby` the title; focus moves into a window when it opens; every icon, taskbar item and menu item is a real `<button>` or `<a>`; Start menu is keyboard navigable; text contrast ≥ 4.5:1 inside windows; `prefers-reduced-motion` disables boot and window animations.
 
@@ -186,6 +190,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 - Ported from the previous portfolio (`../Portfolio/src/data` and `src/assets`). Keep its interfaces; extend them rather than rename (e.g. add `categories: ("cloud" | "backend" | "ai" | "hackathon")[]` to `Project`).
 - `draft: true` on a project blocks CI, as before.
+- Tool and technical term descriptions live only in `src/data/glossary.ts` (source: `docs/glossary.md`). `npm run check:links` (not in CI) requests every docs link.
 - Projects in order: Levant Table (cloud, backend), DevPilot (ai, backend), CityFix AI (ai, hackathon), CartTweak (hackathon, backend).
 - Facts to keep consistent everywhere (site, cmd `whoami`, PlainSite): role **Cloud & Backend Engineer**; contact email **mshirish2002@gmail.com**; Clover Tech Nepal is **DevOps Intern, Apr 2023 – Jul 2023**; bachelor's school is **Islington College (London Metropolitan University)**. No phone number anywhere.
 - Never publish unverified impact numbers (e.g. hackathon README metrics). Every claim must be backed by the project's code or my resume.

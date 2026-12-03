@@ -1,0 +1,44 @@
+/* A glossary term inside text: looks like the surrounding text with a dotted underline. */
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.term:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 1px;
+}
+
+/* XP tooltip */
+.tooltip {
+  position: fixed;
+  z-index: 10000;
+  max-width: 260px;
+  padding: 3px 6px 4px;
+  border: 1px solid #000;
+  background: #ffffe1;
+  color: #000;
+  font-family: Tahoma, var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  text-shadow: none;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.tooltip[hidden] {
+  display: none;
+}

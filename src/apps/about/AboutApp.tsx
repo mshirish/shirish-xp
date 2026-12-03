@@ -11,6 +11,7 @@ import { experience } from "../../data/experience"
 import { links } from "../../data/links"
 import { site } from "../../data/site"
 import { skillGroups } from "../../data/skills"
+import { TermLabel, TermToken } from "../../os/glossary/Term"
 import { LinkButton } from "../../os/richtext/LinkButton"
 import { RichText } from "../../os/richtext/RichText"
 import {
@@ -92,7 +93,7 @@ export default function AboutApp({ windowId }: AppProps) {
                   {group.items.map(({ name, icon: Icon, color, colorOnLight }) => (
                     <li key={name} className={styles.paneItem}>
                       <Icon size={14} color={colorOnLight ?? color} aria-hidden="true" />
-                      {name}
+                      <TermLabel name={name} />
                     </li>
                   ))}
                 </ul>
@@ -141,6 +142,7 @@ export default function AboutApp({ windowId }: AppProps) {
                     <RichText
                       text={p.text}
                       renderLink={(link) => {
+                        if (link.kind === "term") return <TermToken id={link.target} label={link.label} />
                         // project:<slug> opens My Projects on that page, like #/projects/<slug>.
                         if (link.kind === "project") {
                           return (

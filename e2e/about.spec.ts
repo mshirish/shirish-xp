@@ -93,3 +93,24 @@ test("About Me in-text links open My Projects on a project, and other apps", asy
   await about.getByRole("button", { name: "Contact Me" }).click()
   await expect(page.getByRole("dialog", { name: "Contact Me" })).toBeVisible()
 })
+
+test("hovering the Terraform skill shows its definition; clicking opens the Glossary on it", async ({ page }) => {
+  const about = await openAbout(page)
+  const pane = about.getByRole("navigation", { name: "About Me details" })
+  const term = pane.getByRole("button", { name: "Terraform", exact: true })
+
+  await term.hover()
+  const tooltip = page.getByRole("tooltip").filter({ hasText: "Describes cloud infrastructure in code" })
+  await expect(tooltip).toBeVisible()
+  await expect(term).toHaveAccessibleDescription(/Describes cloud infrastructure in code/)
+  await page.keyboard.press("Escape")
+  await expect(tooltip).toBeHidden()
+
+  await term.click()
+  const glossary = page.getByRole("dialog", { name: "Glossary" })
+  await expect(glossary).toBeVisible()
+  await expect(page).toHaveURL(/#\/glossary\/terraform$/)
+  const entry = glossary.locator('[data-term="terraform"]')
+  await expect(entry).toHaveAttribute("data-highlighted")
+  await expect(entry).toBeInViewport()
+})

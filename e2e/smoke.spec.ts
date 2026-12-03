@@ -46,7 +46,7 @@ test("clicks through boot → login → desktop → shutdown → boot", async ({
 test("desktop icons: click selects, double-click opens, Enter opens", async ({ page }) => {
   await logIn(page)
   const desktop = page.getByRole("group", { name: "Desktop" })
-  const names = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt"]
+  const names = ["About Me", "My Projects", "My Resume", "My Pictures", "Contact Me", "Command Prompt", "Glossary"]
   await expect(desktop.getByRole("button")).toHaveCount(names.length)
   for (const [i, name] of names.entries()) {
     await expect(desktop.getByRole("button").nth(i)).toHaveAccessibleName(name)
@@ -94,6 +94,7 @@ test("Start menu: keyboard, All Programs flyout, Esc and outside click", async (
     "My Pictures",
     "Contact Me",
     "Command Prompt",
+    "Glossary",
     "GitHub",
     "LinkedIn",
     "Email",

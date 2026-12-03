@@ -15,6 +15,8 @@ export function sectionForHash(hash: string): string | null {
       return "resume"
     case "contact":
       return "contact"
+    case "glossary":
+      return route.args?.slug ? `term-${route.args.slug}` : "glossary"
     case "about":
     case "cmd":
     case "pictures":

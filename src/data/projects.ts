@@ -138,7 +138,7 @@ export const projects: Project[] = [
     categories: ["cloud", "backend"],
     subtitle: "Online ordering for a grocery, bakery, butcher and caterer",
     summary:
-      "Online ordering with Stripe deposits and pickup scheduling for a four-department food store.",
+      "Online ordering with [Stripe](term:stripe) deposits and pickup scheduling for a four-department food store.",
     tech: ["Python", "Django", "PostgreSQL", "HTMX", "Stripe", "Docker", "Terraform", "AWS"],
     backdrop: "#4E9A51",
     banner: {
@@ -219,7 +219,7 @@ export const projects: Project[] = [
             id: "live",
             tabLabel: "Live today",
             title: "Render + Neon",
-            caption: "The live demo runs on free hosting: Render for the app, Neon for the database, Cloudflare R2 for images.",
+            caption: "The live demo runs on free hosting: [Render](term:render) for the app, [Neon](term:neon) for the database, [Cloudflare R2](term:cloudflare-r2) for images.",
             nodes: [
               { id: "visitor", label: "Visitor", col: 0, row: 0 },
               { id: "render", label: "Render web service", sublabel: "Docker · gunicorn · Django · WhiteNoise", col: 1, row: 0 },
@@ -238,8 +238,8 @@ export const projects: Project[] = [
             id: "aws",
             tabLabel: "AWS",
             title: "ALB + Auto Scaling + RDS",
-            caption: "Built on AWS with Terraform, tested end to end, then shut down to save cost. One command rebuilds it.",
-            note: "Each layer only accepts traffic from the layer in front of it, across two availability zones.",
+            caption: "Built on [AWS](term:aws) with [Terraform](term:terraform), tested end to end, then shut down to save cost. One command rebuilds it.",
+            note: "Each layer only accepts traffic from the layer in front of it, across two [availability zones](term:availability-zone).",
             nodes: [
               { id: "visitor", label: "Visitor", col: 0, row: 0 },
               { id: "alb", label: "Application Load Balancer", sublabel: "HTTP :80 · health check /healthz/", col: 1, row: 0 },
@@ -258,9 +258,9 @@ export const projects: Project[] = [
           },
         ],
         decisions: [
-          "A health check that doesn't depend on the database, so the load balancer keeps serving during a database failover.",
-          "All settings come from environment variables, so one container image runs in testing and production.",
-          "A non-root Docker container with no secrets baked into the build.",
+          "A [health check](term:health-check) that doesn't depend on the database, so the [load balancer](term:load-balancer) keeps serving during a database failover.",
+          "All settings come from environment variables, so one [container](term:container) image runs in testing and production.",
+          "A non-root [Docker](term:docker) container with no secrets baked into the build.",
         ],
       },
       limitations: [
@@ -274,7 +274,7 @@ export const projects: Project[] = [
     name: "DevPilot",
     categories: ["ai", "backend"],
     subtitle: "Ask questions about a codebase in plain English; every answer shows its source files",
-    summary: "An AI assistant for GitHub repositories. It reads the code and answers questions about it, linking to the files it used.",
+    summary: "An AI assistant for [GitHub](term:github) repositories. It reads the code and answers questions about it, linking to the files it used.",
     tech: [
       "Java 21",
       "Spring Boot",
@@ -317,9 +317,9 @@ export const projects: Project[] = [
     },
     howItWorks: [
       "Connect: sign in with GitHub and pick a repository.",
-      "Index: the code is split into small pieces and stored in a searchable database (Postgres with pgvector).",
+      "Index: the code is split into small pieces and stored in a searchable database ([Postgres](term:postgresql) with [pgvector](term:pgvector)).",
       "Ask: your question is matched to the most relevant pieces of code.",
-      "Answer: Google's Gemini writes the answer live, with each source file as a clickable link.",
+      "Answer: [Google's Gemini](term:gemini) writes the answer live, with each source file as a clickable link.",
     ],
     gallery: {
       title: "Screenshots",
@@ -360,7 +360,7 @@ export const projects: Project[] = [
         "The question-and-answer pipeline: finds the right code, builds the AI prompt and streams the answer live.",
         "Reliable indexing: if the server restarts mid-job, the repository is marked failed and can be retried instead of getting stuck.",
         "A free public demo: guest sign-in, one sample repository and daily question limits that keep it within the free AI quota.",
-        "Free hosting on Vercel, Render and Neon, with automated tests in GitHub Actions.",
+        "Free hosting on [Vercel](term:vercel), [Render](term:render) and [Neon](term:neon), with automated tests in [GitHub Actions](term:github-actions).",
       ],
       cloud: {
         views: [
@@ -387,7 +387,7 @@ export const projects: Project[] = [
           },
         ],
         decisions: [
-          "The frontend forwards API calls to the backend, so sign-in works without a custom domain.",
+          "The frontend forwards [API](term:api) calls to the backend, so sign-in works without a custom domain.",
           "GitHub sign-in tokens are encrypted in the database, and the demo only asks for basic profile access.",
           "Free-tier AI limits are handled with automatic retries and a clear message when the daily quota runs out.",
         ],
@@ -437,7 +437,7 @@ export const projects: Project[] = [
     },
     howItWorks: [
       "Report: a resident uploads a photo and pins the location, or describes the problem in a chat in one of 8 languages.",
-      "Analyze: AI (GPT-4o) identifies the problem from the photo and flags when it doesn't match the description.",
+      "Analyze: AI ([GPT-4o](term:gpt-4o)) identifies the problem from the photo and flags when it doesn't match the description.",
       "Score: each report gets urgency, impact and priority scores, combining the AI's view with rules such as being near a school or hospital.",
       "Act: staff see every report's priority on a dashboard, with urgent ones highlighted and a map of all issues.",
     ],
@@ -447,7 +447,7 @@ export const projects: Project[] = [
         "The multilingual chat: residents report in any of 8 languages; the AI asks follow-up questions and writes a clear report for staff.",
         "Photo assessment: AI reads the photo and rates severity, with keyword rules as a backup when no AI key is set.",
         "Location-aware scoring: reports near schools, hospitals and bus stops score higher.",
-        "The PostgreSQL database design for reports, duplicates and status history.",
+        "The [PostgreSQL](term:postgresql) database design for reports, duplicates and status history.",
       ],
       limitations: [
         "Not hosted yet; it runs in a demo mode with 25 sample reports.",
@@ -516,8 +516,8 @@ export const projects: Project[] = [
         "The swap engine: finds similar foods that meet your goal and fit your whole-trip budget, with prices tracked exactly to the cent.",
         "Strict product matching: nutrition shows only when the barcode matches USDA data exactly; unknown values stay unknown.",
         "A health score out of 100 based on Nutri-Score, weighted by what you spent.",
-        "Receipt reading in the browser (Tesseract OCR), so receipt images never leave your device.",
-        "A backend API (Hono) that keeps the Kroger and USDA keys private, with 300 automated tests.",
+        "Receipt reading in the browser ([Tesseract OCR](term:ocr)), so receipt images never leave your device.",
+        "A backend [API](term:api) ([Hono](term:hono)) that keeps the Kroger and USDA keys private, with 300 automated tests.",
       ],
       cloud: {
         views: [

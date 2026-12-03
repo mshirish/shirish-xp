@@ -3,6 +3,7 @@ import { ExternalLink } from "../apps/projects/links"
 import { ProjectBanner } from "../apps/projects/banner/ProjectBanner"
 import { resumeUrl } from "../apps/resume/resumeFile"
 import { certifications } from "../data/certifications"
+import { findTermById, glossary } from "../data/glossary"
 import { education } from "../data/education"
 import { experience } from "../data/experience"
 import { links } from "../data/links"
@@ -17,7 +18,7 @@ import { sectionForHash } from "./sectionForHash"
 import styles from "./PlainSite.module.css"
 
 const copy = site.plain
-const SECTIONS = ["projects", "experience", "education", "certifications", "contact", "resume"] as const
+const SECTIONS = ["projects", "experience", "education", "certifications", "contact", "resume", "glossary"] as const
 
 /** Sections an `app:<id>` link in the copy jumps to; other apps show as plain text. */
 const APP_SECTIONS: Partial<Record<string, (typeof SECTIONS)[number]>> = {
@@ -31,9 +32,13 @@ function sectionLink(link: Extract<Segment, { type: "link" }>) {
   const id =
     link.kind === "project"
       ? projects.some((p) => p.slug === link.target) && `project-${link.target}`
-      : APP_SECTIONS[link.target]
+      : link.kind === "term"
+        ? findTermById(link.target) && `term-${link.target}`
+        : APP_SECTIONS[link.target]
   return id ? <a href={`#${id}`}>{link.label}</a> : link.label
 }
+
+const GLOSSARY_AZ = [...glossary].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }))
 
 /** A link from `links.ts`; mailto opens in place, the rest in a new tab. */
 function SocialLink({ link }: { link: (typeof links)[number] }) {
@@ -130,7 +135,9 @@ export function PlainSite() {
                 </p>
                 {project.highlight && <p className={styles.highlight}>{project.highlight}</p>}
                 <p className={styles.subtitle}>{project.subtitle}</p>
-                <p>{project.summary}</p>
+                <p>
+                  <RichText text={project.summary} renderLink={sectionLink} />
+                </p>
                 <h4 className="visually-hidden">{copy.project.tech}</h4>
                 <ul className={styles.chips}>
                   {project.tech.map((t) => (
@@ -230,6 +237,24 @@ export function PlainSite() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="glossary" aria-labelledby="glossary-title" className={styles.section}>
+          <h2 id="glossary-title">{copy.sections.glossary}</h2>
+          <p>{copy.glossaryIntro}</p>
+          <dl className={styles.glossary}>
+            {GLOSSARY_AZ.map((t) => (
+              <div key={t.id} id={`term-${t.id}`} className={styles.term}>
+                <dt className={styles.termName}>{t.term}</dt>
+                <dd>
+                  {t.short} <ExternalLink href={t.docsUrl}>
+                    {copy.glossaryDocs}
+                    <span className="visually-hidden"> for {t.term}</span>
+                  </ExternalLink>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </main>
 

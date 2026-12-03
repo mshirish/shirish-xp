@@ -145,6 +145,11 @@
   font-size: 12px;
 }
 
+/* A tag whose name is a glossary term: the dotted underline sits inside the button look. */
+.chipTerm {
+  text-underline-offset: 2px;
+}
+
 /* Links: real XP buttons, a bit larger than the tags */
 .links {
   display: flex;

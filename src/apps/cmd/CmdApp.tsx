@@ -35,13 +35,18 @@ export default function CmdApp({ windowId }: AppProps) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Typing goes to the input whenever this window becomes active, unless the visitor
-  // tabbed onto something else inside it (the title bar's Close button, say).
+  // tabbed onto something else inside it (the title bar's Close button, say) or has already
+  // moved on to a menu or another window (this app loads lazily, so this can run late,
+  // after the Start menu has opened). A taskbar button doesn't count: clicking it is
+  // how the window got activated.
   useEffect(() => {
     const input = inputRef.current
     const win = input?.closest("[role=dialog]")
     const focused = document.activeElement
     const focusIsOnAControl = win && focused !== win && win.contains(focused)
-    if (active && !focusIsOnAControl) input?.focus({ preventScroll: true })
+    const otherSurface = focused?.closest("[role=menu], [role=dialog]")
+    const focusIsElsewhere = otherSurface && otherSurface !== win
+    if (active && !focusIsOnAControl && !focusIsElsewhere) input?.focus({ preventScroll: true })
   }, [active])
 
   // Keep the prompt in view as output grows.

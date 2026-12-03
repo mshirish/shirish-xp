@@ -57,6 +57,7 @@ describe("About Me links", () => {
   it("all point at real projects and apps", () => {
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) {
+      if (link.kind === "term") continue // checked in src/data/glossary.test.ts
       if (link.kind === "project") expect(slugs, link.target).toContain(link.target)
       else expect(appsById, link.target).toHaveProperty(link.target)
     }

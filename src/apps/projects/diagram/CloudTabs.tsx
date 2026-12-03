@@ -2,6 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react"
 import type { CloudView } from "../../../data/projects"
 import { site } from "../../../data/site"
 import styles from "../ProjectPage.module.css"
+import { Prose } from "../Prose"
 import { ArchitectureDiagram } from "./ArchitectureDiagram"
 
 const copy = site.projectsPage
@@ -11,8 +12,14 @@ function ViewContent({ view }: { view: CloudView }) {
     <>
       <h5 className={styles.viewTitle}>{view.title}</h5>
       <ArchitectureDiagram view={view} />
-      <p className={styles.viewCaption}>{view.caption}</p>
-      {view.note && <p className={styles.note}>{view.note}</p>}
+      <p className={styles.viewCaption}>
+        <Prose text={view.caption} />
+      </p>
+      {view.note && (
+        <p className={styles.note}>
+          <Prose text={view.note} />
+        </p>
+      )}
     </>
   )
 }
