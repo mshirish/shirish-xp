@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type KeyboardEvent, type MouseEvent } from "react"
 import { NavArrowIcon } from "../../assets/icons/NavArrowIcon"
 import { PicturesIcon } from "../../assets/icons/PicturesIcon"
+import { format } from "../../data/format"
 import { site } from "../../data/site"
 import { canBeBackground, wallpapers, type Wallpaper } from "../../data/wallpapers"
 import { ContextMenu } from "../../os/window/explorer/ContextMenu"
@@ -19,9 +20,6 @@ import type { AppProps } from "../registry"
 import styles from "./PicturesApp.module.css"
 
 const copy = site.picturesPage
-
-const fill = (template: string, values: Record<string, string | number>) =>
-  template.replace(/\{(\w+)\}/g, (m, k: string) => String(values[k] ?? m))
 
 /** Thumbnails are 480px on the long edge. */
 const thumbSize = (w: Wallpaper) =>
@@ -64,6 +62,7 @@ export default function PicturesApp({ windowId }: AppProps) {
   const thumbButton = (id: string) => gridRef.current?.querySelector<HTMLButtonElement>(`[data-picture="${id}"]`)
 
   const menuId = menu?.id
+  const menuPicture = wallpapers.find((w) => w.id === menuId)
   const closeMenu = useCallback(
     (restoreFocus: boolean) => {
       // Esc returns to the thumbnail the menu was opened on, as in XP.
@@ -75,10 +74,11 @@ export default function PicturesApp({ windowId }: AppProps) {
 
   /** Opens the context menu at a point inside the view (mouse) or under the thumbnail (keyboard). */
   const openMenu = (id: string, clientX?: number, clientY?: number) => {
-    const viewBox = viewRef.current?.getBoundingClientRect()
+    const viewEl = viewRef.current
     const button = thumbButton(id)?.getBoundingClientRect()
-    if (!viewBox || !button) return
-    const scroll = { x: viewRef.current!.scrollLeft, y: viewRef.current!.scrollTop }
+    if (!viewEl || !button) return
+    const viewBox = viewEl.getBoundingClientRect()
+    const scroll = { x: viewEl.scrollLeft, y: viewEl.scrollTop }
     const x = (clientX ?? button.left + button.width / 2) - viewBox.left + scroll.x
     const y = (clientY ?? button.top + button.height / 2) - viewBox.top + scroll.y
     select(id)
@@ -106,9 +106,10 @@ export default function PicturesApp({ windowId }: AppProps) {
     if (step === undefined) return
     e.preventDefault()
     const next = buttons[index + step]
-    if (next) {
+    const nextId = next?.dataset.picture
+    if (next && nextId) {
       next.focus()
-      select(next.dataset.picture!)
+      select(nextId)
     }
   }
 
@@ -134,8 +135,8 @@ export default function PicturesApp({ windowId }: AppProps) {
     : selected && !selectedCanBeBackground
       ? copy.status.portrait
       : selected
-        ? fill(copy.status.selected, { title: selected.title, width: selected.width, height: selected.height })
-        : fill(copy.status.objects, { count: wallpapers.length })
+        ? format(copy.status.selected, { title: selected.title, width: selected.width, height: selected.height })
+        : format(copy.status.objects, { count: wallpapers.length })
 
   return (
     <div className={styles.app}>
@@ -229,20 +230,20 @@ export default function PicturesApp({ windowId }: AppProps) {
             })}
           </ul>
 
-          {menu && (
+          {menu && menuPicture && (
             <ContextMenu
               label={copy.menu.label}
               x={menu.x}
               y={menu.y}
               onClose={closeMenu}
               items={[
-                { label: copy.menu.open, isDefault: true, onSelect: () => view(wallpapers.find((w) => w.id === menu.id)!) },
+                { label: copy.menu.open, isDefault: true, onSelect: () => view(menuPicture) },
                 {
                   label: copy.menu.setBackground,
-                  disabled: !canBeBackground(wallpapers.find((w) => w.id === menu.id)!),
+                  disabled: !canBeBackground(menuPicture),
                   onSelect: () => {
-                    setAsBackground(wallpapers.find((w) => w.id === menu.id)!)
-                    requestAnimationFrame(() => thumbButton(menu.id)?.focus())
+                    setAsBackground(menuPicture)
+                    requestAnimationFrame(() => thumbButton(menuPicture.id)?.focus())
                   },
                 },
               ]}

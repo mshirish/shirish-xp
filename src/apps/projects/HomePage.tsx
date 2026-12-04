@@ -1,3 +1,4 @@
+import { plural } from "../../data/format"
 import type { Project } from "../../data/projects"
 import { site } from "../../data/site"
 import { useReducedMotion } from "../../hooks/useReducedMotion"
@@ -18,7 +19,7 @@ interface HomePageProps {
 /** Home: the filter's name and count, then a 2-column card grid. Filters live in the task pane. */
 export function HomePage({ projects, filter, onOpen, onShowAll }: HomePageProps) {
   const reducedMotion = useReducedMotion()
-  const count = projects.length === 1 ? copy.count.one : copy.count.other.replace("{count}", String(projects.length))
+  const count = plural(projects.length, copy.count)
 
   return (
     <section className={styles.results} aria-label={copy.heading}>

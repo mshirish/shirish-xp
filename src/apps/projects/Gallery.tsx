@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react"
 import { ChevronIcon } from "../../assets/icons/SiteIcons"
 import { site } from "../../data/site"
+import { ExternalLink } from "../../os/links/ExternalLink"
 import type { MediaSlide } from "./catalog"
 import styles from "./ProjectPage.module.css"
 
@@ -27,7 +28,7 @@ export function Gallery({ slides, label }: { slides: MediaSlide[]; label: string
   return (
     <figure className={styles.gallery} role="group" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
       <div className={styles.mediaBox}>
-        <a href={slide.src} target="_blank" rel="noopener noreferrer" className={styles.slideLink}>
+        <ExternalLink href={slide.src} className={styles.slideLink}>
           <img
             key={slide.src}
             src={slide.src}
@@ -39,7 +40,7 @@ export function Gallery({ slides, label }: { slides: MediaSlide[]; label: string
             className={styles.slideImage}
           />
           <span className="visually-hidden"> {copy.fullSize}</span>
-        </a>
+        </ExternalLink>
         {many && (
           <>
             <button type="button" className={`${styles.arrow} ${styles.arrowLeft}`} aria-label={copy.previous} onClick={() => step(-1)}>

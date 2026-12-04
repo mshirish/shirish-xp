@@ -1,9 +1,9 @@
 import { useRef } from "react"
-import type { AppDef } from "../../apps/registry"
+import type { AnyAppDef } from "../../apps/registry"
 import styles from "./DesktopIcon.module.css"
 
 interface DesktopIconProps {
-  app: AppDef
+  app: AnyAppDef
   selected: boolean
   onSelect: () => void
   onOpen: () => void

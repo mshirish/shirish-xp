@@ -1,3 +1,4 @@
+import { format } from "../../data/format"
 import { site } from "../../data/site"
 
 /** Limits the contact API (services/contact, planned) enforces too; keep the two in sync. */
@@ -24,8 +25,6 @@ export function isEmail(value: string): boolean {
   return value.length <= LIMITS.email && EMAIL.test(value)
 }
 
-const fill = (template: string, max: number) => template.replace("{max}", String(max))
-
 /** Returns one error per invalid field, in form order. An empty object means valid. */
 export function validate(fields: ContactFields): FieldErrors {
   const e = site.contactPage.errors
@@ -38,10 +37,10 @@ export function validate(fields: ContactFields): FieldErrors {
   else if (!isEmail(from)) errors.from = e.fromInvalid
 
   if (!subject) errors.subject = e.subjectRequired
-  else if (subject.length > LIMITS.subject) errors.subject = fill(e.subjectTooLong, LIMITS.subject)
+  else if (subject.length > LIMITS.subject) errors.subject = format(e.subjectTooLong, { max: LIMITS.subject })
 
   if (!message) errors.message = e.messageRequired
-  else if (message.length > LIMITS.message) errors.message = fill(e.messageTooLong, LIMITS.message)
+  else if (message.length > LIMITS.message) errors.message = format(e.messageTooLong, { max: LIMITS.message })
 
   return errors
 }

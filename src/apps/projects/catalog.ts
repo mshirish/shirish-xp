@@ -34,7 +34,8 @@ const SCREENSHOT = { width: 800, height: 500 }
  * are, and `gallery` gets its own section further down (Levant Table's AWS evidence).
  */
 export function mediaSlides(project: Project, altPrefix: string): MediaSlide[] {
-  if (galleryCoversImages(project)) return project.gallery!.items.map(toSlide)
+  const { gallery } = project
+  if (gallery && galleryCoversImages(project)) return gallery.items.map(toSlide)
   return project.images.map((src, i) => ({ src, alt: `${altPrefix} ${i + 1} of ${project.name}`, ...SCREENSHOT }))
 }
 

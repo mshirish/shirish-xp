@@ -1,15 +1,12 @@
 import { Fragment, type ReactNode } from "react"
 import type { Person } from "../../data/projects"
-import { site } from "../../data/site"
+import { ExternalLink } from "../../os/links/ExternalLink"
 
-/** Link that opens in a new tab, with a decorative ↗ and a screen-reader notice. */
-export function ExternalLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
-      {children} <span aria-hidden="true">↗</span>
-      <span className="visually-hidden"> {site.projectsPage.newTab}</span>
-    </a>
-  )
+interface PeopleProps {
+  people: Person[]
+  linkClassName?: string
+  /** ↗ after each linked name (page content, not the task pane). */
+  arrow?: boolean
 }
 
 function joined(items: ReactNode[]) {
@@ -22,13 +19,13 @@ function joined(items: ReactNode[]) {
 }
 
 /** Names joined naturally; a name is a link only when it has an href. */
-export function PeopleList({ people, linkClassName }: { people: Person[]; linkClassName?: string }) {
+export function PeopleList({ people, linkClassName, arrow }: PeopleProps) {
   return (
     <>
       {joined(
         people.map((person) =>
           person.href ? (
-            <ExternalLink key={person.name} href={person.href} className={linkClassName}>
+            <ExternalLink key={person.name} href={person.href} className={linkClassName} arrow={arrow}>
               {person.name}
             </ExternalLink>
           ) : (
@@ -41,7 +38,7 @@ export function PeopleList({ people, linkClassName }: { people: Person[]; linkCl
 }
 
 /** Links each person's name (full, or first name) at its first appearance in the text. */
-export function TextWithPeopleLinked({ text, people, linkClassName }: { text: string; people: Person[]; linkClassName?: string }) {
+export function TextWithPeopleLinked({ text, people, linkClassName, arrow }: PeopleProps & { text: string }) {
   const hits = people
     .filter((person): person is Person & { href: string } => Boolean(person.href))
     .map((person) => {
@@ -57,7 +54,7 @@ export function TextWithPeopleLinked({ text, people, linkClassName }: { text: st
     if (hit.at < cursor) continue // overlapping match: keep the earlier one
     parts.push(text.slice(cursor, hit.at))
     parts.push(
-      <ExternalLink key={hit.at} href={hit.href} className={linkClassName}>
+      <ExternalLink key={hit.at} href={hit.href} className={linkClassName} arrow={arrow}>
         {hit.match}
       </ExternalLink>,
     )

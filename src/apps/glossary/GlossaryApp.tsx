@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { GlossaryIcon } from "../../assets/icons/GlossaryIcon"
 import { NavArrowIcon } from "../../assets/icons/NavArrowIcon"
+import { plural } from "../../data/format"
 import { findTermById, glossary } from "../../data/glossary"
 import { site } from "../../data/site"
+import { ExternalLink } from "../../os/links/ExternalLink"
 import { LinkButton } from "../../os/richtext/LinkButton"
 import {
   AddressBar,
@@ -21,14 +23,12 @@ import styles from "./GlossaryApp.module.css"
 const copy = site.glossaryPage
 const PLACES: AppId[] = ["about", "projects"]
 
-const countLabel = (n: number) => (n === 1 ? copy.status.one : copy.status.other.replace("{count}", String(n)))
-
 /**
  * Glossary: every term from `glossary.ts` in an Explorer window. Categories in the task pane,
  * a search box, then the terms A–Z. Opened with `{ slug: <term id> }` (a tooltip click, cmd,
  * or `#/glossary/<id>`), it shows that term scrolled into view and highlighted.
  */
-export default function GlossaryApp({ windowId, args }: AppProps) {
+export default function GlossaryApp({ windowId, args }: AppProps<"glossary">) {
   const openApp = useWindowsStore((s) => s.open)
   const closeWindow = useWindowsStore((s) => s.close)
   const [category, setCategory] = useState<CategoryFilter>("all")
@@ -137,13 +137,10 @@ export default function GlossaryApp({ windowId, args }: AppProps) {
                     </p>
                   )}
                   <p>{t.short}</p>
-                  <a className={styles.docs} href={t.docsUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className={styles.docs} href={t.docsUrl} arrow>
                     {copy.docsLink}
-                    <span className="visually-hidden">
-                      {" "}
-                      for {t.term} {site.projectsPage.newTab}
-                    </span>
-                  </a>
+                    <span className="visually-hidden"> for {t.term}</span>
+                  </ExternalLink>
                 </li>
               ))}
             </ul>
@@ -165,7 +162,7 @@ export default function GlossaryApp({ windowId, args }: AppProps) {
         </div>
       </div>
 
-      <StatusBar>{countLabel(terms.length)}</StatusBar>
+      <StatusBar>{plural(terms.length, copy.status)}</StatusBar>
     </div>
   )
 }

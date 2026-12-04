@@ -5,7 +5,8 @@ import { site } from "../../data/site"
 import { findTermById } from "../../data/glossary"
 import { backgrounds, wallpapers } from "../../data/wallpapers"
 import { apps } from "../registry"
-import { commandNames, fill, parse, PROMPT, runCommand, type CmdContext } from "./commands"
+import { format } from "../../data/format"
+import { commandNames, parse, PROMPT, runCommand, type CmdContext } from "./commands"
 
 function setup() {
   const ctx = {
@@ -22,10 +23,6 @@ describe("parse and helpers", () => {
   it("splits on whitespace and lower-cases", () => {
     expect(parse("  OPEN   Projects  DevPilot ")).toEqual(["open", "projects", "devpilot"])
     expect(parse("   ")).toEqual([])
-  })
-
-  it("fills placeholders and leaves unknown ones", () => {
-    expect(fill("Hi {name}, {other}", { name: "A" })).toBe("Hi A, {other}")
   })
 
   it("builds the prompt from the short name", () => {
@@ -284,7 +281,7 @@ describe("wallpaper", () => {
   it("sets a background by its number", () => {
     const { run, ctx } = setup()
     const third = backgrounds[2]!
-    expect(run("wallpaper 3")).toEqual({ lines: [fill(site.cmd.wallpaper.set, { title: third.title })] })
+    expect(run("wallpaper 3")).toEqual({ lines: [format(site.cmd.wallpaper.set, { title: third.title })] })
     expect(ctx.setWallpaper).toHaveBeenCalledWith(third.id)
   })
 
@@ -292,7 +289,7 @@ describe("wallpaper", () => {
     const { run, ctx } = setup()
     const result = run(`wallpaper ${arg}`)
     expect(result.error).toBe(true)
-    expect(result.lines).toEqual([fill(site.cmd.wallpaper.unknown, { name: arg })])
+    expect(result.lines).toEqual([format(site.cmd.wallpaper.unknown, { name: arg })])
     expect(ctx.setWallpaper).not.toHaveBeenCalled()
   })
 })

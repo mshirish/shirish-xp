@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { findWallpaper as byId, type Wallpaper as WallpaperDef } from "../../data/wallpapers"
 import { useOsStore } from "../../store/os"
 import styles from "./Wallpaper.module.css"
+import { cx } from "../cx"
 
 const layerStyle = (w: WallpaperDef): CSSProperties => ({
   backgroundImage: `image-set(url("${w.src1920}") 1x, url("${w.src2560}") 2x)`,
@@ -39,7 +40,7 @@ export function Wallpaper() {
       {layers.map((id, i) => (
         <div
           key={id}
-          className={i === 0 ? styles.layer : `${styles.layer} ${styles.fadeIn}`}
+          className={cx(styles.layer, i > 0 && styles.fadeIn)}
           style={layerStyle(byId(id))}
           // Once the new layer is fully in, drop the ones under it.
           onAnimationEnd={() => setLayers((current) => current.slice(current.indexOf(id)))}

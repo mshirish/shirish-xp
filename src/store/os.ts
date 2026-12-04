@@ -55,7 +55,7 @@ export const WALLPAPER_KEY = "shirish-xp:wallpaper"
 
 /** A known wallpaper id, or the default for anything else (missing, renamed, tampered with). */
 export function resolveWallpaperId(id: string | null | undefined): string {
-  return backgrounds.some((w) => w.id === id) ? id! : DEFAULT_WALLPAPER_ID
+  return backgrounds.find((w) => w.id === id)?.id ?? DEFAULT_WALLPAPER_ID
 }
 
 /** Reads the saved wallpaper. Storage can be missing or throw (private mode). */

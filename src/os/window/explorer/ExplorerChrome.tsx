@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { BrandMark } from "../../brand/BrandMark"
+import { ExternalLink } from "../../links/ExternalLink"
 import styles from "./ExplorerChrome.module.css"
 
 /* Explorer / browser window chrome shared by every Explorer-style app (About Me, My Projects, My Pictures, Glossary, My Resume, Contact Me). */
@@ -179,16 +180,19 @@ interface ToolbarLinkProps {
 
 /** A toolbar item that is a real link (external page, file download). Looks like a ToolbarButton. */
 export function ToolbarLink({ icon, label, href, newTab, download }: ToolbarLinkProps) {
-  return (
-    <a
-      className={styles.toolButton}
-      href={href}
-      download={download}
-      target={newTab ? "_blank" : undefined}
-      rel={newTab ? "noopener noreferrer" : undefined}
-    >
+  const content = (
+    <>
       {icon}
       <span>{label}</span>
+    </>
+  )
+  return newTab ? (
+    <ExternalLink className={styles.toolButton} href={href} download={download}>
+      {content}
+    </ExternalLink>
+  ) : (
+    <a className={styles.toolButton} href={href} download={download}>
+      {content}
     </a>
   )
 }

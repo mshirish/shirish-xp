@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react"
 import type { BannerText, Project } from "../../../data/projects"
 import { BannerLogo } from "./logos"
 import styles from "./ProjectBanner.module.css"
+import { cx } from "../../../os/cx"
 
 /** Sizes in the data are px at a 480px-wide banner; `--u` scales them, never above 1px. */
 const u = (px: number) => `calc(${px} * var(--u))`
@@ -22,7 +23,7 @@ const textStyle = (t: BannerText, size: number): CSSProperties => ({
 export function ProjectBanner({ project, className, children }: { project: Project; className?: string; children?: ReactNode }) {
   const { banner } = project
   return (
-    <div className={className ? `${styles.frame} ${className}` : styles.frame}>
+    <div className={cx(styles.frame, className)}>
       <div className={styles.banner} style={{ background: banner.background }} aria-hidden="true">
         <div className={styles.content}>
           <div className={styles.title}>

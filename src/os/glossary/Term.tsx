@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { findTerm, findTermById, type GlossaryTerm } from "../../data/glossary"
 import { useWindowsStore } from "../../store/windows"
 import styles from "./Term.module.css"
+import { cx } from "../cx"
 
 /** Hover delay before the tooltip shows, as XP tooltips did. */
 const HOVER_DELAY_MS = 400
@@ -89,7 +90,7 @@ function Term({ entry, children, className }: TermProps) {
       <button
         ref={buttonRef}
         type="button"
-        className={className ? `${styles.term} ${className}` : styles.term}
+        className={cx(styles.term, className)}
         aria-describedby={tipId}
         onPointerDown={(e) => {
           lastPointer.current = e.pointerType

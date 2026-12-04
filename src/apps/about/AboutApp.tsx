@@ -12,6 +12,7 @@ import { links } from "../../data/links"
 import { site } from "../../data/site"
 import { skillGroups } from "../../data/skills"
 import { TermLabel, TermToken } from "../../os/glossary/Term"
+import { ExternalLink, Link } from "../../os/links/ExternalLink"
 import { LinkButton } from "../../os/richtext/LinkButton"
 import { RichText } from "../../os/richtext/RichText"
 import {
@@ -72,14 +73,10 @@ export default function AboutApp({ windowId }: AppProps) {
             <ul className={styles.list}>
               {links.map(({ id, label, href, icon: Icon, color }) => (
                 <li key={id}>
-                  <a
-                    className={styles.paneLink}
-                    href={href}
-                    {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                  >
+                  <Link className={styles.paneLink} href={href}>
                     <Icon size={14} color={color} aria-hidden="true" />
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -119,10 +116,10 @@ export default function AboutApp({ windowId }: AppProps) {
                     {cert.issuer}
                     {cert.date && ` · ${cert.date}`}
                   </span>
-                  <a className={styles.paneLink} href={cert.credentialUrl} target="_blank" rel="noreferrer">
+                  <ExternalLink className={styles.paneLink} href={cert.credentialUrl}>
                     {copy.panes.credentialLink}
                     <span className="visually-hidden"> for {cert.name}</span>
-                  </a>
+                  </ExternalLink>
                 </li>
               ))}
             </ul>
@@ -175,9 +172,9 @@ export default function AboutApp({ windowId }: AppProps) {
                     <li key={job.company} className={styles.entry}>
                       <h5 className={styles.entryTitle}>
                         {job.companyHref ? (
-                          <a href={job.companyHref} target="_blank" rel="noreferrer">
+                          <ExternalLink href={job.companyHref} arrow>
                             {job.company}
-                          </a>
+                          </ExternalLink>
                         ) : (
                           job.company
                         )}
@@ -213,9 +210,9 @@ export default function AboutApp({ windowId }: AppProps) {
                         <span className={styles.entryMeta}>{edu.date}</span>
                       </h5>
                       <p className={styles.roleSummary}>
-                        <a href={edu.schoolHref} target="_blank" rel="noreferrer">
+                        <ExternalLink href={edu.schoolHref} arrow>
                           {edu.school}
-                        </a>
+                        </ExternalLink>
                         , {edu.location}
                       </p>
                     </li>

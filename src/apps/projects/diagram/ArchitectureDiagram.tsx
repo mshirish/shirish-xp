@@ -1,5 +1,6 @@
 import { useId } from "react"
 import type { CloudView } from "../../../data/projects"
+import { cx } from "../../../os/cx"
 import styles from "../ProjectPage.module.css"
 import {
   CHIP_PAD_Y,
@@ -32,7 +33,7 @@ function Diagram({ view, layout, className = "" }: { view: CloudView; layout: "g
       viewBox={`${-margin} ${-margin} ${width + margin * 2} ${height + margin * 2}`}
       // Never scale above 1:1, so text stays at its designed size in a wide window
       style={{ maxWidth: width + margin * 2 }}
-      className={`${styles.diagramSvg} ${className}`}
+      className={cx(styles.diagramSvg, className)}
     >
       <title id={titleId}>{view.title}</title>
       <desc id={descId}>{describe(view)}</desc>

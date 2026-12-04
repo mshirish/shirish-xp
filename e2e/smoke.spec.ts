@@ -87,6 +87,7 @@ test("Start menu: keyboard, All Programs flyout, Esc and outside click", async (
   await startMenu(page).getByRole("menuitem", { name: "All Programs" }).focus()
   await page.keyboard.press("ArrowRight")
   const flyout = page.getByRole("menu", { name: "All Programs" })
+  // New-tab links carry "(opens in a new tab)" for screen readers; Email opens in place.
   await expect(flyout.getByRole("menuitem")).toHaveText([
     "About Me",
     "My Projects",
@@ -95,8 +96,8 @@ test("Start menu: keyboard, All Programs flyout, Esc and outside click", async (
     "Contact Me",
     "Command Prompt",
     "Glossary",
-    "GitHub",
-    "LinkedIn",
+    "GitHub (opens in a new tab)",
+    "LinkedIn (opens in a new tab)",
     "Email",
   ])
   await expect(flyout.getByRole("menuitem").first()).toBeFocused()

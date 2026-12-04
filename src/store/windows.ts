@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { appsById, type AppArgs, type AppId, type Size } from "../apps/registry"
+import { TITLE_BAR_HEIGHT } from "../os/window/metrics"
 
 export interface Rect {
   x: number
@@ -21,19 +22,21 @@ export interface WindowState extends Rect {
 }
 
 /** The parts of an app definition the window manager needs. */
-export interface AppMeta {
+export interface AppMeta<A extends AppId = AppId> {
   defaultSize: Size
   minSize: Size
   /** Size for a new window from its args; such a window opens centred instead of cascaded. */
-  openSize?: (args: AppArgs | undefined, desktop: Size) => Size
+  openSize?: (args: AppArgs<A> | undefined, desktop: Size) => Size
   singleton: boolean
 }
+
+/** Looks up an app's metadata; `getApp("imageviewer")` is typed for that app's args. */
+export type GetApp = <A extends AppId>(id: A) => AppMeta<A>
 
 /** New windows open this far right and down from the last one opened. */
 export const CASCADE = 24
 /** A dragged window keeps at least this much of its title bar on screen horizontally. */
 export const MIN_VISIBLE_X = 80
-export const TITLE_BAR_HEIGHT = 30
 
 export interface WindowsState {
   windows: WindowState[]
@@ -43,7 +46,7 @@ export interface WindowsState {
   zTop: number
   nextId: number
   /** Opens an app (or focuses a singleton's window). Returns the window id. */
-  open: (appId: AppId, args?: AppArgs) => string
+  open: <A extends AppId>(appId: A, args?: AppArgs<A>) => string
   focus: (id: string) => void
   minimize: (id: string) => void
   /** Taskbar rule: active → minimize; inactive or minimized → restore + focus. */
@@ -77,7 +80,7 @@ function topVisible(windows: WindowState[]): string | null {
 
 const DEFAULT_DESKTOP: Size = { w: 1280, h: 770 }
 
-export function createWindowsStore(getApp: (id: AppId) => AppMeta, desktop: Size = DEFAULT_DESKTOP) {
+export function createWindowsStore(getApp: GetApp, desktop: Size = DEFAULT_DESKTOP) {
   return create<WindowsState>()((set, get) => {
     const patch = (id: string, fn: (win: WindowState) => Partial<WindowState>) =>
       set((s) => ({ windows: s.windows.map((win) => (win.id === id ? { ...win, ...fn(win) } : win)) }))
@@ -91,7 +94,7 @@ export function createWindowsStore(getApp: (id: AppId) => AppMeta, desktop: Size
       zTop: 0,
       nextId: 1,
 
-      open(appId, args) {
+      open<A extends AppId>(appId: A, args?: AppArgs<A>) {
         const app = getApp(appId)
         const s = get()
 

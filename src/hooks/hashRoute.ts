@@ -4,7 +4,8 @@ import type { WindowsState } from "../store/windows"
 /** A window a hash points at: `#/projects/devpilot` → `{ appId: "projects", args: { slug: "devpilot" } }`. */
 export interface HashRoute {
   appId: AppId
-  args?: AppArgs
+  /** A hash only ever carries a slug (a project or a glossary term). */
+  args?: { slug: string }
 }
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/
@@ -21,8 +22,8 @@ export function parseHash(hash: string): HashRoute | null {
 }
 
 /** The hash for a window: `#/<appId>`, plus `/<slug>` when its args carry one. */
-export function formatHash(route: HashRoute): string {
-  const slug = route.args?.slug
+export function formatHash(route: { appId: AppId; args?: AppArgs }): string {
+  const slug = route.args && "slug" in route.args ? route.args.slug : undefined
   return slug ? `#/${route.appId}/${slug}` : `#/${route.appId}`
 }
 

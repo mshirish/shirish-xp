@@ -1,5 +1,6 @@
 import { apps, type AppId } from "../../apps/registry"
 import { links } from "../../data/links"
+import { Link } from "../links/ExternalLink"
 import styles from "./StartMenu.module.css"
 
 interface AllProgramsFlyoutProps {
@@ -29,20 +30,11 @@ export function AllProgramsFlyout({ onLaunch, onLink }: AllProgramsFlyoutProps) 
       <div className={styles.separator} role="separator" />
       {links.map((link) => {
         const Icon = link.icon
-        const external = !link.href.startsWith("mailto:")
         return (
-          <a
-            key={link.id}
-            role="menuitem"
-            className={styles.flyoutItem}
-            href={link.href}
-            target={external ? "_blank" : undefined}
-            rel={external ? "noopener noreferrer" : undefined}
-            onClick={onLink}
-          >
+          <Link key={link.id} role="menuitem" className={styles.flyoutItem} href={link.href} onClick={onLink}>
             <Icon size={16} color={link.color} aria-hidden="true" className={styles.brandIcon} />
             {link.label}
-          </a>
+          </Link>
         )
       })}
     </div>

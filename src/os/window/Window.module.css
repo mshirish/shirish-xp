@@ -12,6 +12,10 @@
   box-shadow:
     inset 0 0 0 1px rgb(0 25 110 / 0.55),
     2px 4px 12px rgb(0 0 0 / 0.35);
+}
+
+/* Only on first open. Removed when it ends, so restoring a minimized window doesn't replay it. */
+.opening {
   animation: open var(--dur-window) ease-out;
 }
 

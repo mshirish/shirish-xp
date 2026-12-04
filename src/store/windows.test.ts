@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { AppId } from "../apps/registry"
-import { CASCADE, createWindowsStore, MIN_VISIBLE_X, TITLE_BAR_HEIGHT, type AppMeta } from "./windows"
+import { TITLE_BAR_HEIGHT } from "../os/window/metrics"
+import { CASCADE, createWindowsStore, MIN_VISIBLE_X, type AppMeta } from "./windows"
 
 const DESK = { w: 1000, h: 700 }
 
 // Fake metadata so tests don't depend on real sizes. `cmd` is non-singleton here
 // to exercise that path; every real v1 app is a singleton.
-const meta: Record<AppId, AppMeta> = {
+const meta: { [A in AppId]: AppMeta<A> } = {
   about: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
   projects: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
   resume: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
@@ -14,11 +15,14 @@ const meta: Record<AppId, AppMeta> = {
   contact: { defaultSize: { w: 1400, h: 900 }, minSize: { w: 200, h: 150 }, singleton: true },
   cmd: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: false },
   glossary: { defaultSize: { w: 400, h: 300 }, minSize: { w: 200, h: 150 }, singleton: true },
-  // Sized from its args, like the real Image Viewer: `w`/`h` args stand in for a photo.
+  // Sized from its args, like the real Image Viewer: a "<w>x<h>" wallpaperId stands in for a photo.
   imageviewer: {
     defaultSize: { w: 400, h: 300 },
     minSize: { w: 200, h: 150 },
-    openSize: (args) => ({ w: Number(args?.w ?? 600), h: Number(args?.h ?? 400) }),
+    openSize: (args) => {
+      const [w = 600, h = 400] = (args?.wallpaperId ?? "600x400").split("x").map(Number)
+      return { w, h }
+    },
     singleton: true,
   },
 }
@@ -106,22 +110,22 @@ describe("open", () => {
 describe("open with openSize", () => {
   it("sizes the window from its args and centres it, ignoring the cascade", () => {
     s().open("about")
-    const id = s().open("imageviewer", { w: "600", h: "400" })
+    const id = s().open("imageviewer", { wallpaperId: "600x400" })
     expect(win(id)).toMatchObject({ w: 600, h: 400, x: (DESK.w - 600) / 2, y: (DESK.h - 400) / 2 })
   })
 
   it("keeps the window at least minSize and at most the desktop", () => {
-    const small = s().open("imageviewer", { w: "50", h: "60" })
+    const small = s().open("imageviewer", { wallpaperId: "50x60" })
     expect(win(small)).toMatchObject({ w: 200, h: 150 })
     s().close(small)
-    const big = s().open("imageviewer", { w: "5000", h: "5000" })
+    const big = s().open("imageviewer", { wallpaperId: "5000x5000" })
     expect(win(big)).toMatchObject({ w: DESK.w, h: DESK.h, x: 0, y: 0 })
   })
 
   it("re-opening the singleton with new args keeps its size (Previous / Next don't jump)", () => {
-    const id = s().open("imageviewer", { w: "600", h: "400" })
-    s().open("imageviewer", { w: "300", h: "700" })
-    expect(win(id)).toMatchObject({ w: 600, h: 400, args: { w: "300", h: "700" } })
+    const id = s().open("imageviewer", { wallpaperId: "600x400" })
+    s().open("imageviewer", { wallpaperId: "300x700" })
+    expect(win(id)).toMatchObject({ w: 600, h: 400, args: { wallpaperId: "300x700" } })
   })
 })
 

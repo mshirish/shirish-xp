@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { wallpapers } from "../data/wallpapers"
-import { imageViewerSize } from "./registry"
+import { wallpapers } from "../../data/wallpapers"
+import { imageViewerSize } from "./openSize"
 
 // Chrome added round the photo: 12px grey margin each side, 3px frame each side;
 // vertically also the 40px toolbar, the 30px title bar and the 3px bottom frame.

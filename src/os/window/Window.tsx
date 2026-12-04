@@ -1,9 +1,10 @@
-import { Suspense, useEffect, useId, useRef } from "react"
+import { memo, Suspense, useEffect, useId, useRef, useState, type AnimationEvent } from "react"
 import { Rnd } from "react-rnd"
-import { appsById, windowTitle } from "../../apps/registry"
+import { appsById, windowTitle, type AppArgs, type AppId } from "../../apps/registry"
 import { useWindowsStore, type WindowState } from "../../store/windows"
 import { WindowControls } from "./controls"
 import styles from "./Window.module.css"
+import { cx } from "../cx"
 
 const actions = () => useWindowsStore.getState()
 
@@ -15,12 +16,22 @@ const clearPointerBusy = () => {
   delete document.body.dataset.windowDrag
 }
 
-/** Luna window chrome around a lazy-loaded app. Drag by the title bar, resize from edges. */
-export function Window({ win }: { win: WindowState }) {
+/**
+ * Luna window chrome around a lazy-loaded app. Drag by the title bar, resize from edges.
+ * Memoized: the store keeps untouched windows by reference, so dragging one window
+ * re-renders only that one.
+ */
+export const Window = memo(function Window({ win }: { win: WindowState }) {
   const app = appsById[win.appId]
   const active = useWindowsStore((s) => s.activeId === win.id)
   const titleId = useId()
   const ref = useRef<HTMLElement>(null)
+  // The open animation plays once. Minimize hides the window with display: none, and showing
+  // it again would restart any animation still on it.
+  const [opening, setOpening] = useState(true)
+  const endOpening = (e: AnimationEvent) => {
+    if (e.target === e.currentTarget) setOpening(false)
+  }
 
   // Focus moves into a window when it opens or becomes active.
   useEffect(() => {
@@ -42,10 +53,12 @@ export function Window({ win }: { win: WindowState }) {
   }, [win.id])
 
   const Icon = app.icon
-  const Body = app.component
-  const className = [styles.window, active ? styles.active : styles.inactive, win.maximized && styles.maximized]
-    .filter(Boolean)
-    .join(" ")
+  const className = cx(
+    styles.window,
+    opening && styles.opening,
+    active ? styles.active : styles.inactive,
+    win.maximized && styles.maximized,
+  )
 
   return (
     <Rnd
@@ -75,6 +88,7 @@ export function Window({ win }: { win: WindowState }) {
         role="dialog"
         aria-labelledby={titleId}
         tabIndex={-1}
+        onAnimationEnd={endOpening}
         onFocus={() => {
           if (!active) actions().focus(win.id)
         }}
@@ -82,7 +96,7 @@ export function Window({ win }: { win: WindowState }) {
         <header className={styles.titleBar} onDoubleClick={() => actions().toggleMaximize(win.id)}>
           <Icon size={16} className={styles.icon} />
           <h2 id={titleId} className={styles.title}>
-            {windowTitle(app, win.args)}
+            {windowTitle(win.appId, win.args)}
           </h2>
           <WindowControls
             maximized={win.maximized}
@@ -93,10 +107,19 @@ export function Window({ win }: { win: WindowState }) {
         </header>
         <div className={styles.body}>
           <Suspense fallback={null}>
-            <Body windowId={win.id} args={win.args} />
+            <AppBody appId={win.appId} windowId={win.id} args={win.args} />
           </Suspense>
         </div>
       </section>
     </Rnd>
   )
+})
+
+/**
+ * The app inside a window. Generic over the app id so the component and its args are checked
+ * as a pair (`AppsById[A]` is `AppDef<A>`), without casts.
+ */
+function AppBody<A extends AppId>({ appId, windowId, args }: { appId: A; windowId: string; args?: AppArgs<A> }) {
+  const Body = appsById[appId].component
+  return <Body windowId={windowId} args={args} />
 }

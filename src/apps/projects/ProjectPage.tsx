@@ -3,12 +3,14 @@ import type { Project } from "../../data/projects"
 import { site } from "../../data/site"
 import { mediaSlides, secondaryGallery } from "./catalog"
 import { CloudTabs } from "./diagram/CloudTabs"
+import { DraftTag } from "./DraftTag"
 import { ProjectBanner } from "./banner/ProjectBanner"
 import { TermLabel } from "../../os/glossary/Term"
 import { Gallery } from "./Gallery"
 import heading from "./heading.module.css"
 import { inWindowClick } from "./inWindowClick"
-import { ExternalLink, PeopleList, TextWithPeopleLinked } from "./links"
+import { ExternalLink } from "../../os/links/ExternalLink"
+import { PeopleList, TextWithPeopleLinked } from "./links"
 import styles from "./ProjectPage.module.css"
 import { ProjectVideo } from "./ProjectVideo"
 import { Prose } from "./Prose"
@@ -39,10 +41,6 @@ function BulletList({ items }: { items: string[] }) {
       ))}
     </ul>
   )
-}
-
-export function DraftTag() {
-  return <span className={styles.draft}>{copy.draft}</span>
 }
 
 interface ProjectPageProps {
@@ -91,7 +89,7 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
         {/* The video, with the banner in its place until it plays, in a beveled frame */}
         <div className={styles.bevel}>
           {video ? (
-            <ProjectVideo project={project} paused={paused} />
+            <ProjectVideo project={project} video={video} paused={paused} />
           ) : (
             <ProjectBanner project={project} className={styles.mediaFrame} />
           )}
@@ -104,17 +102,17 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
 
           <div className={styles.links}>
             {project.demoUrl ? (
-              <ExternalLink href={project.demoUrl} className={styles.button}>
+              <ExternalLink href={project.demoUrl} className={styles.button} arrow>
                 {copy.links.demo}
               </ExternalLink>
             ) : (
               <span className={`${styles.button} ${styles.soon}`}>{copy.links.demoSoon}</span>
             )}
-            <ExternalLink href={project.repoUrl} className={styles.button}>
+            <ExternalLink href={project.repoUrl} className={styles.button} arrow>
               {copy.links.repo}
             </ExternalLink>
             {project.extraLinks?.map((link) => (
-              <ExternalLink key={link.href} href={link.href} className={styles.textLink}>
+              <ExternalLink key={link.href} href={link.href} className={styles.textLink} arrow>
                 {link.label}
               </ExternalLink>
             ))}
@@ -212,11 +210,11 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
       {credits && (
         <Section id={id("credits")} label={copy.sections.credits}>
           <p className={styles.body}>
-            {credits.text} <PeopleList people={credits.people} linkClassName={styles.textLink} />.
+            {credits.text} <PeopleList people={credits.people} linkClassName={styles.textLink} arrow />.
           </p>
           {credits.detail && (
             <p className={styles.body}>
-              <TextWithPeopleLinked text={credits.detail} people={credits.people} linkClassName={styles.textLink} />
+              <TextWithPeopleLinked text={credits.detail} people={credits.people} linkClassName={styles.textLink} arrow />
             </p>
           )}
         </Section>

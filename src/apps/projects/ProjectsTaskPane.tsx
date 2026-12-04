@@ -7,7 +7,8 @@ import { useWindowsStore } from "../../store/windows"
 import { appsById, type AppId } from "../registry"
 import { FILTERS, filterProjects, type Filter } from "./catalog"
 import { inWindowClick } from "./inWindowClick"
-import { ExternalLink, PeopleList } from "./links"
+import { ExternalLink } from "../../os/links/ExternalLink"
+import { PeopleList } from "./links"
 import styles from "./ProjectsTaskPane.module.css"
 
 const copy = site.projectsPage

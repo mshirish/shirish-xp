@@ -1,11 +1,12 @@
 import { useId, type ReactNode } from "react"
 import { ChevronCircleIcon } from "../../../assets/icons/ChevronCircleIcon"
 import styles from "./TaskPane.module.css"
+import { cx } from "../../cx"
 
 /** The blue left column of an Explorer window. Holds TaskBoxes. */
 export function TaskPane({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <nav className={className ? `${styles.taskPane} ${className}` : styles.taskPane} aria-label={label}>
+    <nav className={cx(styles.taskPane, className)} aria-label={label}>
       {children}
     </nav>
   )
@@ -24,7 +25,7 @@ interface TaskBoxProps {
 export function TaskBox({ title, open, onToggle, special, children }: TaskBoxProps) {
   const bodyId = useId()
   return (
-    <section className={special ? `${styles.box} ${styles.special}` : styles.box}>
+    <section className={cx(styles.box, special && styles.special)}>
       <h3 className={styles.boxHeading}>
         <button type="button" className={styles.boxToggle} aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
           <span>{title}</span>

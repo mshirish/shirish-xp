@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react"
-import { apps, appsById, type AppDef, type AppId } from "../../apps/registry"
+import { apps, appsById, type AnyAppDef, type AppId } from "../../apps/registry"
 import { ArrowIcon } from "../../assets/icons/ArrowIcon"
 import { AvatarPlaceholder } from "../../assets/icons/AvatarPlaceholder"
 import { LogOffIcon } from "../../assets/icons/LogOffIcon"
 import { ShutDownIcon } from "../../assets/icons/ShutDownIcon"
 import { links } from "../../data/links"
+import { Link } from "../links/ExternalLink"
 import { site } from "../../data/site"
 import { useOsStore } from "../../store/os"
 import { useWindowsStore } from "../../store/windows"
 import { playSound } from "../sound"
 import { AllProgramsFlyout } from "./AllProgramsFlyout"
 import styles from "./StartMenu.module.css"
+
+/** Subtitles under the pinned items ("My Projects — what I've built"). */
+const SUBTITLES: Partial<Record<AppId, string>> = site.startMenu
 
 /** Recent items in the order CLAUDE.md → Flow 5 lists them. */
 const RECENT_ORDER: AppId[] = ["about", "cmd", "resume"]
@@ -146,7 +150,7 @@ export function StartMenu({ onClose, startButtonRef }: StartMenuProps) {
             <AppItem
               key={app.id}
               app={app}
-              subtitle={site.startMenu[app.id as keyof typeof site.startMenu]}
+              subtitle={SUBTITLES[app.id]}
               onLaunch={launch}
               onHover={closeFlyout}
             />
@@ -180,21 +184,18 @@ export function StartMenu({ onClose, startButtonRef }: StartMenuProps) {
         <div className={styles.right} data-main>
           {links.map((link) => {
             const Icon = link.icon
-            const external = !link.href.startsWith("mailto:")
             return (
-              <a
+              <Link
                 key={link.id}
                 role="menuitem"
                 className={styles.rightItem}
                 href={link.href}
-                target={external ? "_blank" : undefined}
-                rel={external ? "noopener noreferrer" : undefined}
                 onClick={() => onClose(false)}
                 onMouseEnter={closeFlyout}
               >
                 <Icon size={22} color={link.color} aria-hidden="true" className={styles.brandIcon} />
                 {link.label}
-              </a>
+              </Link>
             )
           })}
           <div className={styles.separatorRight} role="separator" />
@@ -254,7 +255,7 @@ export function StartMenu({ onClose, startButtonRef }: StartMenuProps) {
 }
 
 interface AppItemProps {
-  app: AppDef
+  app: AnyAppDef
   subtitle?: string
   onLaunch: (id: AppId) => void
   onHover: () => void

@@ -6,6 +6,7 @@ import { links } from "../../data/links"
 import { projects } from "../../data/projects"
 import { site } from "../../data/site"
 import { BrandMark } from "../../os/brand/BrandMark"
+import { ExternalLink } from "../../os/links/ExternalLink"
 import {
   AddressBar,
   MenuBar,
@@ -45,7 +46,7 @@ const addressFor = (page: Page) => (page ? `${copy.address}/${page}` : copy.addr
  * around an XP-era web page: a blue header, the task pane, and the grid or a project page. Back and Forward walk the window's own history;
  * every visit also updates the window args, so the hash follows (`#/projects/<slug>`).
  */
-export default function ProjectsApp({ windowId, args }: AppProps) {
+export default function ProjectsApp({ windowId, args }: AppProps<"projects">) {
   const openApp = useWindowsStore((s) => s.open)
   const closeWindow = useWindowsStore((s) => s.close)
   // A minimized window keeps its page mounted; the project video pauses.
@@ -180,10 +181,9 @@ export default function ProjectsApp({ windowId, args }: AppProps) {
             <ul className={styles.social}>
               {SOCIAL.map(({ id, label, href }) => (
                 <li key={id}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" className={styles.socialLink}>
+                  <ExternalLink href={href} className={styles.socialLink}>
                     {label}
-                    <span className="visually-hidden"> {copy.newTab}</span>
-                  </a>
+                  </ExternalLink>
                 </li>
               ))}
             </ul>

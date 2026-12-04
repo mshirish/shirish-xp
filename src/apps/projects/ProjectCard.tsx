@@ -6,7 +6,7 @@ import { ProjectBanner } from "./banner/ProjectBanner"
 import { mediaCounts } from "./catalog"
 import styles from "./HomePage.module.css"
 import { inWindowClick } from "./inWindowClick"
-import { DraftTag } from "./ProjectPage"
+import { DraftTag } from "./DraftTag"
 
 const copy = site.projectsPage
 
@@ -31,6 +31,7 @@ export function ProjectCard({ project, onOpen }: { project: Project; onOpen: (sl
   const [playing, setPlaying] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const video = reducedMotion ? undefined : project.video
+  const mediaBadge = badge(project)
 
   useEffect(() => {
     const el = videoRef.current
@@ -74,7 +75,7 @@ export function ProjectCard({ project, onOpen }: { project: Project; onOpen: (sl
             onPause={() => setPlaying(false)}
           />
         )}
-        {badge(project) && <span className={styles.badge}>{badge(project)}</span>}
+        {mediaBadge && <span className={styles.badge}>{mediaBadge}</span>}
       </ProjectBanner>
       <span className={styles.text}>
         <span className={styles.cardTitle}>

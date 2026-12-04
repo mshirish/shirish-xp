@@ -1,3 +1,4 @@
+import { format } from "../../data/format"
 import { findTerm } from "../../data/glossary"
 import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
@@ -9,7 +10,7 @@ const copy = site.cmd
 
 /** What a command may do besides printing. The component wires these to the OS. */
 export interface CmdContext {
-  open: (appId: AppId, args?: AppArgs) => void
+  open: <A extends AppId>(appId: A, args?: AppArgs<A>) => void
   /** Close this Command Prompt window. */
   exit: () => void
   /** The current desktop background's id. */
@@ -32,11 +33,6 @@ export interface Command {
   run: (args: string[], ctx: CmdContext) => CmdResult
 }
 
-/** Fills `{key}` placeholders in a copy string. */
-export function fill(template: string, values: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match)
-}
-
 export const PROMPT = `C:\\Users\\${site.shortName}>`
 
 export const appIds = apps.map((app) => app.id)
@@ -57,9 +53,9 @@ function columns(rows: [string, string][], gap = 2): string[] {
 
 function openResume(versionId: string | undefined, ctx: CmdContext): CmdResult {
   const version = versionId ? resumeVersions.find((v) => v.id === versionId) : resumeVersions[0]
-  if (!version) return fail(fill(copy.resume.unknownVersion, { name: versionId ?? "", list: versionList }))
+  if (!version) return fail(format(copy.resume.unknownVersion, { name: versionId ?? "", list: versionList }))
   ctx.open("resume", { version: version.id })
-  return ok(fill(copy.resume.opening, { version: version.label }))
+  return ok(format(copy.resume.opening, { version: version.label }))
 }
 
 const descriptions = copy.help.commands
@@ -75,7 +71,7 @@ const commands: Command[] = [
         "",
         ...columns(commands.map((c) => [c.name.toUpperCase(), c.description])),
         "",
-        fill(copy.open.apps, { list: appList }),
+        format(copy.open.apps, { list: appList }),
         copy.help.outro,
       ),
   },
@@ -102,19 +98,19 @@ const commands: Command[] = [
     name: "open",
     description: descriptions.open,
     run: ([name, extra], ctx) => {
-      if (!name) return ok(copy.open.usage, fill(copy.open.apps, { list: appList }))
+      if (!name) return ok(copy.open.usage, format(copy.open.apps, { list: appList }))
       if (!isAppId(name)) {
-        return fail(fill(copy.open.unknownApp, { name }), fill(copy.open.apps, { list: appList }))
+        return fail(format(copy.open.unknownApp, { name }), format(copy.open.apps, { list: appList }))
       }
       if (name === "resume") return openResume(extra, ctx)
       if (name === "projects" && extra) {
-        if (!projectSlugs.includes(extra)) return fail(fill(copy.open.unknownProject, { name: extra }))
+        if (!projectSlugs.includes(extra)) return fail(format(copy.open.unknownProject, { name: extra }))
         ctx.open("projects", { slug: extra })
         const project = projects.find((p) => p.slug === extra)
-        return ok(fill(copy.open.opening, { app: project?.name ?? extra }))
+        return ok(format(copy.open.opening, { app: project?.name ?? extra }))
       }
       ctx.open(name)
-      return ok(fill(copy.open.opening, { app: appsById[name].title }))
+      return ok(format(copy.open.opening, { app: appsById[name].title }))
     },
   },
   {
@@ -127,7 +123,7 @@ const commands: Command[] = [
     description: descriptions.contact,
     run: (_args, ctx) => {
       ctx.open("contact")
-      return ok(copy.contact.opening, fill(copy.contact.email, { email: site.email }))
+      return ok(copy.contact.opening, format(copy.contact.email, { email: site.email }))
     },
   },
   {
@@ -144,9 +140,9 @@ const commands: Command[] = [
         return ok(w.intro, "", ...columns(rows, 3), "", w.hint, w.portraitNote)
       }
       const picked = /^\d+$/.test(number) ? backgrounds[Number(number) - 1] : undefined
-      if (!picked) return fail(fill(w.unknown, { name: number }))
+      if (!picked) return fail(format(w.unknown, { name: number }))
       ctx.setWallpaper(picked.id)
-      return ok(fill(w.set, { title: picked.title }))
+      return ok(format(w.set, { title: picked.title }))
     },
   },
   {
@@ -165,7 +161,7 @@ const commands: Command[] = [
     description: descriptions.glossary,
     run: (_args, ctx) => {
       ctx.open("glossary")
-      return ok(fill(copy.open.opening, { app: appsById.glossary.title }))
+      return ok(format(copy.open.opening, { app: appsById.glossary.title }))
     },
   },
   {
@@ -203,7 +199,7 @@ export function runCommand(input: string, ctx: CmdContext): CmdResult {
   if (!command) {
     // Show the word as typed, like cmd does.
     const typed = input.trim().split(/\s+/)[0] ?? name
-    return fail(...copy.notRecognized.map((line) => fill(line, { name: typed })))
+    return fail(...copy.notRecognized.map((line) => format(line, { name: typed })))
   }
   return command.run(args, ctx)
 }

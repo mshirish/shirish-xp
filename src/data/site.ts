@@ -11,6 +11,8 @@ export const site = {
   description:
     "Portfolio of Shirish Maharjan, a Cloud & Backend Engineer working on APIs, SQL and AWS infrastructure, and an MS Computer Science student at Clark University.",
   contactHeadline: "Let's work together.",
+  /** Screen-reader text on every link that opens a new tab. */
+  newTab: "(opens in a new tab)",
   /** Second line under pinned Start menu items */
   startMenu: {
     projects: "View my work",
@@ -142,7 +144,6 @@ export const site = {
       credits: "Credits",
     },
     tabsLabel: "Deployment",
-    newTab: "(opens in a new tab)",
     notFound: {
       title: "The page cannot be displayed",
       body: "There is no project at this address. It may have been renamed or removed.",

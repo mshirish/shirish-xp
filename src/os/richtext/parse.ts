@@ -15,7 +15,8 @@ export type Segment =
   | { type: "link"; label: string; kind: LinkKind; target: string }
 
 const TOKEN = /\[([^\]]+)\]\(([a-z]+):([a-z0-9-]+)\)/g
-const KINDS: readonly string[] = ["project", "app", "term"] satisfies LinkKind[]
+const KINDS: readonly LinkKind[] = ["project", "app", "term"]
+const isLinkKind = (kind: string): kind is LinkKind => (KINDS as readonly string[]).includes(kind)
 
 export function parseRichText(input: string): Segment[] {
   const segments: Segment[] = []
@@ -24,11 +25,11 @@ export function parseRichText(input: string): Segment[] {
 
   for (const match of input.matchAll(TOKEN)) {
     const [raw, label = "", kind = "", target = ""] = match
-    if (!KINDS.includes(kind)) continue // left in place, joins the surrounding text
+    if (!isLinkKind(kind)) continue // left in place, joins the surrounding text
     text += input.slice(last, match.index)
     if (text) segments.push({ type: "text", text })
     text = ""
-    segments.push({ type: "link", label, kind: kind as LinkKind, target })
+    segments.push({ type: "link", label, kind, target })
     last = match.index + raw.length
   }
 

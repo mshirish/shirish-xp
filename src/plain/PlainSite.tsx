@@ -1,8 +1,8 @@
 import { useEffect } from "react"
-import { ExternalLink } from "../apps/projects/links"
 import { ProjectBanner } from "../apps/projects/banner/ProjectBanner"
 import { resumeUrl } from "../apps/resume/resumeFile"
 import { certifications } from "../data/certifications"
+import { format } from "../data/format"
 import { findTermById, glossary } from "../data/glossary"
 import { education } from "../data/education"
 import { experience } from "../data/experience"
@@ -12,6 +12,7 @@ import { resumeVersions } from "../data/resume"
 import { site } from "../data/site"
 import { CertificateIcon } from "../assets/icons/CertificateIcon"
 import { BrandMark } from "../os/brand/BrandMark"
+import { ExternalLink, Link } from "../os/links/ExternalLink"
 import { RichText } from "../os/richtext/RichText"
 import type { Segment } from "../os/richtext/parse"
 import { sectionForHash } from "./sectionForHash"
@@ -43,20 +44,11 @@ const GLOSSARY_AZ = [...glossary].sort((a, b) => a.term.localeCompare(b.term, "e
 /** A link from `links.ts`; mailto opens in place, the rest in a new tab. */
 function SocialLink({ link }: { link: (typeof links)[number] }) {
   const Icon = link.icon
-  const content = (
-    <>
+  return (
+    <Link href={link.href} className={styles.social} arrow>
       <Icon aria-hidden="true" className={styles.socialIcon} />
       {link.label}
-    </>
-  )
-  return link.href.startsWith("mailto:") ? (
-    <a href={link.href} className={styles.social}>
-      {content}
-    </a>
-  ) : (
-    <ExternalLink href={link.href} className={styles.social}>
-      {content}
-    </ExternalLink>
+    </Link>
   )
 }
 
@@ -145,8 +137,8 @@ export function PlainSite() {
                   ))}
                 </ul>
                 <p className={styles.projectLinks}>
-                  {project.demoUrl && <ExternalLink href={project.demoUrl}>{copy.project.demo}</ExternalLink>}
-                  <ExternalLink href={project.repoUrl}>{copy.project.repo}</ExternalLink>
+                  {project.demoUrl && <ExternalLink arrow href={project.demoUrl}>{copy.project.demo}</ExternalLink>}
+                  <ExternalLink arrow href={project.repoUrl}>{copy.project.repo}</ExternalLink>
                 </p>
                 {project.demoUrl && project.wakeNote && <p className={styles.note}>{project.wakeNote}</p>}
               </article>
@@ -159,7 +151,7 @@ export function PlainSite() {
           {experience.map((item) => (
             <article key={item.company} className={styles.entry}>
               <h3>
-                {item.companyHref ? <ExternalLink href={item.companyHref}>{item.company}</ExternalLink> : item.company}
+                {item.companyHref ? <ExternalLink arrow href={item.companyHref}>{item.company}</ExternalLink> : item.company}
               </h3>
               <p className={styles.note}>{item.location}</p>
               {item.roles.map((role) => (
@@ -181,7 +173,7 @@ export function PlainSite() {
             <article key={item.degree} className={styles.entry}>
               <h3>{item.degree}</h3>
               <p>
-                <ExternalLink href={item.schoolHref}>{item.school}</ExternalLink>
+                <ExternalLink arrow href={item.schoolHref}>{item.school}</ExternalLink>
               </p>
               <p className={styles.note}>
                 {item.location} · {item.date}
@@ -206,7 +198,7 @@ export function PlainSite() {
                     {cert.issuer}
                     {cert.date && ` · ${cert.date}`}
                   </p>
-                  <ExternalLink href={cert.credentialUrl}>{copy.credentialLink}</ExternalLink>
+                  <ExternalLink arrow href={cert.credentialUrl}>{copy.credentialLink}</ExternalLink>
                 </div>
               </li>
             ))}
@@ -232,7 +224,7 @@ export function PlainSite() {
             {resumeVersions.map((version) => (
               <li key={version.id}>
                 <a href={resumeUrl(version)} download>
-                  {copy.resumeLink.replace("{version}", version.label)}
+                  {format(copy.resumeLink, { version: version.label })}
                 </a>
               </li>
             ))}
@@ -247,7 +239,7 @@ export function PlainSite() {
               <div key={t.id} id={`term-${t.id}`} className={styles.term}>
                 <dt className={styles.termName}>{t.term}</dt>
                 <dd>
-                  {t.short} <ExternalLink href={t.docsUrl}>
+                  {t.short} <ExternalLink arrow href={t.docsUrl}>
                     {copy.glossaryDocs}
                     <span className="visually-hidden"> for {t.term}</span>
                   </ExternalLink>

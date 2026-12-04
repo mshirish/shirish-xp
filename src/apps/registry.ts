@@ -8,17 +8,31 @@ import { PicturesIcon } from "../assets/icons/PicturesIcon"
 import { ProjectsIcon } from "../assets/icons/ProjectsIcon"
 import { ResumeIcon } from "../assets/icons/ResumeIcon"
 import type { IconProps } from "../assets/icons/types"
-import { findWallpaper } from "../data/wallpapers"
-import { useOsStore } from "../store/os"
+import { imageViewerSize, viewerPicture } from "./imageviewer/openSize"
 
 export type AppId = "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "glossary" | "imageviewer"
 
-/** Free-form window arguments, e.g. `{ slug: "devpilot" }` for a project page. */
-export type AppArgs = Record<string, string>
+/** An app that takes no window arguments. */
+type NoArgs = Record<string, never>
 
-export interface AppProps {
+/** The arguments each app's window accepts, e.g. `{ slug: "devpilot" }` for a project page. */
+export interface AppArgsMap {
+  about: NoArgs
+  projects: { slug?: string }
+  resume: { version?: string }
+  pictures: NoArgs
+  contact: NoArgs
+  cmd: NoArgs
+  glossary: { slug?: string }
+  imageviewer: { wallpaperId?: string }
+}
+
+/** Window arguments for one app, or (default) for any app. */
+export type AppArgs<A extends AppId = AppId> = AppArgsMap[A]
+
+export interface AppProps<A extends AppId = AppId> {
   windowId: string
-  args?: AppArgs
+  args?: AppArgs<A>
 }
 
 export type IconComponent = ComponentType<IconProps>
@@ -28,50 +42,33 @@ export interface Size {
   h: number
 }
 
-/** Window chrome around an app's body (tokens.css: --titlebar-height, --frame-width). */
-const TITLE_BAR = 30
-const FRAME = 3
-/** Image Viewer layout (ImageViewerApp.module.css): grey margin round the photo, bottom toolbar. */
-const VIEWER_PADDING = 12
-const VIEWER_TOOLBAR = 40
-/** The photo may fill at most this much of the desktop when the viewer opens. */
-const VIEWER_FIT = 0.85
-
-/**
- * The Image Viewer's opening size: the photo fitted within 85% of the desktop (never enlarged
- * past its own size), plus the grey margin, toolbar, title bar and frame. Uses the size in
- * wallpapers.ts, so no image has to load first.
- */
-export function imageViewerSize(args: AppArgs | undefined, desktop: Size): Size {
-  const picture = findWallpaper(args?.wallpaperId ?? useOsStore.getState().wallpaperId)
-  const scale = Math.min((desktop.w * VIEWER_FIT) / picture.width, (desktop.h * VIEWER_FIT) / picture.height, 1)
-  return {
-    w: Math.round(picture.width * scale) + 2 * VIEWER_PADDING + 2 * FRAME,
-    h: Math.round(picture.height * scale) + 2 * VIEWER_PADDING + VIEWER_TOOLBAR + TITLE_BAR + FRAME,
-  }
-}
-
-export interface AppDef {
-  id: AppId
+export interface AppDef<A extends AppId = AppId> {
+  id: A
   /** Window title and taskbar label */
   title: string
   /** A title that depends on the window's args, e.g. "Autumn - Image Viewer". Defaults to `title`. */
-  windowTitle?: (args?: AppArgs) => string
+  windowTitle?: (args?: AppArgs<A>) => string
   /** Renders at 16, 32 and 48 px */
   icon: IconComponent
-  component: LazyExoticComponent<ComponentType<AppProps>>
+  component: LazyExoticComponent<ComponentType<AppProps<A>>>
   defaultSize: Size
   minSize: Size
   /** A size worked out from the args when a new window opens (centred, kept ≥ minSize); else `defaultSize`. */
-  openSize?: (args: AppArgs | undefined, desktop: Size) => Size
+  openSize?: (args: AppArgs<A> | undefined, desktop: Size) => Size
   singleton: boolean
   /** Shows a desktop icon */
   desktop: boolean
   startMenu: "pinned" | "recent" | "programs" | false
 }
 
+/** Every app's definition, keyed so `AppsById[A]` is `AppDef<A>`. */
+export type AppsById = { [A in AppId]: AppDef<A> }
+
+/** Any one app's definition (a union over every app). */
+export type AnyAppDef = AppsById[AppId]
+
 /** The one list of apps. Desktop icons, Start menu, cmd `open` and hash routes all read it. */
-export const apps: readonly AppDef[] = [
+export const apps: readonly AnyAppDef[] = [
   {
     id: "about",
     title: "About Me",
@@ -153,8 +150,7 @@ export const apps: readonly AppDef[] = [
     id: "imageviewer",
     title: "Image Viewer",
     // Without a wallpaperId it shows the current desktop background.
-    windowTitle: (args) =>
-      `${findWallpaper(args?.wallpaperId ?? useOsStore.getState().wallpaperId).title} - Image Viewer`,
+    windowTitle: (args) => `${viewerPicture(args).title} - Image Viewer`,
     icon: ImageViewerIcon,
     component: lazy(() => import("./imageviewer/ImageViewerApp")),
     defaultSize: { w: 800, h: 560 },
@@ -166,10 +162,11 @@ export const apps: readonly AppDef[] = [
   },
 ]
 
-export const appsById = Object.fromEntries(apps.map((app) => [app.id, app])) as Record<AppId, AppDef>
+export const appsById = Object.fromEntries(apps.map((app) => [app.id, app])) as AppsById
 
 /** The title bar and taskbar text for a window of this app. */
-export function windowTitle(app: AppDef, args?: AppArgs): string {
+export function windowTitle<A extends AppId>(appId: A, args?: AppArgs<A>): string {
+  const app: AppDef<A> = appsById[appId]
   return app.windowTitle?.(args) ?? app.title
 }
 

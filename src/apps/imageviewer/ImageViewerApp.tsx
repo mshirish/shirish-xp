@@ -14,7 +14,7 @@ const copy = site.imageViewer
  * Set as Desktop Background below. Arrow keys step through My Pictures.
  * Opened with `{ wallpaperId }`; without it, shows the current desktop background.
  */
-export default function ImageViewerApp({ windowId, args }: AppProps) {
+export default function ImageViewerApp({ windowId, args }: AppProps<"imageviewer">) {
   const openApp = useWindowsStore((s) => s.open)
   const active = useWindowsStore((s) => s.activeId === windowId)
   const currentId = useOsStore((s) => s.wallpaperId)

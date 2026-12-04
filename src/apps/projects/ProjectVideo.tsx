@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import type { Project } from "../../data/projects"
 import { site } from "../../data/site"
+import { useReducedMotion } from "../../hooks/useReducedMotion"
 import { ProjectBanner } from "./banner/ProjectBanner"
 import styles from "./ProjectPage.module.css"
 
 const copy = site.projectsPage
+
+type Video = NonNullable<Project["video"]>
 
 /**
  * The project page's primary media. The banner stands in the video's place until the video
@@ -13,9 +16,11 @@ const copy = site.projectsPage
  * (preload="metadata"). It pauses when `paused` turns true (window minimized); closing the
  * window or opening another project unmounts it.
  */
-export function ProjectVideo({ project, paused }: { project: Project; paused: boolean }) {
-  const video = project.video!
+export function ProjectVideo({ project, video, paused }: { project: Project; video: Video; paused: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const reducedMotion = useReducedMotion()
+  // Decided once, on mount: turning reduced motion off later doesn't start the video.
+  const autoplay = useRef(!reducedMotion)
   // The banner shows until the video is playing, and again after it ends.
   const [showBanner, setShowBanner] = useState(true)
 
@@ -31,7 +36,7 @@ export function ProjectVideo({ project, paused }: { project: Project; paused: bo
     const el = ref.current
     if (!el) return
     el.muted = true
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!autoplay.current) return
     el.play().catch(() => setShowBanner(true))
   }, [])
 

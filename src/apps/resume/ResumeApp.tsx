@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react"
 import { DownloadIcon, NewTabIcon } from "../../assets/icons/ToolbarIcons"
+import { format } from "../../data/format"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
 import {
@@ -23,7 +24,7 @@ type FileState = "checking" | "ready" | "missing"
  * My Resume: a PDF viewer. Pick a version, download it or open it in a new tab.
  * The file is checked first, so a missing PDF shows a message instead of the site's fallback page.
  */
-export default function ResumeApp({ windowId, args }: AppProps) {
+export default function ResumeApp({ windowId, args }: AppProps<"resume">) {
   const closeWindow = useWindowsStore((s) => s.close)
   const selectId = useId()
   const [versionId, setVersionId] = useState(() => findVersion(args?.version).id)
@@ -50,8 +51,9 @@ export default function ResumeApp({ windowId, args }: AppProps) {
     return () => ctrl.abort()
   }, [url])
 
-  const fill = (t: string) => t.replace("{version}", version.label)
-  const status = state === "ready" ? fill(copy.status) : state === "missing" ? copy.missing.status : fill(copy.loading)
+  const withVersion = (t: string) => format(t, { version: version.label })
+  const status =
+    state === "ready" ? withVersion(copy.status) : state === "missing" ? copy.missing.status : withVersion(copy.loading)
   const available = state !== "missing"
 
   const menus: MenuDef[] = [

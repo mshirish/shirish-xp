@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from "react"
 import styles from "./ContextMenu.module.css"
+import { cx } from "../../cx"
 
 export interface ContextMenuItem {
   label: string
@@ -81,7 +82,7 @@ export function ContextMenu({ label, x, y, items, onClose }: ContextMenuProps) {
           key={item.label}
           type="button"
           role="menuitem"
-          className={item.isDefault ? `${styles.item} ${styles.default}` : styles.item}
+          className={cx(styles.item, item.isDefault && styles.default)}
           disabled={item.disabled}
           onClick={() => {
             onClose(false)
