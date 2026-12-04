@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { backgrounds, DEFAULT_WALLPAPER_ID } from "../data/wallpapers"
+import { desktopWallpaper } from "../features/wallpapers/storage"
 
 /** The shell's top-level phases. App.tsx renders one screen per phase. */
 export type Phase = "boot" | "login" | "desktop" | "shutdown"
@@ -51,30 +51,6 @@ function saveMuted(muted: boolean) {
   }
 }
 
-export const WALLPAPER_KEY = "shirish-xp:wallpaper"
-
-/** A known wallpaper id, or the default for anything else (missing, renamed, tampered with). */
-export function resolveWallpaperId(id: string | null | undefined): string {
-  return backgrounds.find((w) => w.id === id)?.id ?? DEFAULT_WALLPAPER_ID
-}
-
-/** Reads the saved wallpaper. Storage can be missing or throw (private mode). */
-export function readWallpaperId(): string {
-  try {
-    return resolveWallpaperId(globalThis.localStorage?.getItem(WALLPAPER_KEY))
-  } catch {
-    return DEFAULT_WALLPAPER_ID
-  }
-}
-
-function saveWallpaperId(id: string) {
-  try {
-    globalThis.localStorage?.setItem(WALLPAPER_KEY, id)
-  } catch {
-    // Not saved; the background still changes for this visit.
-  }
-}
-
 interface OsState {
   phase: Phase
   muted: boolean
@@ -102,7 +78,7 @@ export const useOsStore = create<OsState>()((set, get) => {
   return {
     phase: initialPhase(readEnv()),
     muted: readMuted(),
-    wallpaperId: readWallpaperId(),
+    wallpaperId: desktopWallpaper.read(),
     balloonShown: false,
     finishBoot: go("finishBoot"),
     logIn: go("logIn"),
@@ -115,9 +91,7 @@ export const useOsStore = create<OsState>()((set, get) => {
       set({ muted })
     },
     setWallpaper(id) {
-      if (!backgrounds.some((w) => w.id === id)) return
-      saveWallpaperId(id)
-      set({ wallpaperId: id })
+      if (desktopWallpaper.save(id)) set({ wallpaperId: id })
     },
     markBalloonShown() {
       set({ balloonShown: true })

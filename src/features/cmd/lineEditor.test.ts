@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { projects } from "../../data/projects"
-import { apps } from "../registry"
+import { apps } from "../../apps/registry"
 import { commandNames } from "./commands"
 import { completions, emptyHistory, pushHistory, stepHistory, tabComplete, type History } from "./lineEditor"
 

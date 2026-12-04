@@ -18,7 +18,7 @@ import {
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
 import "./banner/fonts"
-import { filterProjects, findProject, type Filter } from "./catalog"
+import { filterProjects, findProject, type Filter } from "../../features/projects/catalog"
 import {
   canGoBack,
   canGoForward,

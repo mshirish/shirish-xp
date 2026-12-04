@@ -1,16 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DEFAULT_WALLPAPER_ID, wallpapers } from "../data/wallpapers"
-import {
-  initialPhase,
-  MUTED_KEY,
-  readMuted,
-  readWallpaperId,
-  resolveWallpaperId,
-  useOsStore,
-  WALLPAPER_KEY,
-  type OsAction,
-  type Phase,
-} from "./os"
+import { desktopWallpaper } from "../features/wallpapers/storage"
+import { initialPhase, MUTED_KEY, readMuted, useOsStore, type OsAction, type Phase } from "./os"
 
 function fakeStorage() {
   const data = new Map<string, string>()
@@ -144,7 +135,7 @@ describe("wallpaper", () => {
   it("defaults to the first wallpaper", () => {
     expect(DEFAULT_WALLPAPER_ID).toBe(wallpapers[0]!.id)
     vi.stubGlobal("localStorage", fakeStorage())
-    expect(readWallpaperId()).toBe(DEFAULT_WALLPAPER_ID)
+    expect(desktopWallpaper.read()).toBe(DEFAULT_WALLPAPER_ID)
   })
 
   it("setWallpaper changes the background and saves it", () => {
@@ -152,8 +143,8 @@ describe("wallpaper", () => {
     vi.stubGlobal("localStorage", storage)
     useOsStore.getState().setWallpaper(third)
     expect(useOsStore.getState().wallpaperId).toBe(third)
-    expect(storage.data.get(WALLPAPER_KEY)).toBe(third)
-    expect(readWallpaperId()).toBe(third)
+    expect(storage.data.get(desktopWallpaper.key)).toBe(third)
+    expect(desktopWallpaper.read()).toBe(third)
   })
 
   it("ignores portrait photos, set or saved", () => {
@@ -162,8 +153,8 @@ describe("wallpaper", () => {
     vi.stubGlobal("localStorage", storage)
     useOsStore.getState().setWallpaper(portrait.id)
     expect(useOsStore.getState().wallpaperId).toBe(DEFAULT_WALLPAPER_ID)
-    expect(storage.data.has(WALLPAPER_KEY)).toBe(false)
-    expect(resolveWallpaperId(portrait.id)).toBe(DEFAULT_WALLPAPER_ID)
+    expect(storage.data.has(desktopWallpaper.key)).toBe(false)
+    expect(desktopWallpaper.resolve(portrait.id)).toBe(DEFAULT_WALLPAPER_ID)
   })
 
   it("ignores unknown ids", () => {
@@ -171,17 +162,17 @@ describe("wallpaper", () => {
     vi.stubGlobal("localStorage", storage)
     useOsStore.getState().setWallpaper("nope")
     expect(useOsStore.getState().wallpaperId).toBe(DEFAULT_WALLPAPER_ID)
-    expect(storage.data.has(WALLPAPER_KEY)).toBe(false)
+    expect(storage.data.has(desktopWallpaper.key)).toBe(false)
   })
 
   it("falls back to the default for an unknown or missing saved id", () => {
-    expect(resolveWallpaperId("deleted-picture")).toBe(DEFAULT_WALLPAPER_ID)
-    expect(resolveWallpaperId(null)).toBe(DEFAULT_WALLPAPER_ID)
-    expect(resolveWallpaperId(undefined)).toBe(DEFAULT_WALLPAPER_ID)
+    expect(desktopWallpaper.resolve("deleted-picture")).toBe(DEFAULT_WALLPAPER_ID)
+    expect(desktopWallpaper.resolve(null)).toBe(DEFAULT_WALLPAPER_ID)
+    expect(desktopWallpaper.resolve(undefined)).toBe(DEFAULT_WALLPAPER_ID)
     const storage = fakeStorage()
-    storage.setItem(WALLPAPER_KEY, "deleted-picture")
+    storage.setItem(desktopWallpaper.key, "deleted-picture")
     vi.stubGlobal("localStorage", storage)
-    expect(readWallpaperId()).toBe(DEFAULT_WALLPAPER_ID)
+    expect(desktopWallpaper.read()).toBe(DEFAULT_WALLPAPER_ID)
   })
 
   it("survives storage that throws or is missing", () => {
@@ -193,10 +184,10 @@ describe("wallpaper", () => {
         throw new Error("blocked")
       },
     })
-    expect(readWallpaperId()).toBe(DEFAULT_WALLPAPER_ID)
+    expect(desktopWallpaper.read()).toBe(DEFAULT_WALLPAPER_ID)
     expect(() => useOsStore.getState().setWallpaper(third)).not.toThrow()
     expect(useOsStore.getState().wallpaperId).toBe(third)
     vi.stubGlobal("localStorage", undefined)
-    expect(readWallpaperId()).toBe(DEFAULT_WALLPAPER_ID)
+    expect(desktopWallpaper.read()).toBe(DEFAULT_WALLPAPER_ID)
   })
 })

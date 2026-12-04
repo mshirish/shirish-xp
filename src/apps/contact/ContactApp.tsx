@@ -14,7 +14,7 @@ import {
 import { playSound } from "../../os/sound"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
-import { contactApiUrl, sendMessage } from "./send"
+import { contactApiUrl, sendMessage } from "../../features/contact/send"
 import {
   emptyFields,
   isBot,
@@ -24,7 +24,7 @@ import {
   type ContactFields,
   type FieldErrors,
   type FieldName,
-} from "./validate"
+} from "../../features/contact/validate"
 import styles from "./ContactApp.module.css"
 
 const copy = site.contactPage

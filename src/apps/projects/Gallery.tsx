@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent } from "react"
 import { ChevronIcon } from "../../assets/icons/SiteIcons"
 import { site } from "../../data/site"
 import { ExternalLink } from "../../os/links/ExternalLink"
-import type { MediaSlide } from "./catalog"
+import type { MediaSlide } from "../../features/projects/catalog"
 import styles from "./ProjectPage.module.css"
 
 const copy = site.projectsPage.media

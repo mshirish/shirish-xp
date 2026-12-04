@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react"
-import { parseRichText, type Segment } from "./parse"
+import { parseRichText, type Segment } from "../../features/richtext/parse"
 
 type LinkSegment = Extract<Segment, { type: "link" }>
 

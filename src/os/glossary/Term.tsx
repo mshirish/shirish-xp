@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { findTerm, findTermById, type GlossaryTerm } from "../../data/glossary"
+import type { GlossaryTerm } from "../../data/glossary"
+import { findTerm, findTermById } from "../../features/glossary/match"
 import { useWindowsStore } from "../../store/windows"
 import styles from "./Term.module.css"
 import { cx } from "../cx"

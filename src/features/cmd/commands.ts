@@ -1,10 +1,10 @@
 import { format } from "../../data/format"
-import { findTerm } from "../../data/glossary"
+import { findTerm } from "../glossary/match"
 import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
 import { backgrounds } from "../../data/wallpapers"
-import { apps, appsById, isAppId, type AppArgs, type AppId } from "../registry"
+import { apps, appsById, isAppId, type AppArgs, type AppId } from "../../apps/registry"
 
 const copy = site.cmd
 
