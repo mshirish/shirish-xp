@@ -55,7 +55,7 @@
 - Check the My Pictures, Image Viewer and cmd `wallpaper` copy in `src/data/site.ts` (`picturesPage`, `imageViewer`, `cmd.wallpaper`).
 - Green Field's source is 2560×1440, so its "3840" file is 2560 wide (not upscaled). A 3840 source would look sharper on 4K screens.
 - My Pictures' View menu is greyed (Thumbnails is the only view) and there's no slide show, as the prompt said.
-- **Levant video: verify AWS lines + remove Stripe 'Save my information' frame, then `npm run videos`.** The shipped cut shows the ticked Link box with the Mobile number field (~15.5 s) and AWS card lines the stack doesn't back (see `docs/video-recipe.md` §10). Before Prompt 10's first deploy.
+- **Levant video: verify AWS lines + remove Stripe 'Save my information' frame, then `npm run videos`.** The shipped cut shows the ticked Link box with the Mobile number field (~15.5 s) and AWS card lines the stack doesn't back (see `docs/process/video-recipe.md` §10). Before Prompt 10's first deploy.
 - Check the new video notes and descriptions in `src/data/projects.ts` (Levant: "Recorded on a local copy with placeholder store data and Stripe test mode."; DevPilot: "Recorded on a local copy indexing a small demo repository; the answer is real."). CityFix's is the one you gave; CartTweak's is unchanged.
 - Check the CityFix copy changes (subtitle, summary, How it works "Score" and "Act", case-study overview). CityFix keeps `draft: true`, so CI still blocks merging.
 - The CityFix logo on its banner leaves out the source logo's yellow AI sparkle (the prompt said pin + skyline). Say if you want the sparkle back.

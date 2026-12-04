@@ -8,7 +8,7 @@ import { links } from "../../data/links"
 import { site } from "../../data/site"
 import { useOsStore } from "../../store/os"
 import { useWindowsStore } from "../../store/windows"
-import { playSound } from "../sound/useSound"
+import { playSound } from "../sound"
 import { AllProgramsFlyout } from "./AllProgramsFlyout"
 import styles from "./StartMenu.module.css"
 

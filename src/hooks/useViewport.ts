@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react"
 
 /** Below this width the OS doesn't fit; PlainSite renders instead (CLAUDE.md → Small screens). */
-export const OS_MIN_WIDTH = 900
+const OS_MIN_WIDTH = 900
 
 const NARROW_QUERY = `(max-width: ${OS_MIN_WIDTH - 0.02}px)`
 

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react"
 import { site } from "../../data/site"
-import { playSound } from "../../os/sound/useSound"
+import { playSound } from "../../os/sound"
 import { useOsStore } from "../../store/os"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"

@@ -17,7 +17,7 @@ import {
   ToolbarSeparator,
   type MenuDef,
 } from "../../os/window/explorer/ExplorerChrome"
-import { playSound } from "../../os/sound/useSound"
+import { playSound } from "../../os/sound"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
 import { contactApiUrl, sendMessage } from "./send"

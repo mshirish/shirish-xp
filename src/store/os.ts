@@ -7,7 +7,7 @@ export type Phase = "boot" | "login" | "desktop" | "shutdown"
 export type OsAction = "finishBoot" | "logIn" | "logOff" | "shutDown" | "restart"
 
 /** Allowed transitions. Anything not listed is ignored. */
-export const transitions: Record<OsAction, { from: readonly Phase[]; to: Phase }> = {
+const transitions: Record<OsAction, { from: readonly Phase[]; to: Phase }> = {
   finishBoot: { from: ["boot"], to: "login" },
   logIn: { from: ["login"], to: "desktop" },
   logOff: { from: ["desktop"], to: "login" },

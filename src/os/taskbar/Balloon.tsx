@@ -3,7 +3,7 @@ import { AboutIcon } from "../../assets/icons/AboutIcon"
 import { site } from "../../data/site"
 import { useOsStore } from "../../store/os"
 import { useWindowsStore } from "../../store/windows"
-import { playSound } from "../sound/useSound"
+import { playSound } from "../sound"
 import styles from "./Balloon.module.css"
 
 const SHOW_AFTER_MS = 2_000

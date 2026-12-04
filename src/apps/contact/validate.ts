@@ -1,6 +1,6 @@
 import { site } from "../../data/site"
 
-/** Limits shared with the contact API (Prompt 11). */
+/** Limits the contact API (services/contact, planned) enforces too; keep the two in sync. */
 export const LIMITS = { subject: 150, message: 5000, email: 254 } as const
 
 export interface ContactFields {

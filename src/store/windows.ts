@@ -59,7 +59,7 @@ export interface WindowsState {
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 
 /** Keeps the title bar reachable: 80px visible horizontally, top ≥ 0, title bar above the taskbar. */
-export function clampToViewport(x: number, y: number, w: number, desktop: Size) {
+function clampToViewport(x: number, y: number, w: number, desktop: Size) {
   return {
     x: clamp(x, MIN_VISIBLE_X - w, desktop.w - MIN_VISIBLE_X),
     y: clamp(y, 0, Math.max(0, desktop.h - TITLE_BAR_HEIGHT)),
@@ -75,7 +75,7 @@ function topVisible(windows: WindowState[]): string | null {
   return top?.id ?? null
 }
 
-export const DEFAULT_DESKTOP: Size = { w: 1280, h: 770 }
+const DEFAULT_DESKTOP: Size = { w: 1280, h: 770 }
 
 export function createWindowsStore(getApp: (id: AppId) => AppMeta, desktop: Size = DEFAULT_DESKTOP) {
   return create<WindowsState>()((set, get) => {

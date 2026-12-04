@@ -21,7 +21,7 @@ interface TermProps {
  * that term. On touch, the first tap shows the tooltip and a second tap opens the Glossary.
  * The tooltip is portalled to <body> so window scroll areas can't clip it.
  */
-export function Term({ entry, children, className }: TermProps) {
+function Term({ entry, children, className }: TermProps) {
   const openApp = useWindowsStore((s) => s.open)
   const tipId = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)

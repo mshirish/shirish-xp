@@ -65,7 +65,7 @@ function openResume(versionId: string | undefined, ctx: CmdContext): CmdResult {
 const descriptions = copy.help.commands
 
 /** The command table. Order is the order `help` lists them. */
-export const commands: Command[] = [
+const commands: Command[] = [
   {
     name: "help",
     description: descriptions.help,

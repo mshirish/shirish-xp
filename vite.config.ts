@@ -3,7 +3,7 @@ import { loadEnv, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import { site } from "./src/data/site.ts"
 
-/** Placeholder share image in public/; Prompt 12 regenerates it from the final logo. */
+/** Share image in public/. A placeholder until the final logo lands, then regenerated from it. */
 const OG_IMAGE = { path: "/og.png", width: 1200, height: 630 }
 
 /**

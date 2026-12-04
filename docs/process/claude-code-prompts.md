@@ -141,7 +141,7 @@ Run these in order, one per session. Start each in a fresh Claude Code session f
 
 ## Prompt 9b — My Pictures and desktop backgrounds
 
-> Read CLAUDE.md fully first. Before writing code: add this prompt here and a row to docs/progress.md; update CLAUDE.md (registry ids "pictures" and "imageviewer", My Pictures and Image Viewer under Apps, My Pictures in the Start menu right column above About Me, the wallpaper rules under Performance). `sharp` is approved as a dev dependency for the image script.
+> Read CLAUDE.md fully first. Before writing code: add this prompt here and a row to docs/process/progress.md; update CLAUDE.md (registry ids "pictures" and "imageviewer", My Pictures and Image Viewer under Apps, My Pictures in the Start menu right column above About Me, the wallpaper rules under Performance). `sharp` is approved as a dev dependency for the image script.
 >
 > Source images are numbered `NN-<id>.jpg|png` (first = default). They live in `src/assets/wallpaper/` and are git-ignored (the prompt first said `wallpapers-src/`; Shirish kept them where they were).
 >
@@ -162,7 +162,7 @@ Run these in order, one per session. Start each in a fresh Claude Code session f
 
 > Read CLAUDE.md. Sources: `video-src/<slug>/brag.mp4` for levant-table, devpilot, cityfix-ai; copy CartTweak's old `brag.mp4` into `video-src/carttweak/`. No poster images: the banner is the poster.
 >
-> 0. CityFix copy (`docs/video-notes/cityfix.md` is the truth): the app doesn't sort by priority, and the dashboard blends AI and rule-based scores. Subtitle "Residents report city problems with a photo; staff see AI-scored priorities"; remove every "ranked by priority" claim; describe scoring as it really works. Video note "Demo mode: a saved GPT-4o result, no live AI calls." Keep `draft: true`.
+> 0. CityFix copy (`docs/process/video-notes/cityfix.md` is the truth): the app doesn't sort by priority, and the dashboard blends AI and rule-based scores. Subtitle "Residents report city problems with a photo; staff see AI-scored priorities"; remove every "ranked by priority" claim; describe scoring as it really works. Video note "Demo mode: a saved GPT-4o result, no live AI calls." Keep `draft: true`.
 > 1. `scripts/videos.mjs` + npm `videos` (ffmpeg): `src/assets/projects/<slug>/video.mp4`, 1280×720, H.264 CRF 26, +faststart, ≤ 6 MB per 30 s; AAC 128k only if the source has audio. Git-ignore `video-src/`. Delete the old CartTweak `brag.mp4` and `poster.webp`.
 > 2. `ProjectBanner` drawn in code, 16:9, radius 12px, centred: logo + name (~44px), optional accent rule, one line (17px), from a `banner` field per project (colours, fonts and lines as specified for Levant Table, DevPilot, CityFix AI and CartTweak). Fonts via @fontsource, latin only, only those weights, imported only in the projects chunk. Banner is aria-hidden; contrast ≥ 4.5:1.
 > 3. Data: each project gets `video { src, description, note, hasAudio }`. Video is the primary media; screenshots stay below as a "Screenshots" gallery (keep Levant's AWS evidence).

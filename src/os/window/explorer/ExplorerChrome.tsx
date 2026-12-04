@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { BrandMark } from "../../brand/BrandMark"
 import styles from "./ExplorerChrome.module.css"
 
-/* Explorer / browser window chrome shared by About Me and My Projects. */
+/* Explorer / browser window chrome shared by every Explorer-style app (About Me, My Projects, My Pictures, Glossary, My Resume, Contact Me). */
 
 export interface MenuEntry {
   label: string

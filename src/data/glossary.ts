@@ -1,6 +1,6 @@
 /**
  * Tool and technical term descriptions: the only place they live (CLAUDE.md → Data).
- * Source: docs/glossary.md. Tech tags, About Me skills, `[label](term:<id>)` tokens in copy,
+ * Source: docs/process/glossary.md. Tech tags, About Me skills, `[label](term:<id>)` tokens in copy,
  * the Glossary app, cmd `define` and PlainSite all read this list.
  * `npm run check:links` requests every docsUrl.
  */

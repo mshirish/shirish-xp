@@ -51,3 +51,8 @@ public/resume/*.pdf
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+# Local agent tool files
+.claude/settings.local.json
+.codex/
+AGENTS.md
