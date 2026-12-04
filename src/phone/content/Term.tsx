@@ -1,0 +1,55 @@
+import { useState, type ReactNode } from "react"
+import type { GlossaryTerm } from "../../data/glossary"
+import { site } from "../../data/site"
+import { findTermById } from "../../features/glossary/match"
+import { usePhoneStore } from "../store/phone"
+import { Popover } from "../ui/Popover"
+import styles from "./Content.module.css"
+
+interface TermPopoverProps {
+  term: GlossaryTerm
+  anchor: HTMLElement
+  onClose: () => void
+}
+
+/** The dark glossy bubble for a term: its name, short line, and "More" (the Glossary entry). */
+export function TermPopover({ term, anchor, onClose }: TermPopoverProps) {
+  const openRoute = usePhoneStore((s) => s.openRoute)
+  return (
+    <Popover anchor={anchor} label={term.term} onClose={onClose}>
+      <strong className={styles.popTerm}>{term.term}</strong>
+      <span className={styles.popShort}>{term.short}</span>
+      <button
+        type="button"
+        className={styles.popMore}
+        onClick={() => {
+          onClose()
+          openRoute({ app: "glossary", slug: term.id })
+        }}
+      >
+        {site.phone.termMore}
+      </button>
+    </Popover>
+  )
+}
+
+/** A marked word in copy (`[label](term:<id>)`): dotted underline, tap for the popover. */
+export function TermWord({ id, children }: { id: string; children: ReactNode }) {
+  const term = findTermById(id)
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  if (!term) return <>{children}</>
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.term}
+        aria-haspopup="dialog"
+        aria-expanded={anchor !== null}
+        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+      >
+        {children}
+      </button>
+      {anchor && <TermPopover term={term} anchor={anchor} onClose={() => setAnchor(null)} />}
+    </>
+  )
+}

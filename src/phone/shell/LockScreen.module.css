@@ -57,22 +57,6 @@
     0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
-.avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 9px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 50%, transparent 51%),
-    linear-gradient(180deg, #5b9df5 0%, #2459cc 100%);
-  font-size: 17px;
-  font-weight: 700;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
-}
-
 .who {
   display: flex;
   flex-direction: column;

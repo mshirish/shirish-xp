@@ -45,7 +45,8 @@
   text-decoration: none;
 }
 
-a.row {
+/* Beats the phone's global link colour: a link row reads like any other row. */
+.group a.row {
   color: var(--ph-text);
 }
 

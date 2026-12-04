@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { ProjectBanner } from "../apps/projects/banner/ProjectBanner"
-import { resumeUrl } from "../apps/resume/resumeFile"
+import { resumeUrl } from "../features/resume/resumeFile"
 import { certifications } from "../data/certifications"
 import { format } from "../data/format"
 import { glossary } from "../data/glossary"

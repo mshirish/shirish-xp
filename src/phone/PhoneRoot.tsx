@@ -73,7 +73,14 @@ export default function PhoneRoot() {
               <>
                 <HomeScreen covered={layer !== null} />
                 {layer && (
-                  <AppLayer layer={layer} origin={origin} reduced={reduced} onAnimationEnd={onLayerAnimationEnd} />
+                  // Keyed by app: a jump between apps (a term's "More" opens the Glossary) starts fresh.
+                  <AppLayer
+                    key={layer.app}
+                    layer={layer}
+                    origin={origin}
+                    reduced={reduced}
+                    onAnimationEnd={onLayerAnimationEnd}
+                  />
                 )}
               </>
             )}

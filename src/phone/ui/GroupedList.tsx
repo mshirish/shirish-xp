@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react"
+import { useId, type MouseEvent, type ReactNode } from "react"
 import { cx } from "./cx"
 import styles from "./GroupedList.module.css"
 import { NewTabLink } from "./NewTabLink"
@@ -43,14 +43,42 @@ interface CellBase {
   className?: string
 }
 
-type CellProps =
-  | (CellBase & { onPress: () => void; href?: never; chevron?: boolean; selected?: boolean })
-  | (CellBase & { href: string; onPress?: never; chevron?: boolean; selected?: never })
-  | (CellBase & { onPress?: never; href?: never; chevron?: never; selected?: never })
+interface ButtonCell {
+  /** Gets the click, so a popover can anchor to the row (`event.currentTarget`). */
+  onPress: (event: MouseEvent<HTMLButtonElement>) => void
+  href?: never
+  download?: never
+  chevron?: boolean
+  selected?: boolean
+  /** For a row that opens a popover: whether it's open. */
+  expanded?: boolean
+}
+
+interface LinkCell {
+  href: string
+  /** Downloads the file (same tab) instead of opening it in a new tab. */
+  download?: boolean
+  onPress?: never
+  chevron?: boolean
+  selected?: never
+  expanded?: never
+}
+
+interface StaticCell {
+  onPress?: never
+  href?: never
+  download?: never
+  chevron?: never
+  selected?: never
+  expanded?: never
+}
+
+type CellProps = CellBase & (ButtonCell | LinkCell | StaticCell)
 
 /**
  * One row of a GroupedList. With `onPress` it's a button; with `href` a link that opens a new
- * tab; otherwise static content. `chevron` shows the › that means "opens a screen".
+ * tab (or downloads, with `download`); otherwise static content. `chevron` shows the › that
+ * means "opens a screen".
  */
 export function Cell(props: CellProps) {
   const { title, subtitle, detail, leading, children, className, chevron } = props
@@ -79,9 +107,19 @@ export function Cell(props: CellProps) {
           className={cx(styles.row, styles.interactive)}
           onClick={props.onPress}
           aria-current={props.selected || undefined}
+          aria-expanded={props.expanded}
         >
           {body}
         </button>
+      </li>
+    )
+  }
+  if (props.href && props.download) {
+    return (
+      <li className={cx(styles.cell, className)}>
+        <a href={props.href} download className={cx(styles.row, styles.interactive)}>
+          {body}
+        </a>
       </li>
     )
   }

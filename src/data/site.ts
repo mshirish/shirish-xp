@@ -376,6 +376,8 @@ export const site = {
     unlock: "Unlock",
     simpleView: "Simple view",
     homeHeading: "Home screen",
+    /** In a glossary term's popover: opens the term in the Glossary. */
+    termMore: "More",
     /** Shown inside apps that aren't built yet. */
     placeholder: "{app} is on its way. The desktop version has everything in the meantime.",
   },
