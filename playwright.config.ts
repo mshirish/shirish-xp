@@ -9,7 +9,8 @@ function phone(name: string, device: string, size: { width: number; height: numb
   return {
     name,
     testMatch: PHONE_SPECS,
-    use: { ...devices[device], browserName: "chromium", viewport: size, screen: size },
+    // Each device's own engine: WebKit for the iPhones and iPad, Chromium for the Pixel.
+    use: { ...devices[device], viewport: size, screen: size },
   }
 }
 
@@ -29,8 +30,8 @@ export default defineConfig({
       testIgnore: PHONE_SPECS,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
-    // The phone (docs/phone.md → Accessibility and quality), at the spec's sizes. Every device
-    // runs in Chromium with its touch and mobile settings; WebKit isn't installed here.
+    // The phone (docs/phone.md → Accessibility and quality), at the spec's sizes.
+    // Needs `npx playwright install webkit` for the iPhone and iPad projects.
     phone("iphone-se", "iPhone SE", { width: 375, height: 667 }),
     phone("iphone-15", "iPhone 15", { width: 393, height: 852 }),
     phone("pixel-7", "Pixel 7", { width: 412, height: 915 }),
