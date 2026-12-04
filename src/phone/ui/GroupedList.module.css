@@ -1,0 +1,103 @@
+.section {
+  margin: 0 10px 20px;
+}
+
+.header {
+  margin: 0 10px 8px;
+  color: var(--ph-group-header);
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: var(--ph-group-header-shadow);
+}
+
+.group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ph-cell-bg);
+  border: 1px solid var(--ph-cell-border);
+  border-radius: var(--ph-cell-radius);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.footer {
+  margin: 10px 14px 0;
+  color: var(--ph-group-header);
+  font-size: 15px;
+  text-align: center;
+  text-shadow: var(--ph-group-header-shadow);
+}
+
+.cell + .cell {
+  border-top: 1px solid var(--ph-separator);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 12px;
+  color: var(--ph-text);
+  text-align: left;
+  text-decoration: none;
+}
+
+a.row {
+  color: var(--ph-text);
+}
+
+.interactive:active {
+  background: var(--ph-cell-selected);
+  color: var(--ph-text-on-dark);
+}
+
+.interactive:active .subtitle,
+.interactive:active .detail,
+.interactive:active .chevron {
+  color: var(--ph-text-on-dark);
+}
+
+/* Inside the group's rounded clip, an outline would be cut off: draw the ring inset. */
+.interactive:focus-visible {
+  outline: 3px solid var(--ph-focus);
+  outline-offset: -3px;
+}
+
+.leading {
+  flex: none;
+  display: flex;
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--ph-text-muted);
+  font-size: 15px;
+}
+
+.detail {
+  flex: none;
+  color: var(--ph-text-muted);
+  font-size: 15px;
+}
+
+.chevron {
+  flex: none;
+  color: #8e8e93;
+}

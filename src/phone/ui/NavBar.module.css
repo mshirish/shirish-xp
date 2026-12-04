@@ -1,0 +1,126 @@
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ph-navbar-height);
+  padding: 0 5px;
+  background: var(--ph-navbar);
+  border-bottom: 1px solid var(--ph-navbar-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+
+.left,
+.right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.title {
+  position: absolute;
+  inset: 0 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--ph-text-on-dark);
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: var(--ph-navbar-text-shadow);
+  white-space: nowrap;
+}
+
+/* The heading takes focus programmatically on push/pop; no ring for that. */
+.title:focus-visible {
+  outline: none;
+}
+
+/* 44×44 tap target around a 30px-tall face. */
+.hit {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 120px;
+  padding: 0 2px;
+  color: var(--ph-text-on-dark);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 50px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--ph-navbutton-border);
+  border-radius: var(--ph-navbutton-radius);
+  background: var(--ph-navbutton);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 rgba(255, 255, 255, 0.25);
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hit:active .face {
+  filter: brightness(0.82);
+}
+
+.hit:focus-visible {
+  outline: none;
+}
+
+.hit:focus-visible .face {
+  outline: 3px solid var(--ph-focus);
+  outline-offset: 2px;
+}
+
+.hit:disabled .face {
+  opacity: 0.55;
+}
+
+.blue {
+  border-color: var(--ph-navbutton-blue-border);
+  background: var(--ph-navbutton-blue);
+}
+
+/* Back: the left end is an arrow point, drawn as a rotated square behind the face. */
+.back {
+  margin-left: 11px;
+  padding-left: 6px;
+  border-left: 0;
+  border-radius: 0 var(--ph-navbutton-radius) var(--ph-navbutton-radius) 0;
+  overflow: visible;
+}
+
+.back::before {
+  content: "";
+  position: absolute;
+  top: 3.5px;
+  left: -10.5px;
+  width: 21px;
+  height: 21px;
+  border-left: 1px solid var(--ph-navbutton-border);
+  border-bottom: 1px solid var(--ph-navbutton-border);
+  border-radius: 0 0 0 3px;
+  /* A vertical gradient on screen is 135deg in the rotated square's own frame. */
+  background: linear-gradient(135deg, #7489ab 0%, #566d95 50%, #4a6189 51%, #435b88 100%);
+  transform: rotate(45deg);
+  z-index: -1;
+}
+
+.back {
+  z-index: 0;
+}

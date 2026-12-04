@@ -1,0 +1,40 @@
+.bar {
+  padding: 7px 8px;
+  background: linear-gradient(180deg, #d4dbe3 0%, #b9c3ce 100%);
+  border-bottom: 1px solid #9aa5b2;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  position: absolute;
+  left: 11px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px 6px 34px;
+  border: 1px solid #8f99a6;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  font-size: 16px; /* 16px keeps mobile browsers from zooming in on focus */
+  color: var(--ph-text);
+  appearance: none;
+}
+
+.input::placeholder {
+  color: #6e6e73;
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--ph-focus);
+  outline-offset: 1px;
+}

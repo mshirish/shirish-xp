@@ -8,27 +8,11 @@ import { PicturesIcon } from "../assets/icons/PicturesIcon"
 import { ProjectsIcon } from "../assets/icons/ProjectsIcon"
 import { ResumeIcon } from "../assets/icons/ResumeIcon"
 import type { IconProps } from "../assets/icons/types"
+import type { AppArgs, AppId } from "./appData"
 import { imageViewerSize, viewerPicture } from "./imageviewer/openSize"
 
-export type AppId = "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "glossary" | "imageviewer"
-
-/** An app that takes no window arguments. */
-type NoArgs = Record<string, never>
-
-/** The arguments each app's window accepts, e.g. `{ slug: "devpilot" }` for a project page. */
-export interface AppArgsMap {
-  about: NoArgs
-  projects: { slug?: string }
-  resume: { version?: string }
-  pictures: NoArgs
-  contact: NoArgs
-  cmd: NoArgs
-  glossary: { slug?: string }
-  imageviewer: { wallpaperId?: string }
-}
-
-/** Window arguments for one app, or (default) for any app. */
-export type AppArgs<A extends AppId = AppId> = AppArgsMap[A]
+// Ids and window args are shared with the phone, so they live in appData.ts (no UI there).
+export { isAppId, type AppArgs, type AppArgsMap, type AppId } from "./appData"
 
 export interface AppProps<A extends AppId = AppId> {
   windowId: string
@@ -168,8 +152,4 @@ export const appsById = Object.fromEntries(apps.map((app) => [app.id, app])) as 
 export function windowTitle<A extends AppId>(appId: A, args?: AppArgs<A>): string {
   const app: AppDef<A> = appsById[appId]
   return app.windowTitle?.(args) ?? app.title
-}
-
-export function isAppId(value: string): value is AppId {
-  return value in appsById
 }

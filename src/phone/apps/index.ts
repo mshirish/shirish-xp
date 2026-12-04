@@ -1,0 +1,31 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from "react"
+import type { PhoneAppId } from "../../apps/appData"
+import { AboutIcon, CalculatorIcon, GlossaryIcon, MailIcon, PhotosIcon, ProjectsIcon, ResumeIcon } from "../icons/icons"
+
+export interface PhoneAppProps {
+  app: PhoneAppId
+}
+
+export interface PhoneAppUi {
+  icon: ComponentType
+  /** The app: a NavStack of its screens. Lazy, so each app is its own chunk. */
+  screen: LazyExoticComponent<ComponentType<PhoneAppProps>>
+}
+
+// Every app is a placeholder for now (Prompt 1); Prompts 2–3 swap in the real screens.
+const Placeholder = lazy(() => import("./PlaceholderApp"))
+
+/**
+ * The phone's half of the registry: each app's icon and screen. The shared half (label,
+ * dock or grid, order) is `phoneApps` in src/apps/appData.ts; it stays free of UI so the
+ * desktop bundle never carries phone code and the phone never carries desktop code.
+ */
+export const phoneAppUi: Record<PhoneAppId, PhoneAppUi> = {
+  projects: { icon: ProjectsIcon, screen: Placeholder },
+  about: { icon: AboutIcon, screen: Placeholder },
+  resume: { icon: ResumeIcon, screen: Placeholder },
+  contact: { icon: MailIcon, screen: Placeholder },
+  glossary: { icon: GlossaryIcon, screen: Placeholder },
+  pictures: { icon: PhotosIcon, screen: Placeholder },
+  calculator: { icon: CalculatorIcon, screen: Placeholder },
+}

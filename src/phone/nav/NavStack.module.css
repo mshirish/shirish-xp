@@ -1,0 +1,59 @@
+.stack {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ph-pinstripe);
+}
+
+/* Below the top screen: kept (state, scroll) but not shown. */
+.covered {
+  visibility: hidden;
+}
+
+.inFromRight {
+  animation: ph-in-right var(--ph-duration) var(--ph-ease);
+}
+
+.outToLeft {
+  animation: ph-out-left var(--ph-duration) var(--ph-ease) forwards;
+}
+
+.inFromLeft {
+  animation: ph-in-left var(--ph-duration) var(--ph-ease);
+}
+
+.outToRight {
+  animation: ph-out-right var(--ph-duration) var(--ph-ease) forwards;
+  box-shadow: -4px 0 10px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes ph-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ph-out-left {
+  to {
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes ph-in-left {
+  from {
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes ph-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}

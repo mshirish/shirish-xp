@@ -201,7 +201,7 @@ export const site = {
     honeypotLabel: "Leave this field empty",
   },
   /**
-   * Command Prompt. `{name}`, `{app}`, `{list}` etc. are filled in by `apps/cmd/commands.ts`.
+   * Command Prompt. `{name}`, `{app}`, `{list}` etc. are filled in by `features/cmd/commands.ts`.
    * The prompt path is built from `shortName`: `C:\Users\Shirish>`.
    */
   cmd: {
@@ -365,5 +365,18 @@ export const site = {
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",
     footer: ["After you log on, the system's yours to explore.", "Every window holds a piece of my work."],
+  },
+  /** The phone version (Shirish OS, docs/phone.md). */
+  phone: {
+    /** Status bar name, where a carrier would be. */
+    osName: "Shirish OS",
+    /** Small tag on the lock screen widget. */
+    widgetTag: "Portfolio",
+    slideToUnlock: "slide to unlock",
+    unlock: "Unlock",
+    simpleView: "Simple view",
+    homeHeading: "Home screen",
+    /** Shown inside apps that aren't built yet. */
+    placeholder: "{app} is on its way. The desktop version has everything in the meantime.",
   },
 }

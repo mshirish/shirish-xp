@@ -7,16 +7,31 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!--
       #root holds the prerendered PlainSite for crawlers, no-JS visitors and small screens.
-      With JS on a wide screen the OS replaces it, so keep it out of sight until then.
+      With JS on a wide screen the OS replaces it, and on a phone the phone shell does,
+      so keep it out of sight until then. The phone test mirrors pickVersion in
+      src/hooks/version.ts (keep the two in sync).
     -->
     <script>
-      document.documentElement.setAttribute("data-js", "")
+      ;(function () {
+        var root = document.documentElement
+        var view = new URLSearchParams(location.search).get("view")
+        var touch = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 1024
+        root.setAttribute("data-js", "")
+        if (view === "phone" || (view !== "desktop" && view !== "plain" && touch)) root.setAttribute("data-phone", "")
+      })()
     </script>
     <style>
       @media (min-width: 900px) {
         html[data-js] #root > [data-prerendered] {
           visibility: hidden;
         }
+      }
+      html[data-phone] #root > [data-prerendered] {
+        display: none;
+      }
+      html[data-phone],
+      html[data-phone] body {
+        background: #000;
       }
     </style>
   </head>

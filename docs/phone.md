@@ -1,0 +1,116 @@
+# Phone version — Shirish OS
+
+Source of truth for the phone version. CLAUDE.md still applies (data rules, honesty, accessibility, tests, git), except where this file says otherwise for the phone.
+Mockups: `docs/reference/phone-*.png` (lock, home, projects, project page, mail). Match their layout; the values below win if they differ.
+
+## The rule that matters most
+
+**Desktop (Shirish XP) and phone (Shirish OS) are two separate designs.**
+- `src/phone/` never imports from `src/os/` or the desktop screens in `src/apps/`, and they never import from `src/phone/`. Enforce it with oxlint `no-restricted-imports` (or a unit test that scans imports if the rule isn't available).
+- They share only: `src/data/`, `src/features/` (logic, no UI), `src/hooks/` that have no styling, and the app registry's data.
+- The phone has its own tokens (`src/phone/styles/tokens.css`, `--ph-` prefix), its own UI kit and its own icons. No XP colour, font, icon or component ever appears on the phone, and the reverse.
+- The feel is classic, skeuomorphic, iOS-6 era: glossy icons, a glass dock, blue-grey nav bars, pinstripes, grouped lists. Everything is original: no Apple logos, icons, wallpapers, names ("iPhone", "iOS") or carrier names. The status bar says "Shirish OS".
+
+## Which version a visitor gets (`src/Root.tsx`)
+
+1. `?view=desktop|phone|plain` in the URL forces a version (for testing and sharing; not persisted).
+2. Touch device (`pointer: coarse`) and its shorter screen side is under 1024px → **Phone**. This includes tablets.
+3. Otherwise, viewport width ≥ 900px → **Desktop**.
+4. Otherwise → **PlainSite** (narrow desktop windows). PlainSite is also still prerendered into index.html for search engines and no-JS visitors.
+
+Desktop and Phone are each `React.lazy`, so a visitor downloads only one shell (this closes code-review D9). Budget: each path ≤ 150 KB gzipped initial JS.
+
+**Size:** the phone UI is a portrait column, max 430px wide, height 100dvh. On wider screens (tablets, phones held sideways) it's centred on a black background. Nothing rotates or reflows for landscape.
+
+## Structure
+
+```
+src/
+  Root.tsx                 picks the version (above)
+  features/                shared logic, no UI
+    contact/ cmd/ glossary/ projects/ wallpapers/ calculator/
+  apps/appData.ts          the registry's shared data: ids, window args, and `phoneApps` ({ id, label, place: "dock" | "grid", order })
+                           (registry.ts re-exports the ids; the phone's icon and screen per app are in phone/apps/index.ts,
+                           so the desktop bundle never carries phone code and the phone never carries XP icons or stores)
+  phone/
+    PhoneRoot.tsx
+    shell/                 LockScreen, HomeScreen, Dock, StatusBar, SlideToUnlock, LockWidget
+    nav/                   NavStack, NavBar, BackButton, transitions
+    ui/                    GroupedList, Cell, SectionHeader, GlossyButton, SearchBar, ActionSheet, AlertView, Popover, Spinner
+    icons/                 app icons (original glossy SVG components)
+    store/phone.ts         locked, currentApp, a navigation stack per app
+    styles/tokens.css
+    apps/                  about/ projects/ resume/ mail/ glossary/ photos/ calculator/
+```
+
+GitHub and LinkedIn are home-screen icons that open `links.ts` URLs in a new tab; they aren't apps.
+
+## Tokens (starting values, from the mockups)
+
+| Token | Value |
+|---|---|
+| `--ph-font` | "Helvetica Neue", Helvetica, Arial, sans-serif |
+| `--ph-statusbar` | #6D84A2 (inside apps); rgba(0,0,0,0.55) on lock/home |
+| `--ph-navbar` | linear-gradient(180deg,#B3C0D1 0%,#8EA0B8 50%,#7389A6 51%,#6D84A2 100%), bottom border #2D3642 |
+| `--ph-navbutton` | linear-gradient(180deg,#8FA3C0,#58719A), border #3B4C66, radius 6px |
+| `--ph-pinstripe` | repeating-linear-gradient(90deg,#C5CCD4 0 5px,#CBD2D8 5px 7px) |
+| `--ph-group-header` | #4C566C, bold 16px, text-shadow 0 1px 0 #FFFFFF |
+| `--ph-cell-border` | #ABABAB, radius 10px; separators #E0E0E0 |
+| `--ph-button-blue` | linear-gradient(180deg,#7DB2FA 0%,#3C7FE6 50%,#2A6AD4 51%,#3378E0 100%), border #1E4FA0 |
+| `--ph-button-grey` | linear-gradient(180deg,#FFFFFF 0%,#EEEEEE 50%,#E2E2E2 51%,#EBEBEB 100%), border #8A8F96 |
+| `--ph-lock-band` | linear-gradient(180deg,rgba(70,70,70,.75) 0%,rgba(20,20,20,.72) 50%,rgba(0,0,0,.75) 51%,rgba(0,0,0,.7) 100%) |
+| `--ph-icon` | 62px, radius 14px, gloss overlay on the top half, shadow 0 2px 4px rgba(0,0,0,.55) |
+
+Check text contrast ≥ 4.5:1 on the pinstripes and adjust the values if needed.
+
+## Shell
+
+**Lock screen** (shown on every load, like the desktop login):
+- Status bar: signal bars + "Shirish OS", lock icon, battery.
+- Clock band: live local time, ~78px light, and the date.
+- Lock widget: avatar, "Shirish Maharjan", role from `site.ts`, "Portfolio".
+- A small "Simple view" link (→ `?view=plain`).
+- Slide to unlock: drag the knob to the end → unlock; released early → springs back. The text shimmers (static under reduced motion). Keyboard and screen readers get a real "Unlock" button (Enter/Space).
+- Deep links (`#/projects/devpilot`) still show the lock screen, then open that screen after unlocking.
+
+**Home screen:**
+- The wallpaper (see Photos).
+- Grid, 4 columns: Glossary, Photos, Calculator, GitHub, LinkedIn.
+- Glass dock: Projects, About Me, Résumé, Mail.
+- Labels 12px white with a shadow. One page, no page dots.
+- The status bar shows the time.
+
+**Navigation:**
+- Opening an app zooms it out from its icon (~300ms). The root screen of every app has a **Home** button (left of the nav bar) that zooms back to the home screen.
+- Inside an app, screens push from the right and pop back with the arrow-shaped back button (~300ms slide).
+- No swipe-back gesture.
+- Under reduced motion, every transition is an instant cut or a short fade.
+- Focus moves to the new screen's title. Hash routes stay the same as on the desktop.
+
+## Apps
+
+- **Projects:**
+  - **List:** nav "Home · Projects · Filter". Filter opens an action sheet: All, Cloud, Backend, Frontend, AI, Hackathon, Cancel. Search bar. One grouped list with rows of mini banner, name, categories (and placing, if any), chevron. Footer: count.
+  - **Project page:** back "Projects". The video sits in the banner frame with a play button and its duration. It **does not autoplay on phones** (saves data): tap to play inline, with controls. Then title and subtitle; buttons Live demo (blue) and View code (grey), hidden if there's no link; then the same sections and order as the desktop, as grouped boxes. Tech is a cell of small grey pills. The architecture diagram is in a horizontal scroll box with its caption. Screenshots are a horizontal swipe gallery.
+- **About Me:**
+  - **Header cell:** avatar, name, role.
+  - **Content:** the about paragraphs as grouped boxes; Experience and Education as grouped rows (title, place, dates); Certifications as rows with the badge, opening the credential; Skills as rows.
+  - A "Simple view" link at the bottom.
+- **Résumé:** grouped rows for each version (Software Engineer first). Tapping one opens the PDF in a new tab (phones show PDFs natively; no embedding). Each version also has a Download row.
+- **Mail:**
+  - **Compose:** as mocked. Nav: Home · New Message · Send. To: a fixed "Shirish Maharjan" bubble. From, Subject, message, and a "Sent from Shirish OS" signature that is NOT sent. Uses `features/contact` (validation, honeypot, limits, send). Send is disabled until the form is valid.
+  - **While sending:** the nav title reads "Sending…" with a spinner.
+  - **Result:** success shows an alert view ("Message Sent", OK) and clears the form. An error shows an alert with the reason, and the form is kept.
+  - "Prefer LinkedIn? Open my profile" bar at the bottom.
+- **Glossary:** search bar, Filter action sheet with the categories, A–Z grouped list. Tap → a detail screen with the term, its short line, its category and an "Official docs" blue button. Terms elsewhere on the phone (tech pills, skills, marked words) open a small dark glossy **popover** with the short line and a "More" link to this detail screen.
+- **Photos:** a 4-column thumbnail grid. Tap → a full-screen black viewer with swipe/prev/next and a bottom toolbar with "Set as Wallpaper" (sets the lock and home screen). Portrait and landscape photos are both allowed on the phone. The phone's wallpaper choice is stored separately from the desktop's (its own localStorage key, try/catch, falls back to the first photo).
+- **Calculator:** a classic look: dark display, glossy keys, orange operators. Digits, `.`, + − × ÷, %, ±, C/AC, =. Logic is a pure function in `features/calculator/engine.ts`: handles decimals without float noise (round to 10 significant digits), chained operations, divide by zero → "Error". Fully unit-tested. Keyboard input works too.
+
+## Accessibility and quality
+
+- Real buttons and links; every tap target ≥ 44×44px.
+- Nav titles are headings, and focus moves on push and pop.
+- Action sheets and alerts are modal dialogs that trap focus; Esc and Cancel close them.
+- Respects reduced motion, and text stays readable at 200% zoom.
+- Playwright device projects: iPhone SE (375×667), iPhone 15 (393×852), Pixel 7 (412×915), iPad Mini (768×1024, phone column centred), plus the existing desktop run.
+- Flows to cover: unlock by drag and by keyboard; open every app; back and Home; deep link → lock → page; tap-to-play video; Mail validation, success and a mocked 500; set a wallpaper and reload; Filter action sheet; a glossary popover; calculator unit tests.

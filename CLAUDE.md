@@ -47,9 +47,10 @@ src/
     brand/                BrandMark, Wordmark
     sound/                index (playSound, unlockAudio), player, sounds (the registry)
     links/                ExternalLink, Link, isExternalHref
-    richtext/             `[label](kind:target)` parser, RichText, LinkButton
+    richtext/             RichText, LinkButton (the parser is in features/richtext)
     glossary/             Term tooltips (TermLabel, TermToken)
     cx.ts                 class-name joiner
+  features/               shared logic, no UI (desktop and phone): contact, cmd, glossary, projects, wallpapers, richtext
   apps/
     registry.ts           the one list of apps, and each app's window args (AppArgsMap)
     about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/ glossary/
@@ -67,6 +68,8 @@ docs/reference/           inspiration screenshots (read-only)
 docs/process/             build playbook (claude-code-prompts.md), progress.md, approved copy, video recipes
 docs/screens/             screenshots from each prompt's self-review
 ```
+
+Phone version: see docs/phone.md.
 
 ## App registry
 
@@ -172,7 +175,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 **Image Viewer** — not on the desktop or in All Programs; opened with `{ wallpaperId }` (none = current wallpaper). The body is a flex column: the photo area takes the remaining height, never scrolls, and fits the photo with `object-fit: contain` on light grey; a fixed 40px toolbar (Previous, Next, Set as Desktop Background, disabled when it already is or for a portrait photo) sits below it, never over the photo. It opens centred and sized to the photo's shape: the photo fitted within 85% of the desktop (never enlarged), plus margin, toolbar, title bar and frame (`openSize` in the registry, from the sizes in `wallpapers.ts`), at least `minSize`. Previous / Next keep the window's size; resizing or maximizing refits the photo. Window title "<title> - Image Viewer". Arrow keys go previous/next and wrap.
 
-**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `wallpaper` (lists the numbered landscape backgrounds, marks the current one), `wallpaper <number>` (sets it), `define <term>` (short line + docs URL; matches id, term or alias), `glossary` (opens the app), `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `apps/cmd/commands.ts` with unit tests.
+**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `wallpaper` (lists the numbered landscape backgrounds, marks the current one), `wallpaper <number>` (sets it), `define <term>` (short line + docs URL; matches id, term or alias), `glossary` (opens the app), `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `features/cmd/commands.ts` with unit tests.
 
 **Glossary** — Explorer layout like About Me: toolbar (Back, Forward, greyed), address bar "Glossary", status bar with the term count. Task pane: "Categories" (All, Cloud, DevOps, Backend, Data, AI, Frontend, Tools with counts) and "Other places" (About Me, My Projects). Main: search box (term, aliases, description), then the terms A–Z in the chosen category: term bold `#0A246A`, its short line, an "Official docs" link (new tab). Opened with `{ slug: <term id> }` it scrolls to and highlights that term. Desktop icon (a blue book), Start menu under All Programs and in the right column.
 

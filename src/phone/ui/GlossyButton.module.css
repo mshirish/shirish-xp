@@ -1,0 +1,46 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid;
+  border-radius: var(--ph-button-radius);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.button:active {
+  filter: brightness(0.86);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.blue {
+  border-color: var(--ph-button-blue-border);
+  background: var(--ph-button-blue);
+  color: var(--ph-text-on-dark);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+a.blue {
+  color: var(--ph-text-on-dark);
+}
+
+.grey {
+  border-color: var(--ph-button-grey-border);
+  background: var(--ph-button-grey);
+  color: var(--ph-button-grey-text);
+  text-shadow: 0 1px 0 #ffffff;
+}
+
+a.grey {
+  color: var(--ph-button-grey-text);
+}
