@@ -75,8 +75,14 @@ test("opening a project updates address and hash; Back, Forward and Home work", 
 test("deep link opens a project page with every section in order", async ({ page }) => {
   const win = await openProjects(page, "/#/projects/levant-table")
   await expect(win.getByRole("heading", { name: "Levant Table", level: 3 })).toBeVisible()
-  await expect(win.getByRole("link", { name: /Live demo/ })).toHaveAttribute("href", "https://levant-table.onrender.com")
-  await expect(win.getByRole("link", { name: /^Repo/ })).toHaveAttribute("href", "https://github.com/mshirish/Store-Website")
+  await expect(win.getByRole("link", { name: /Live demo/ })).toHaveAttribute(
+    "href",
+    "https://levant-table.onrender.com",
+  )
+  await expect(win.getByRole("link", { name: /^Repo/ })).toHaveAttribute(
+    "href",
+    "https://github.com/mshirish/Store-Website",
+  )
   await expect(win.getByText(/Stripe test mode: card 4242/)).toBeVisible()
 
   const headings = await win.getByRole("heading", { level: 4 }).allTextContents()
@@ -152,7 +158,10 @@ test("a card plays its video, muted and looping, while hovered", async ({ page }
   await expect(cardVideo).toHaveAttribute("preload", "none")
   await card.hover()
   await expect(cardVideo).toHaveAttribute("data-visible")
-  expect(await cardVideo.evaluate((v: HTMLVideoElement) => ({ muted: v.muted, loop: v.loop }))).toEqual({ muted: true, loop: true })
+  expect(await cardVideo.evaluate((v: HTMLVideoElement) => ({ muted: v.muted, loop: v.loop }))).toEqual({
+    muted: true,
+    loop: true,
+  })
   await page.mouse.move(1, 1)
   await expect(cardVideo).not.toHaveAttribute("data-visible")
   expect(await cardVideo.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)

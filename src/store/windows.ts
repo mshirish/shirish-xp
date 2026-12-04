@@ -217,7 +217,9 @@ export function createWindowsStore(getApp: GetApp, desktop: Size = DEFAULT_DESKT
         set((s) => ({
           desktop: size,
           windows: s.windows.map((w) =>
-            w.maximized ? { ...w, x: 0, y: 0, w: size.w, h: size.h } : { ...w, ...clampToViewport(w.x, w.y, w.w, size) },
+            w.maximized
+              ? { ...w, x: 0, y: 0, w: size.w, h: size.h }
+              : { ...w, ...clampToViewport(w.x, w.y, w.w, size) },
           ),
         }))
       },

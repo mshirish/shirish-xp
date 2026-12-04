@@ -1,11 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
-import {
-  CopyIcon,
-  CutIcon,
-  NewMessageIcon,
-  PasteIcon,
-  SendMailIcon,
-} from "../../assets/icons/ToolbarIcons"
+import { CopyIcon, CutIcon, NewMessageIcon, PasteIcon, SendMailIcon } from "../../assets/icons/ToolbarIcons"
 import { links } from "../../data/links"
 import { site } from "../../data/site"
 import {
@@ -131,7 +125,12 @@ export default function ContactApp({ windowId }: AppProps) {
     {
       label: "View",
       entries: linkedin
-        ? [{ label: `${copy.toolbar.linkedin} profile`, onSelect: () => window.open(linkedin.href, "_blank", "noopener") }]
+        ? [
+            {
+              label: `${copy.toolbar.linkedin} profile`,
+              onSelect: () => window.open(linkedin.href, "_blank", "noopener"),
+            },
+          ]
         : [],
     },
     { label: "Tools", entries: [], disabled: true },
@@ -153,7 +152,12 @@ export default function ContactApp({ windowId }: AppProps) {
     <div className={styles.app}>
       <MenuBar menus={menus} />
       <Toolbar label="Contact Me toolbar">
-        <ToolbarButton icon={<SendMailIcon disabled={sending} />} label={copy.toolbar.send} onClick={() => void send()} disabled={sending} />
+        <ToolbarButton
+          icon={<SendMailIcon disabled={sending} />}
+          label={copy.toolbar.send}
+          onClick={() => void send()}
+          disabled={sending}
+        />
         <ToolbarButton icon={<NewMessageIcon />} label={copy.toolbar.newMessage} onClick={newMessage} />
         <ToolbarSeparator />
         <ToolbarButton icon={<CutIcon disabled />} label={copy.toolbar.cut} iconOnly disabled />

@@ -62,7 +62,8 @@ async function assertNoMetadata(path) {
   const found = ["exif", "icc", "iptc", "xmp", "tifftagPhotoshop"].filter((key) => meta[key])
   // Belt and braces: WebP keeps metadata in EXIF / XMP / ICCP chunks of the RIFF container.
   const bytes = await readFile(path)
-  for (const chunk of ["EXIF", "XMP ", "ICCP"]) if (bytes.includes(Buffer.from(chunk, "latin1"))) found.push(`${chunk.trim()} chunk`)
+  for (const chunk of ["EXIF", "XMP ", "ICCP"])
+    if (bytes.includes(Buffer.from(chunk, "latin1"))) found.push(`${chunk.trim()} chunk`)
   if (found.length) throw new Error(`${path} still has metadata: ${found.join(", ")}`)
   return meta
 }
@@ -92,14 +93,18 @@ for (const { file, order, title } of sources) {
     await writeFile(new URL(`${id}-${out.suffix}.webp`, OUT), data)
     sizes[out.suffix] = data.length
     total += data.length
-    parts.push(`${out.suffix} ${(data.length / KB).toFixed(0)} KB q${quality}${scale < 1 ? ` scaled ${Math.round(scale * 100)}%` : ""}`)
+    parts.push(
+      `${out.suffix} ${(data.length / KB).toFixed(0)} KB q${quality}${scale < 1 ? ` scaled ${Math.round(scale * 100)}%` : ""}`,
+    )
   }
   // Dimensions of the largest output, upright.
   const { width, height } = await sharp(fileURLToPath(new URL(`${id}-2560.webp`, OUT))).metadata()
   const orientation = height > width ? "portrait" : "landscape"
   const bytes = Object.values(sizes).reduce((a, b) => a + b, 0)
   pictures.push({ id, title, width, height, orientation, bytes })
-  console.log(`${id.padEnd(24)} ${`${width}×${height}`.padEnd(10)} ${orientation.padEnd(9)} ${(bytes / KB).toFixed(0).padStart(5)} KB  (${parts.join(", ")})`)
+  console.log(
+    `${id.padEnd(24)} ${`${width}×${height}`.padEnd(10)} ${orientation.padEnd(9)} ${(bytes / KB).toFixed(0).padStart(5)} KB  (${parts.join(", ")})`,
+  )
 }
 
 // Prove the metadata is gone: read every output back (the first one is also printed).
@@ -107,7 +112,9 @@ for (const p of pictures) {
   for (const out of OUTPUTS) {
     const meta = await assertNoMetadata(fileURLToPath(new URL(`${p.id}-${out.suffix}.webp`, OUT)))
     if (p === pictures[0] && out.suffix === "1920") {
-      console.log(`\nMetadata check, ${p.id}-1920.webp: exif=${!!meta.exif} xmp=${!!meta.xmp} icc=${!!meta.icc} iptc=${!!meta.iptc} → none`)
+      console.log(
+        `\nMetadata check, ${p.id}-1920.webp: exif=${!!meta.exif} xmp=${!!meta.xmp} icc=${!!meta.icc} iptc=${!!meta.iptc} → none`,
+      )
     }
   }
 }
@@ -127,7 +134,12 @@ if (removed.length) console.log(`Removed ${removed.length} old outputs: ${remove
 // src/data/wallpapers.ts
 const ident = (id) => id.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase()).replace(/^(\d)/, "p$1")
 const imports = pictures
-  .flatMap((p) => OUTPUTS.map((o) => `import ${ident(p.id)}${o.suffix === "thumb" ? "Thumb" : o.suffix} from "../assets/wallpaper/${p.id}-${o.suffix}.webp"`))
+  .flatMap((p) =>
+    OUTPUTS.map(
+      (o) =>
+        `import ${ident(p.id)}${o.suffix === "thumb" ? "Thumb" : o.suffix} from "../assets/wallpaper/${p.id}-${o.suffix}.webp"`,
+    ),
+  )
   .join("\n")
 const entries = pictures
   .map(
@@ -190,9 +202,14 @@ export const wallpaperSrcSet = (w: Wallpaper) => \`\${w.src1920} 1x, \${w.src256
 `,
 )
 
-if (pictures[0].orientation !== "landscape") console.warn(`\nWARNING: ${pictures[0].id} (number 01) is portrait; the default is the first landscape photo instead.`)
+if (pictures[0].orientation !== "landscape")
+  console.warn(
+    `\nWARNING: ${pictures[0].id} (number 01) is portrait; the default is the first landscape photo instead.`,
+  )
 console.log(`\nTotal: ${(total / MB).toFixed(2)} MB for ${pictures.length} photos.`)
 if (total > TOTAL_WARNING) {
   const largest = [...pictures].sort((a, b) => b.bytes - a.bytes).slice(0, 8)
-  console.log(`Over ${TOTAL_WARNING / MB} MB. Largest: ${largest.map((p) => `${p.id} ${(p.bytes / KB).toFixed(0)} KB`).join(", ")}`)
+  console.log(
+    `Over ${TOTAL_WARNING / MB} MB. Largest: ${largest.map((p) => `${p.id} ${(p.bytes / KB).toFixed(0)} KB`).join(", ")}`,
+  )
 }

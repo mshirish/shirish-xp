@@ -18,7 +18,11 @@ export function Clock() {
   }, [])
 
   return (
-    <time className={styles.clock} dateTime={now.toISOString()} title={now.toLocaleDateString(undefined, { dateStyle: "full" })}>
+    <time
+      className={styles.clock}
+      dateTime={now.toISOString()}
+      title={now.toLocaleDateString(undefined, { dateStyle: "full" })}
+    >
       {formatClock(now)}
     </time>
   )

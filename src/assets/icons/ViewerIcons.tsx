@@ -6,12 +6,24 @@ interface ViewerIconProps {
 }
 
 /** Glossy round button face, light from the top left. Green for navigation, blue for actions. */
-function Round({ size = 24, tone, disabled, children }: ViewerIconProps & { tone: "green" | "blue"; children: ReactNode }) {
+function Round({
+  size = 24,
+  tone,
+  disabled,
+  children,
+}: ViewerIconProps & { tone: "green" | "blue"; children: ReactNode }) {
   const id = useId()
   const [light, mid, dark, edge] =
     tone === "green" ? ["#B8F0A0", "#4DB33A", "#2B7F1E", "#22661A"] : ["#BFDCFF", "#3D86E8", "#1A55C2", "#164A9E"]
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={disabled ? { filter: "grayscale(1)", opacity: 0.5 } : undefined}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      style={disabled ? { filter: "grayscale(1)", opacity: 0.5 } : undefined}
+    >
       <defs>
         <radialGradient id={id} cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" stopColor={light} />
@@ -28,7 +40,14 @@ function Round({ size = 24, tone, disabled, children }: ViewerIconProps & { tone
 export function PreviousImageIcon(p: ViewerIconProps) {
   return (
     <Round tone="green" {...p}>
-      <path d="M14 6.5 L8 12 L14 17.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M14 6.5 L8 12 L14 17.5"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Round>
   )
 }
@@ -36,7 +55,14 @@ export function PreviousImageIcon(p: ViewerIconProps) {
 export function NextImageIcon(p: ViewerIconProps) {
   return (
     <Round tone="green" {...p}>
-      <path d="M10 6.5 L16 12 L10 17.5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M10 6.5 L16 12 L10 17.5"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Round>
   )
 }

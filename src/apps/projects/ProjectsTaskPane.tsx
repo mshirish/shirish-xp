@@ -14,7 +14,10 @@ import styles from "./ProjectsTaskPane.module.css"
 const copy = site.projectsPage
 const PLACES: AppId[] = ["about", "resume", "contact"]
 /** How many projects each filter shows, before any search. */
-const COUNTS = Object.fromEntries(FILTERS.map((f) => [f, filterProjects(allProjects, f, "").length])) as Record<Filter, number>
+const COUNTS = Object.fromEntries(FILTERS.map((f) => [f, filterProjects(allProjects, f, "").length])) as Record<
+  Filter,
+  number
+>
 
 type BoxId = "filter" | "places" | "tasks" | "details"
 
@@ -35,7 +38,11 @@ interface ProjectsTaskPaneProps {
 export function ProjectsTaskPane({ project, home, filter, onFilter, onHome }: ProjectsTaskPaneProps) {
   const openApp = useWindowsStore((s) => s.open)
   const [open, setOpen] = useState<Record<BoxId, boolean>>({ filter: true, places: true, tasks: true, details: true })
-  const box = (id: BoxId, title: string) => ({ title, open: open[id], onToggle: () => setOpen((o) => ({ ...o, [id]: !o[id] })) })
+  const box = (id: BoxId, title: string) => ({
+    title,
+    open: open[id],
+    onToggle: () => setOpen((o) => ({ ...o, [id]: !o[id] })),
+  })
 
   return (
     <TaskPane label={copy.panes.label} className={styles.pane}>
@@ -45,7 +52,12 @@ export function ProjectsTaskPane({ project, home, filter, onFilter, onHome }: Pr
             <ul className={styles.list}>
               {FILTERS.map((f) => (
                 <li key={f}>
-                  <button type="button" className={styles.filter} aria-pressed={filter === f} onClick={() => onFilter(f)}>
+                  <button
+                    type="button"
+                    className={styles.filter}
+                    aria-pressed={filter === f}
+                    onClick={() => onFilter(f)}
+                  >
                     <span className={styles.marker} aria-hidden="true">
                       {filter === f ? "▸" : ""}
                     </span>
@@ -77,7 +89,12 @@ export function ProjectsTaskPane({ project, home, filter, onFilter, onHome }: Pr
                 </li>
               )}
               <li>
-                <a href="#/projects" className={styles.link} data-status={copy.address} onClick={(e) => inWindowClick(e, onHome)}>
+                <a
+                  href="#/projects"
+                  className={styles.link}
+                  data-status={copy.address}
+                  onClick={(e) => inWindowClick(e, onHome)}
+                >
                   {copy.panes.backToAll}
                 </a>
               </li>

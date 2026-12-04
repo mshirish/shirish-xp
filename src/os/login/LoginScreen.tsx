@@ -46,7 +46,9 @@ export function LoginScreen() {
             <div className={styles.divider} aria-hidden="true" />
 
             <section className={styles.right}>
-              <button type="button" className={styles.tile}
+              <button
+                type="button"
+                className={styles.tile}
                 onClick={() => {
                   // First user gesture: audio may play from here on.
                   unlockAudio()

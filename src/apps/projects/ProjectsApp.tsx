@@ -137,7 +137,12 @@ export default function ProjectsApp({ windowId, args }: AppProps<"projects">) {
     <div className={styles.app}>
       <MenuBar menus={menus} />
       <Toolbar label="My Projects toolbar">
-        <ToolbarButton icon={<NavArrowIcon direction="back" disabled={!canGoBack(history)} />} label="Back" onClick={back} disabled={!canGoBack(history)} />
+        <ToolbarButton
+          icon={<NavArrowIcon direction="back" disabled={!canGoBack(history)} />}
+          label="Back"
+          onClick={back}
+          disabled={!canGoBack(history)}
+        />
         <ToolbarButton
           icon={<NavArrowIcon direction="forward" disabled={!canGoForward(history)} />}
           label="Forward"
@@ -159,7 +164,12 @@ export default function ProjectsApp({ windowId, args }: AppProps<"projects">) {
       >
         <div className={styles.site}>
           <header className={styles.siteHeader}>
-            <a href="#/projects" className={styles.brand} data-status={copy.address} onClick={(e) => inWindowClick(e, home)}>
+            <a
+              href="#/projects"
+              className={styles.brand}
+              data-status={copy.address}
+              onClick={(e) => inWindowClick(e, home)}
+            >
               <BrandMark size={28} className={styles.brandMark} />
               <span className={styles.brandName}>{site.name}</span>
               <span className={styles.brandSection}>· {copy.section}</span>
@@ -190,7 +200,13 @@ export default function ProjectsApp({ windowId, args }: AppProps<"projects">) {
           </header>
 
           <div className={styles.body}>
-            <ProjectsTaskPane project={project} home={page === null} filter={filter} onFilter={setFilter} onHome={home} />
+            <ProjectsTaskPane
+              project={project}
+              home={page === null}
+              filter={filter}
+              onFilter={setFilter}
+              onHome={home}
+            />
             <main className={styles.main}>
               {page === null ? (
                 <HomePage
@@ -200,7 +216,13 @@ export default function ProjectsApp({ windowId, args }: AppProps<"projects">) {
                   onShowAll={showAll}
                 />
               ) : project ? (
-                <ProjectPage key={project.slug} project={project} idPrefix={windowId} paused={minimized} onHome={home} />
+                <ProjectPage
+                  key={project.slug}
+                  project={project}
+                  idPrefix={windowId}
+                  paused={minimized}
+                  onHome={home}
+                />
               ) : (
                 <div className={styles.notFound}>
                   <h3 tabIndex={-1} data-page-heading>

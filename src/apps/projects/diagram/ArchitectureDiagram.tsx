@@ -38,7 +38,15 @@ function Diagram({ view, layout, className = "" }: { view: CloudView; layout: "g
       <title id={titleId}>{view.title}</title>
       <desc id={descId}>{describe(view)}</desc>
       <defs>
-        <marker id={markerId} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker
+          id={markerId}
+          viewBox="0 0 8 8"
+          refX="7"
+          refY="4"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 0 L 8 4 L 0 8 z" className={styles.arrowHead} />
         </marker>
       </defs>
@@ -97,10 +105,21 @@ function Diagram({ view, layout, className = "" }: { view: CloudView; layout: "g
         const cx = chipCenterX(route, chip.w)
         return (
           <g key={`${edge.from}-${edge.to}-label`}>
-            <rect x={cx - chip.w / 2} y={labelAt.y - chip.h / 2} width={chip.w} height={chip.h} rx={4} className={styles.chipBox} />
+            <rect
+              x={cx - chip.w / 2}
+              y={labelAt.y - chip.h / 2}
+              width={chip.w}
+              height={chip.h}
+              rx={4}
+              className={styles.chipBox}
+            />
             <text className={styles.nodeSublabel} fontSize={EDGE_LABEL_SIZE} textAnchor="middle">
               {lines.map((line, i) => (
-                <tspan key={i} x={cx} y={labelAt.y - chip.h / 2 + CHIP_PAD_Y + EDGE_LABEL_SIZE * 0.8 + i * (EDGE_LABEL_SIZE + 2)}>
+                <tspan
+                  key={i}
+                  x={cx}
+                  y={labelAt.y - chip.h / 2 + CHIP_PAD_Y + EDGE_LABEL_SIZE * 0.8 + i * (EDGE_LABEL_SIZE + 2)}
+                >
                   {line}
                 </tspan>
               ))}

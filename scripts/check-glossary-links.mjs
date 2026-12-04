@@ -10,7 +10,8 @@ const TIMEOUT_MS = 20_000
 const CONCURRENCY = 6
 // Some docs sites refuse requests without a browser-like user agent.
 const HEADERS = {
-  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 link-check",
+  "user-agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 link-check",
   accept: "text/html,application/xhtml+xml",
 }
 
@@ -25,7 +26,14 @@ async function check({ id, docsUrl }) {
     if (to.host !== from.host) problems.push(`redirected to another host: ${to.host}`)
     return { id, docsUrl, status: res.status, finalUrl: res.url, redirected: res.url !== docsUrl, problems }
   } catch (error) {
-    return { id, docsUrl, status: 0, finalUrl: "", redirected: false, problems: [error.cause?.code ?? error.name ?? String(error)] }
+    return {
+      id,
+      docsUrl,
+      status: 0,
+      finalUrl: "",
+      redirected: false,
+      problems: [error.cause?.code ?? error.name ?? String(error)],
+    }
   }
 }
 
@@ -44,5 +52,7 @@ for (const r of results) {
   const extra = r.problems.length ? `  ${r.problems.join("; ")}` : r.redirected ? `  → ${r.finalUrl}` : ""
   console.log(`${mark.padEnd(5)} ${String(r.status).padEnd(3)} ${r.id.padEnd(18)} ${r.docsUrl}${extra}`)
 }
-console.log(`\n${results.length} links, ${results.filter((r) => r.redirected && !r.problems.length).length} redirected within the same site, ${flagged.length} flagged.`)
+console.log(
+  `\n${results.length} links, ${results.filter((r) => r.redirected && !r.problems.length).length} redirected within the same site, ${flagged.length} flagged.`,
+)
 process.exitCode = flagged.length ? 1 : 0

@@ -42,7 +42,10 @@ test("set the 3rd picture from the context menu; it survives a reload", async ({
   await page.reload()
   await logIn(page)
   await expect(wallpaperLayer(page)).toHaveAttribute("data-wallpaper-id", "coes-beach")
-  const background = await wallpaperLayer(page).locator("div").last().evaluate((el) => getComputedStyle(el).backgroundImage)
+  const background = await wallpaperLayer(page)
+    .locator("div")
+    .last()
+    .evaluate((el) => getComputedStyle(el).backgroundImage)
   expect(background).toContain("coes-beach-1920")
 })
 
@@ -76,7 +79,9 @@ test("selection, task pane, details and the Image Viewer by keyboard", async ({ 
   await expect(viewer.getByRole("img", { name: "Coes Beach" })).toBeVisible()
   await page.keyboard.press("ArrowRight")
   await expect(page.getByRole("dialog", { name: "Quinsigamond 2 - Image Viewer" })).toBeVisible()
-  await expect(page.getByRole("group", { name: "Open windows" }).getByRole("button", { name: "Quinsigamond 2 - Image Viewer" })).toBeVisible()
+  await expect(
+    page.getByRole("group", { name: "Open windows" }).getByRole("button", { name: "Quinsigamond 2 - Image Viewer" }),
+  ).toBeVisible()
   // Back to the first picture, then past it: the viewer wraps to the last one.
   for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft")
   await expect(page.getByRole("dialog", { name: "University Park - Image Viewer" })).toBeVisible()
@@ -87,7 +92,9 @@ test("selection, task pane, details and the Image Viewer by keyboard", async ({ 
   // A portrait photo can be viewed but not set as the background.
   await page.keyboard.press("ArrowLeft")
   const portrait = page.getByRole("dialog", { name: "Sunset from my room - Image Viewer" })
-  await expect(portrait.getByRole("button", { name: "Portrait photos can't be used as the background." })).toBeDisabled()
+  await expect(
+    portrait.getByRole("button", { name: "Portrait photos can't be used as the background." }),
+  ).toBeDisabled()
   await page.keyboard.press("ArrowRight")
 
   // The viewer's button sets the background, then shows it's already set.
@@ -160,7 +167,9 @@ test("an unknown saved wallpaper falls back to the default", async ({ page }) =>
   await expect(wallpaperLayer(page)).toHaveAttribute("data-wallpaper-id", "university-park")
 })
 
-test("the Image Viewer fits a landscape and a portrait photo above its toolbar, without scrolling", async ({ page }) => {
+test("the Image Viewer fits a landscape and a portrait photo above its toolbar, without scrolling", async ({
+  page,
+}) => {
   await logIn(page)
   await openPictures(page)
 
@@ -186,12 +195,16 @@ test("the Image Viewer fits a landscape and a portrait photo above its toolbar, 
     expect(img.x + img.width).toBeLessThanOrEqual(win.x + win.width + 0.5)
     expect(bar.y + bar.height).toBeLessThanOrEqual(win.y + win.height + 0.5)
     // No scrollbars: nothing that can scroll (overflow auto/scroll) has more content than room.
-    const scrolls = await viewer.evaluate((el) =>
-      [el, ...el.querySelectorAll("*")].filter((n) => {
-        const { overflowX, overflowY } = getComputedStyle(n)
-        const canScroll = (o: string) => o === "auto" || o === "scroll"
-        return (canScroll(overflowY) && n.scrollHeight > n.clientHeight + 1) || (canScroll(overflowX) && n.scrollWidth > n.clientWidth + 1)
-      }).length,
+    const scrolls = await viewer.evaluate(
+      (el) =>
+        [el, ...el.querySelectorAll("*")].filter((n) => {
+          const { overflowX, overflowY } = getComputedStyle(n)
+          const canScroll = (o: string) => o === "auto" || o === "scroll"
+          return (
+            (canScroll(overflowY) && n.scrollHeight > n.clientHeight + 1) ||
+            (canScroll(overflowX) && n.scrollWidth > n.clientWidth + 1)
+          )
+        }).length,
     )
     expect(scrolls).toBe(0)
     // The window was opened to the photo's shape: a portrait photo makes a taller-than-wide viewer.

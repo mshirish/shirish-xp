@@ -154,15 +154,15 @@ export const projects: Project[] = [
     },
     video: {
       src: levantVideo,
-      description: "Levant Table demo: browsing the menu, adding to the cart, choosing a pickup date and paying the deposit with Stripe in test mode.",
+      description:
+        "Levant Table demo: browsing the menu, adding to the cart, choosing a pickup date and paying the deposit with Stripe in test mode.",
       note: "Recorded on a local copy with placeholder store data and Stripe test mode.",
       hasAudio: false,
     },
     images: [levantTable1, levantTable2, levantTable3],
     repoUrl: "https://github.com/mshirish/Store-Website",
     demoUrl: "https://levant-table.onrender.com",
-    demoNote:
-      "Stripe test mode: card 4242 4242 4242 4242, any future date, any CVC.",
+    demoNote: "Stripe test mode: card 4242 4242 4242 4242, any future date, any CVC.",
     wakeNote: "Free hosting: the first load can take about a minute.",
     extraLinks: [
       {
@@ -197,15 +197,15 @@ export const projects: Project[] = [
         {
           src: levantEvidence4,
           alt: "EC2 instances list: the original store-app instance terminated and a replacement running",
-          caption:
-            "Self-healing: after an instance was terminated, the Auto Scaling group launched a replacement",
+          caption: "Self-healing: after an instance was terminated, the Auto Scaling group launched a replacement",
           width: 1200,
           height: 245,
         },
       ],
     },
     caseStudy: {
-      overview: "A fictional family store took cake and catering orders by phone, so orders got missed and large ones never showed up. Now customers order online, pay a deposit to confirm, and pick a pickup time. Staff manage every order from one admin page.",
+      overview:
+        "A fictional family store took cake and catering orders by phone, so orders got missed and large ones never showed up. Now customers order online, pay a deposit to confirm, and pick a pickup time. Staff manage every order from one admin page.",
       built: [
         "Secure Stripe payments: every order is confirmed exactly once, even if the customer closes the browser.",
         "A database for four product types priced differently: by size, by pound, by unit and by tray.",
@@ -219,10 +219,17 @@ export const projects: Project[] = [
             id: "live",
             tabLabel: "Live today",
             title: "Render + Neon",
-            caption: "The live demo runs on free hosting: [Render](term:render) for the app, [Neon](term:neon) for the database, [Cloudflare R2](term:cloudflare-r2) for images.",
+            caption:
+              "The live demo runs on free hosting: [Render](term:render) for the app, [Neon](term:neon) for the database, [Cloudflare R2](term:cloudflare-r2) for images.",
             nodes: [
               { id: "visitor", label: "Visitor", col: 0, row: 0 },
-              { id: "render", label: "Render web service", sublabel: "Docker · gunicorn · Django · WhiteNoise", col: 1, row: 0 },
+              {
+                id: "render",
+                label: "Render web service",
+                sublabel: "Docker · gunicorn · Django · WhiteNoise",
+                col: 1,
+                row: 0,
+              },
               { id: "stripe", label: "Stripe Checkout", sublabel: "test mode", col: 2, row: 0 },
               { id: "neon", label: "Neon Postgres", sublabel: "serverless · pooled connection", col: 1, row: 1 },
               { id: "r2", label: "Cloudflare R2", sublabel: "uploaded media", col: 2, row: 1 },
@@ -238,13 +245,26 @@ export const projects: Project[] = [
             id: "aws",
             tabLabel: "AWS",
             title: "ALB + Auto Scaling + RDS",
-            caption: "Built on [AWS](term:aws) with [Terraform](term:terraform), tested end to end, then shut down to save cost. One command rebuilds it.",
+            caption:
+              "Built on [AWS](term:aws) with [Terraform](term:terraform), tested end to end, then shut down to save cost. One command rebuilds it.",
             note: "Each layer only accepts traffic from the layer in front of it, across two [availability zones](term:availability-zone).",
             nodes: [
               { id: "visitor", label: "Visitor", col: 0, row: 0 },
-              { id: "alb", label: "Application Load Balancer", sublabel: "HTTP :80 · health check /healthz/", col: 1, row: 0 },
+              {
+                id: "alb",
+                label: "Application Load Balancer",
+                sublabel: "HTTP :80 · health check /healthz/",
+                col: 1,
+                row: 0,
+              },
               { id: "r2", label: "Cloudflare R2", sublabel: "uploaded media", col: 0, row: 1 },
-              { id: "asg", label: "Auto Scaling group", sublabel: "1–2 EC2 instances · Docker · gunicorn", col: 1, row: 1 },
+              {
+                id: "asg",
+                label: "Auto Scaling group",
+                sublabel: "1–2 EC2 instances · Docker · gunicorn",
+                col: 1,
+                row: 1,
+              },
               { id: "stripe", label: "Stripe Checkout", sublabel: "test mode", col: 2, row: 1 },
               { id: "rds", label: "RDS PostgreSQL 16", sublabel: "private subnets · single-AZ", col: 1, row: 2 },
             ],
@@ -274,7 +294,8 @@ export const projects: Project[] = [
     name: "DevPilot",
     categories: ["ai", "backend"],
     subtitle: "Ask questions about a codebase in plain English; every answer shows its source files",
-    summary: "An AI assistant for [GitHub](term:github) repositories. It reads the code and answers questions about it, linking to the files it used.",
+    summary:
+      "An AI assistant for [GitHub](term:github) repositories. It reads the code and answers questions about it, linking to the files it used.",
     tech: [
       "Java 21",
       "Spring Boot",
@@ -300,7 +321,8 @@ export const projects: Project[] = [
     },
     video: {
       src: devpilotVideo,
-      description: "DevPilot demo: indexing a repository, asking a question in plain English and opening a cited file on GitHub.",
+      description:
+        "DevPilot demo: indexing a repository, asking a question in plain English and opening a cited file on GitHub.",
       note: "Recorded on a local copy indexing a small demo repository; the answer is real.",
       hasAudio: false,
     },
@@ -355,7 +377,8 @@ export const projects: Project[] = [
       ],
     },
     caseStudy: {
-      overview: "Learning a new codebase means opening file after file to see how one feature works. DevPilot connects to GitHub, reads a repository, and answers questions about it in plain English, with links to the files behind each answer.",
+      overview:
+        "Learning a new codebase means opening file after file to see how one feature works. DevPilot connects to GitHub, reads a repository, and answers questions about it in plain English, with links to the files behind each answer.",
       built: [
         "The question-and-answer pipeline: finds the right code, builds the AI prompt and streams the answer live.",
         "Reliable indexing: if the server restarts mid-job, the repository is marked failed and can be retried instead of getting stuck.",
@@ -403,7 +426,8 @@ export const projects: Project[] = [
     slug: "cityfix-ai",
     name: "CityFix AI",
     subtitle: "Residents report city problems with a photo; staff see AI-scored priorities",
-    summary: "A city reporting app: residents send a photo of a problem, and AI scores how urgent it is so staff can see what matters most.",
+    summary:
+      "A city reporting app: residents send a photo of a problem, and AI scores how urgent it is so staff can see what matters most.",
     highlight: "2nd of 15 teams · Clark IEEE Hackathon 2026",
     categories: ["ai", "hackathon"],
     tech: ["Next.js 14", "TypeScript", "Supabase PostgreSQL", "OpenAI GPT-4o", "Zod", "Leaflet", "Tailwind CSS"],
@@ -424,7 +448,8 @@ export const projects: Project[] = [
     // demoUrl: add once hosted
     video: {
       src: cityfixVideo,
-      description: "CityFix AI demo: a pothole photo report, its GPT-4o urgency, impact and priority scores, the staff dashboard and the public issue map.",
+      description:
+        "CityFix AI demo: a pothole photo report, its GPT-4o urgency, impact and priority scores, the staff dashboard and the public issue map.",
       note: "Demo mode: a saved GPT-4o result, no live AI calls.",
       hasAudio: false,
     },
@@ -442,7 +467,8 @@ export const projects: Project[] = [
       "Act: staff see every report's priority on a dashboard, with urgent ones highlighted and a map of all issues.",
     ],
     caseStudy: {
-      overview: "Cities collect problem reports through hotlines and web forms, and staff spend hours sorting vague complaints. CityFix AI turns a resident's photo into a scored report, so staff can quickly see which problems are most urgent.",
+      overview:
+        "Cities collect problem reports through hotlines and web forms, and staff spend hours sorting vague complaints. CityFix AI turns a resident's photo into a scored report, so staff can quickly see which problems are most urgent.",
       built: [
         "The multilingual chat: residents report in any of 8 languages; the AI asks follow-up questions and writes a clear report for staff.",
         "Photo assessment: AI reads the photo and rates severity, with keyword rules as a backup when no AI key is set.",
@@ -462,7 +488,8 @@ export const projects: Project[] = [
     name: "CartTweak",
     categories: ["hackathon", "backend"],
     subtitle: "Scores your groceries and suggests healthier swaps within your budget",
-    summary: "Upload a Kroger receipt or a shopping list. CartTweak scores how healthy it is and suggests up to two swaps that fit your goal and budget.",
+    summary:
+      "Upload a Kroger receipt or a shopping list. CartTweak scores how healthy it is and suggests up to two swaps that fit your goal and budget.",
     highlight: "1st of 15 teams · Hack4Good 2026",
     tech: [
       "TypeScript",
@@ -511,7 +538,8 @@ export const projects: Project[] = [
       "Swap: you get a health score out of 100 and up to two swaps that fit your goal and budget.",
     ],
     caseStudy: {
-      overview: "Picking healthier groceries in the store is hard: labels use different serving sizes, and the better option may cost more. CartTweak reads what you already buy, scores it, and suggests up to two swaps toward one goal, like more protein or less sugar, without going over budget.",
+      overview:
+        "Picking healthier groceries in the store is hard: labels use different serving sizes, and the better option may cost more. CartTweak reads what you already buy, scores it, and suggests up to two swaps toward one goal, like more protein or less sugar, without going over budget.",
       built: [
         "The swap engine: finds similar foods that meet your goal and fit your whole-trip budget, with prices tracked exactly to the cent.",
         "Strict product matching: nutrition shows only when the barcode matches USDA data exactly; unknown values stay unknown.",

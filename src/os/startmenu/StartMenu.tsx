@@ -147,13 +147,7 @@ export function StartMenu({ onClose, startButtonRef }: StartMenuProps) {
       <div className={styles.columns}>
         <div className={styles.left} data-main>
           {pinned.map((app) => (
-            <AppItem
-              key={app.id}
-              app={app}
-              subtitle={SUBTITLES[app.id]}
-              onLaunch={launch}
-              onHover={closeFlyout}
-            />
+            <AppItem key={app.id} app={app} subtitle={SUBTITLES[app.id]} onLaunch={launch} onHover={closeFlyout} />
           ))}
           <div className={styles.separator} role="separator" />
           {recent.map((app) => (

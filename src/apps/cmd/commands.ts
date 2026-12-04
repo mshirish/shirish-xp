@@ -92,7 +92,16 @@ const commands: Command[] = [
     name: "projects",
     description: descriptions.projects,
     run: () =>
-      ok(copy.projects.intro, "", ...columns(projects.map((p) => [`  ${p.name}`, p.slug]), 4), "", copy.projects.hint),
+      ok(
+        copy.projects.intro,
+        "",
+        ...columns(
+          projects.map((p) => [`  ${p.name}`, p.slug]),
+          4,
+        ),
+        "",
+        copy.projects.hint,
+      ),
   },
   {
     name: "open",

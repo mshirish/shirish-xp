@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest"
-import {
-  canGoBack,
-  canGoForward,
-  createHistory,
-  currentEntry,
-  currentPage,
-  goBack,
-  goForward,
-  visit,
-} from "./history"
+import { canGoBack, canGoForward, createHistory, currentEntry, currentPage, goBack, goForward, visit } from "./history"
 
 describe("project window history", () => {
   it("starts on the given page with nowhere to go", () => {

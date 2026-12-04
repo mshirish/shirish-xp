@@ -15,7 +15,9 @@ const BUDGET_PER_30S = 6 * MB
 
 const probe = (file, args) => execFileSync("ffprobe", ["-v", "error", ...args, file], { encoding: "utf8" }).trim()
 
-const slugs = readdirSync(SRC).filter((d) => existsSync(`${SRC}${d}/brag.mp4`)).sort()
+const slugs = readdirSync(SRC)
+  .filter((d) => existsSync(`${SRC}${d}/brag.mp4`))
+  .sort()
 if (slugs.length === 0) throw new Error("No video-src/<slug>/brag.mp4 sources found")
 
 for (const slug of slugs) {
@@ -30,11 +32,24 @@ for (const slug of slugs) {
   let crf = 26
   for (;;) {
     execFileSync("ffmpeg", [
-      "-v", "error", "-y", "-i", input,
-      "-vf", "scale=1280:720:flags=lanczos",
-      "-c:v", "libx264", "-preset", "slow", "-crf", String(crf), "-pix_fmt", "yuv420p",
+      "-v",
+      "error",
+      "-y",
+      "-i",
+      input,
+      "-vf",
+      "scale=1280:720:flags=lanczos",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "slow",
+      "-crf",
+      String(crf),
+      "-pix_fmt",
+      "yuv420p",
       ...(hasAudio ? ["-c:a", "aac", "-b:a", "128k"] : ["-an"]),
-      "-movflags", "+faststart",
+      "-movflags",
+      "+faststart",
       output,
     ])
     const size = statSync(output).size

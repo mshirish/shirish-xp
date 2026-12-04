@@ -12,21 +12,23 @@ interface AllProgramsFlyoutProps {
 export function AllProgramsFlyout({ onLaunch, onLink }: AllProgramsFlyoutProps) {
   return (
     <div className={styles.flyout} role="menu" aria-label="All Programs" data-flyout>
-      {apps.filter((app) => app.startMenu !== false).map((app) => {
-        const Icon = app.icon
-        return (
-          <button
-            key={app.id}
-            type="button"
-            role="menuitem"
-            className={styles.flyoutItem}
-            onClick={() => onLaunch(app.id)}
-          >
-            <Icon size={16} />
-            {app.title}
-          </button>
-        )
-      })}
+      {apps
+        .filter((app) => app.startMenu !== false)
+        .map((app) => {
+          const Icon = app.icon
+          return (
+            <button
+              key={app.id}
+              type="button"
+              role="menuitem"
+              className={styles.flyoutItem}
+              onClick={() => onLaunch(app.id)}
+            >
+              <Icon size={16} />
+              {app.title}
+            </button>
+          )
+        })}
       <div className={styles.separator} role="separator" />
       {links.map((link) => {
         const Icon = link.icon

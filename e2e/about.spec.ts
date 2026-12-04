@@ -87,7 +87,9 @@ test("About Me in-text links open My Projects on a project, and other apps", asy
   await expect(projects.getByRole("heading", { name: "CityFix AI", level: 3 })).toBeVisible()
   await expect(page).toHaveURL(/#\/projects\/cityfix-ai$/)
   // My Projects is the active window, above About Me.
-  await expect(page.getByRole("group", { name: "Open windows" }).locator("[aria-pressed=true]")).toHaveText("My Projects")
+  await expect(page.getByRole("group", { name: "Open windows" }).locator("[aria-pressed=true]")).toHaveText(
+    "My Projects",
+  )
 
   await about.getByRole("heading", { name: "About Me", level: 2 }).click()
   await about.getByRole("button", { name: "Contact Me" }).click()

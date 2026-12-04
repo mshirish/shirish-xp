@@ -15,7 +15,12 @@ function audit(): string[] {
     const label = el.getAttribute("aria-label")
     if (label) return label
     const labelledBy = el.getAttribute("aria-labelledby")
-    if (labelledBy) return labelledBy.split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim()
+    if (labelledBy)
+      return labelledBy
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent ?? "")
+        .join(" ")
+        .trim()
     if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
       return (el.labels?.[0]?.textContent ?? el.title).trim()
     }
@@ -25,7 +30,8 @@ function audit(): string[] {
   if (!document.documentElement.lang) issues.push("<html> has no lang")
   if (!document.title) issues.push("no <title>")
 
-  const interactive = "button, a[href], input:not([type=hidden]), textarea, select, [role=button], [role=menuitem], [role=tab], [role=dialog], [role=menu]"
+  const interactive =
+    "button, a[href], input:not([type=hidden]), textarea, select, [role=button], [role=menuitem], [role=tab], [role=dialog], [role=menu]"
   for (const el of document.querySelectorAll<HTMLElement>(interactive)) {
     if (el.closest("[aria-hidden=true]")) {
       if (el.tabIndex >= 0 && !el.closest("[inert]")) issues.push(`focusable inside aria-hidden: ${describe(el)}`)
@@ -33,8 +39,10 @@ function audit(): string[] {
     }
     if (!accessibleName(el)) issues.push(`no accessible name: ${describe(el)}`)
   }
-  for (const el of document.querySelectorAll("iframe:not([title])")) issues.push(`iframe without title: ${describe(el)}`)
-  for (const el of document.querySelectorAll("img:not([alt])")) issues.push(`img without alt: ${(el as HTMLImageElement).src}`)
+  for (const el of document.querySelectorAll("iframe:not([title])"))
+    issues.push(`iframe without title: ${describe(el)}`)
+  for (const el of document.querySelectorAll("img:not([alt])"))
+    issues.push(`img without alt: ${(el as HTMLImageElement).src}`)
   for (const el of document.querySelectorAll<HTMLElement>("svg[role=img]:not([aria-hidden=true])")) {
     if (!accessibleName(el)) issues.push("svg role=img without a name")
   }
@@ -50,8 +58,10 @@ function audit(): string[] {
       }
     }
   }
-  for (const el of document.querySelectorAll("a a, a button, button a, button button")) issues.push(`nested interactive: ${describe(el)}`)
-  for (const el of document.querySelectorAll<HTMLElement>("[tabindex]")) if (el.tabIndex > 0) issues.push(`tabindex > 0: ${describe(el)}`)
+  for (const el of document.querySelectorAll("a a, a button, button a, button button"))
+    issues.push(`nested interactive: ${describe(el)}`)
+  for (const el of document.querySelectorAll<HTMLElement>("[tabindex]"))
+    if (el.tabIndex > 0) issues.push(`tabindex > 0: ${describe(el)}`)
 
   // Contrast, only where the text sits on a solid, opaque background (gradients and photos need a human).
   const rgba = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number)
@@ -65,7 +75,10 @@ function audit(): string[] {
     const el = node.parentElement
     if (!el || checked.has(el) || !node.textContent?.trim()) continue
     checked.add(el)
-    if (el.closest("script, style, svg, .visually-hidden, [hidden], [aria-hidden=true], [disabled], [aria-disabled=true]")) continue
+    if (
+      el.closest("script, style, svg, .visually-hidden, [hidden], [aria-hidden=true], [disabled], [aria-disabled=true]")
+    )
+      continue
     const box = el.getBoundingClientRect()
     const style = getComputedStyle(el)
     if (!box.width || !box.height || style.visibility === "hidden") continue
@@ -87,7 +100,10 @@ function audit(): string[] {
     const ratio = (hi! + 0.05) / (lo! + 0.05)
     const size = parseFloat(style.fontSize)
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700)
-    if (ratio < (large ? 3 : 4.5)) issues.push(`contrast ${ratio.toFixed(2)}:1 ${describe(el)} (${style.color} on rgb(${background.slice(0, 3).join(", ")}))`)
+    if (ratio < (large ? 3 : 4.5))
+      issues.push(
+        `contrast ${ratio.toFixed(2)}:1 ${describe(el)} (${style.color} on rgb(${background.slice(0, 3).join(", ")}))`,
+      )
   }
   return [...new Set(issues)]
 }
@@ -141,7 +157,9 @@ test("My Pictures with its context menu, then the Image Viewer", async ({ page }
 test("a project page", async ({ page }) => {
   await page.goto("/#/projects/levant-table")
   await page.getByRole("button", { name: /Shirish Maharjan/ }).click()
-  await expect(page.getByRole("dialog", { name: "My Projects" }).getByRole("heading", { name: "Levant Table" })).toBeVisible()
+  await expect(
+    page.getByRole("dialog", { name: "My Projects" }).getByRole("heading", { name: "Levant Table" }),
+  ).toBeVisible()
   await expectClean(page)
 })
 

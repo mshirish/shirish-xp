@@ -20,7 +20,15 @@ const textStyle = (t: BannerText, size: number): CSSProperties => ({
  * Decorative (aria-hidden): the project's name is always in real text next to it.
  * `children` sit on top (card badges, the video, a play button).
  */
-export function ProjectBanner({ project, className, children }: { project: Project; className?: string; children?: ReactNode }) {
+export function ProjectBanner({
+  project,
+  className,
+  children,
+}: {
+  project: Project
+  className?: string
+  children?: ReactNode
+}) {
   const { banner } = project
   return (
     <div className={cx(styles.frame, className)}>

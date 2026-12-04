@@ -24,8 +24,25 @@
   --brand-orange: #f0621e;
 
   /* Start menu */
-  --startmenu-bar: linear-gradient(180deg, #1868ce 0%, #0e60cb 12%, #1164cf 32%, #1e70d9 54%, #297ae0 65%, #3786e5 79%, #4791eb 100%);
-  --startmenu-footer: linear-gradient(180deg, #4282d6 0%, #3b85e0 4%, #418ae3 8%, #3a85e0 40%, #3780dc 60%, #1c5ac7 100%);
+  --startmenu-bar: linear-gradient(
+    180deg,
+    #1868ce 0%,
+    #0e60cb 12%,
+    #1164cf 32%,
+    #1e70d9 54%,
+    #297ae0 65%,
+    #3786e5 79%,
+    #4791eb 100%
+  );
+  --startmenu-footer: linear-gradient(
+    180deg,
+    #4282d6 0%,
+    #3b85e0 4%,
+    #418ae3 8%,
+    #3a85e0 40%,
+    #3780dc 60%,
+    #1c5ac7 100%
+  );
   --startmenu-frame: #2d6ed9;
   --startmenu-right: #d3e5fa;
   --startmenu-right-border: #95bdee;

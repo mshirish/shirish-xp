@@ -8,12 +8,19 @@ describe("isEmail", () => {
     expect(isEmail(v)).toBe(true)
   })
 
-  it.each(["", "ada", "ada@", "@example.com", "ada@example", "ada @example.com", "ada@@example.com", "ada@.com", "ada@example."])(
-    "rejects %j",
-    (v) => {
-      expect(isEmail(v)).toBe(false)
-    },
-  )
+  it.each([
+    "",
+    "ada",
+    "ada@",
+    "@example.com",
+    "ada@example",
+    "ada @example.com",
+    "ada@@example.com",
+    "ada@.com",
+    "ada@example.",
+  ])("rejects %j", (v) => {
+    expect(isEmail(v)).toBe(false)
+  })
 
   it("rejects addresses longer than 254 characters", () => {
     expect(isEmail(`${"a".repeat(250)}@x.io`)).toBe(false)

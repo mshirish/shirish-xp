@@ -15,7 +15,10 @@ test.describe("small screens", () => {
     await expect(page.locator("#projects article")).toHaveCount(4)
     await expect(page.getByRole("heading", { level: 3, name: "Clover Tech Nepal" })).toBeVisible()
     await expect(page.getByText("Apr 2023 – Jul 2023")).toBeVisible()
-    await expect(page.getByRole("link", { name: "Email" }).first()).toHaveAttribute("href", "mailto:mshirish2002@gmail.com")
+    await expect(page.getByRole("link", { name: "Email" }).first()).toHaveAttribute(
+      "href",
+      "mailto:mshirish2002@gmail.com",
+    )
     // No OS: no boot, no login, no taskbar.
     await expect(page.getByRole("button", { name: "Start" })).toHaveCount(0)
     await expect(page.getByRole("button", { name: /Shirish Maharjan/ })).toHaveCount(0)

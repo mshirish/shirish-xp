@@ -24,7 +24,9 @@ describe("parseRichText", () => {
   })
 
   it("parses several links, including adjacent ones at the edges", () => {
-    expect(parseRichText("[My Projects](app:projects) or [Contact Me](app:contact)[CityFix AI](project:cityfix-ai)")).toEqual([
+    expect(
+      parseRichText("[My Projects](app:projects) or [Contact Me](app:contact)[CityFix AI](project:cityfix-ai)"),
+    ).toEqual([
       { type: "link", label: "My Projects", kind: "app", target: "projects" },
       { type: "text", text: " or " },
       { type: "link", label: "Contact Me", kind: "app", target: "contact" },

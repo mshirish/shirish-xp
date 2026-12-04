@@ -62,7 +62,9 @@ test.describe("Command Prompt", () => {
     await input.press("Enter")
     const projects = page.getByRole("dialog", { name: "My Projects" })
     await expect(projects).toBeVisible()
-    await expect(projects.getByRole("textbox", { name: /address/i })).toHaveValue("https://shirish.xp/projects/devpilot")
+    await expect(projects.getByRole("textbox", { name: /address/i })).toHaveValue(
+      "https://shirish.xp/projects/devpilot",
+    )
     await expect.poll(() => page.evaluate(() => location.hash)).toBe("#/projects/devpilot")
 
     // My Projects now covers the prompt: bring it back from the taskbar, which focuses the input.

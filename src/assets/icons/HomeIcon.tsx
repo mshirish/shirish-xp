@@ -22,7 +22,13 @@ export function HomeIcon({ size = 24, className }: IconProps) {
       </defs>
       <rect x="15.5" y="3.5" width="3" height="6" fill="#9A5A3A" stroke="#6B3B22" strokeWidth="0.8" />
       <path d="M5 11.5 V21 H19 V11.5 L12 5.5 Z" fill={`url(#${id}w)`} stroke="#8C8470" strokeWidth="0.9" />
-      <path d="M1.8 12.6 L12 3.4 L22.2 12.6 L20.6 14 L12 6.4 L3.4 14 Z" fill={`url(#${id}r)`} stroke="#8E2410" strokeWidth="0.9" strokeLinejoin="round" />
+      <path
+        d="M1.8 12.6 L12 3.4 L22.2 12.6 L20.6 14 L12 6.4 L3.4 14 Z"
+        fill={`url(#${id}r)`}
+        stroke="#8E2410"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
       <rect x="10" y="14" width="4.4" height="7" rx="0.6" fill={`url(#${id}d)`} stroke="#173F94" strokeWidth="0.8" />
       <rect x="6.6" y="13.4" width="2.4" height="2.4" fill="#BFE0FF" stroke="#5C7FB8" strokeWidth="0.6" />
       <rect x="15.4" y="13.4" width="2.4" height="2.4" fill="#BFE0FF" stroke="#5C7FB8" strokeWidth="0.6" />

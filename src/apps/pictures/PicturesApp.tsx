@@ -100,9 +100,14 @@ export default function PicturesApp({ windowId }: AppProps) {
     // Arrow keys move through the grid, like an Explorer folder.
     const buttons = Array.from(gridRef.current?.querySelectorAll<HTMLButtonElement>("[data-picture]") ?? [])
     const perRow = Math.max(1, buttons.filter((b) => b.offsetTop === buttons[0]?.offsetTop).length)
-    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perRow, ArrowUp: -perRow, Home: -index, End: buttons.length - 1 - index }[
-      e.key
-    ]
+    const step = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowDown: perRow,
+      ArrowUp: -perRow,
+      Home: -index,
+      End: buttons.length - 1 - index,
+    }[e.key]
     if (step === undefined) return
     e.preventDefault()
     const next = buttons[index + step]
@@ -150,7 +155,12 @@ export default function PicturesApp({ windowId }: AppProps) {
 
       <div className={styles.content}>
         <TaskPane label={copy.taskPaneLabel}>
-          <TaskBox title={copy.panes.tasks} open={panes.tasks} onToggle={() => setPanes((p) => ({ ...p, tasks: !p.tasks }))} special>
+          <TaskBox
+            title={copy.panes.tasks}
+            open={panes.tasks}
+            onToggle={() => setPanes((p) => ({ ...p, tasks: !p.tasks }))}
+            special
+          >
             <button
               type="button"
               className={styles.task}
@@ -161,7 +171,11 @@ export default function PicturesApp({ windowId }: AppProps) {
               {copy.panes.setBackground}
             </button>
           </TaskBox>
-          <TaskBox title={copy.panes.details} open={panes.details} onToggle={() => setPanes((p) => ({ ...p, details: !p.details }))}>
+          <TaskBox
+            title={copy.panes.details}
+            open={panes.details}
+            onToggle={() => setPanes((p) => ({ ...p, details: !p.details }))}
+          >
             {selected ? (
               <dl className={styles.details}>
                 <dt className="visually-hidden">{copy.panes.title}</dt>

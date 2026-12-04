@@ -111,7 +111,12 @@ export default function ResumeApp({ windowId, args }: AppProps<"resume">) {
 
       <div className={styles.viewer}>
         {state === "ready" && (
-          <iframe key={url} className={styles.pdf} src={url + EMBED_PARAMS} title={`${copy.frameTitle}: ${version.label}`} />
+          <iframe
+            key={url}
+            className={styles.pdf}
+            src={url + EMBED_PARAMS}
+            title={`${copy.frameTitle}: ${version.label}`}
+          />
         )}
         {state === "missing" && (
           <div className={styles.missing}>

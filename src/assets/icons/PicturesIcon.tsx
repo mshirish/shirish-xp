@@ -23,7 +23,13 @@ export function PicturesIcon({ size = 32, className }: IconProps) {
         </linearGradient>
       </defs>
       {/* Folder back with its tab */}
-      <path d="M3.5 10.5 Q3.5 8.5 5.5 8.5 H17 L20.5 12 H41 Q43 12 43 14 V40 H3.5 Z" fill={`url(#${id}back)`} stroke="#A87A12" strokeWidth="1.2" strokeLinejoin="round" />
+      <path
+        d="M3.5 10.5 Q3.5 8.5 5.5 8.5 H17 L20.5 12 H41 Q43 12 43 14 V40 H3.5 Z"
+        fill={`url(#${id}back)`}
+        stroke="#A87A12"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
       {/* The photo, tilted, sticking out of the folder */}
       <g transform="rotate(-8 26 22)">
         <rect x="13" y="9" width="27" height="21" fill="#FFFFFF" stroke="#8C8C8C" strokeWidth="1" />
@@ -32,7 +38,13 @@ export function PicturesIcon({ size = 32, className }: IconProps) {
         {detail && <circle cx="33" cy="15.5" r="2.2" fill="#FFF6B0" />}
       </g>
       {/* Folder front */}
-      <path d="M2.5 21 Q2.5 19.5 4 19.5 H44.5 Q46 19.5 45.6 21 L42.5 41.5 Q42.2 43 40.7 43 H5.6 Q4.1 43 3.9 41.5 Z" fill={`url(#${id}front)`} stroke="#A87A12" strokeWidth="1.2" strokeLinejoin="round" />
+      <path
+        d="M2.5 21 Q2.5 19.5 4 19.5 H44.5 Q46 19.5 45.6 21 L42.5 41.5 Q42.2 43 40.7 43 H5.6 Q4.1 43 3.9 41.5 Z"
+        fill={`url(#${id}front)`}
+        stroke="#A87A12"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
       {detail && <path d="M5 22.5 H43" stroke="#FFF8D2" strokeWidth="1.2" strokeLinecap="round" opacity="0.9" />}
     </svg>
   )

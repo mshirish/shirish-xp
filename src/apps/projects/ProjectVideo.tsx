@@ -65,7 +65,12 @@ export function ProjectVideo({ project, video, paused }: { project: Project; vid
           onEnded={() => setShowBanner(true)}
         />
         {showBanner && (
-          <button type="button" className={styles.playButton} onClick={play} aria-label={`${copy.media.play}: ${video.description}`}>
+          <button
+            type="button"
+            className={styles.playButton}
+            onClick={play}
+            aria-label={`${copy.media.play}: ${video.description}`}
+          >
             <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" focusable="false">
               <circle cx="24" cy="24" r="23" fill="rgb(0 0 0 / 0.6)" />
               <path d="M19 15.5v17l14-8.5z" fill="#fff" />

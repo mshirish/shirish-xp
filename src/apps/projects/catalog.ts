@@ -52,7 +52,13 @@ function galleryCoversImages(project: Project) {
   return project.images.every((src) => items.some((item) => item.src === src))
 }
 
-const toSlide = ({ src, alt, caption, width, height }: GalleryItem): MediaSlide => ({ src, alt, caption, width, height })
+const toSlide = ({ src, alt, caption, width, height }: GalleryItem): MediaSlide => ({
+  src,
+  alt,
+  caption,
+  width,
+  height,
+})
 
 /** What the badges on a card's banner count: the video, and the screenshots under it. */
 export function mediaCounts(project: Project): { videos: number; images: number } {

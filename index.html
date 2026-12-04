@@ -9,8 +9,16 @@
       #root holds the prerendered PlainSite for crawlers, no-JS visitors and small screens.
       With JS on a wide screen the OS replaces it, so keep it out of sight until then.
     -->
-    <script>document.documentElement.setAttribute("data-js", "")</script>
-    <style>@media (min-width: 900px) { html[data-js] #root > [data-prerendered] { visibility: hidden; } }</style>
+    <script>
+      document.documentElement.setAttribute("data-js", "")
+    </script>
+    <style>
+      @media (min-width: 900px) {
+        html[data-js] #root > [data-prerendered] {
+          visibility: hidden;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"><!--prerender--></div>

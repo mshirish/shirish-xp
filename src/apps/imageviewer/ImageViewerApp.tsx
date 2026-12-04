@@ -63,10 +63,22 @@ export default function ImageViewerApp({ windowId, args }: AppProps<"imageviewer
         />
       </div>
       <div className={styles.toolbar} role="toolbar" aria-label={copy.toolbarLabel} data-no-drag>
-        <button type="button" className={styles.button} aria-label={copy.previous} title={copy.previous} onClick={() => step(-1)}>
+        <button
+          type="button"
+          className={styles.button}
+          aria-label={copy.previous}
+          title={copy.previous}
+          onClick={() => step(-1)}
+        >
           <PreviousImageIcon />
         </button>
-        <button type="button" className={styles.button} aria-label={copy.next} title={copy.next} onClick={() => step(1)}>
+        <button
+          type="button"
+          className={styles.button}
+          aria-label={copy.next}
+          title={copy.next}
+          onClick={() => step(1)}
+        >
           <NextImageIcon />
         </button>
         <span className={styles.separator} aria-hidden="true" />

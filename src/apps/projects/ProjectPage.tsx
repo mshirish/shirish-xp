@@ -134,7 +134,11 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
       {/* Screenshots under the video (DevPilot's captioned set, Levant's storefront) */}
       {slides.length > 0 && (
         <Section id={id("screenshots")} label={copy.sections.screenshots}>
-          <Gallery key={project.slug} slides={slides} label={`${project.name} ${copy.sections.screenshots.toLowerCase()}`} />
+          <Gallery
+            key={project.slug}
+            slides={slides}
+            label={`${project.name} ${copy.sections.screenshots.toLowerCase()}`}
+          />
         </Section>
       )}
 
@@ -214,7 +218,12 @@ export function ProjectPage({ project, idPrefix, paused = false, onHome }: Proje
           </p>
           {credits.detail && (
             <p className={styles.body}>
-              <TextWithPeopleLinked text={credits.detail} people={credits.people} linkClassName={styles.textLink} arrow />
+              <TextWithPeopleLinked
+                text={credits.detail}
+                people={credits.people}
+                linkClassName={styles.textLink}
+                arrow
+              />
             </p>
           )}
         </Section>

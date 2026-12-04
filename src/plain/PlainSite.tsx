@@ -137,8 +137,14 @@ export function PlainSite() {
                   ))}
                 </ul>
                 <p className={styles.projectLinks}>
-                  {project.demoUrl && <ExternalLink arrow href={project.demoUrl}>{copy.project.demo}</ExternalLink>}
-                  <ExternalLink arrow href={project.repoUrl}>{copy.project.repo}</ExternalLink>
+                  {project.demoUrl && (
+                    <ExternalLink arrow href={project.demoUrl}>
+                      {copy.project.demo}
+                    </ExternalLink>
+                  )}
+                  <ExternalLink arrow href={project.repoUrl}>
+                    {copy.project.repo}
+                  </ExternalLink>
                 </p>
                 {project.demoUrl && project.wakeNote && <p className={styles.note}>{project.wakeNote}</p>}
               </article>
@@ -151,7 +157,13 @@ export function PlainSite() {
           {experience.map((item) => (
             <article key={item.company} className={styles.entry}>
               <h3>
-                {item.companyHref ? <ExternalLink arrow href={item.companyHref}>{item.company}</ExternalLink> : item.company}
+                {item.companyHref ? (
+                  <ExternalLink arrow href={item.companyHref}>
+                    {item.company}
+                  </ExternalLink>
+                ) : (
+                  item.company
+                )}
               </h3>
               <p className={styles.note}>{item.location}</p>
               {item.roles.map((role) => (
@@ -173,7 +185,9 @@ export function PlainSite() {
             <article key={item.degree} className={styles.entry}>
               <h3>{item.degree}</h3>
               <p>
-                <ExternalLink arrow href={item.schoolHref}>{item.school}</ExternalLink>
+                <ExternalLink arrow href={item.schoolHref}>
+                  {item.school}
+                </ExternalLink>
               </p>
               <p className={styles.note}>
                 {item.location} · {item.date}
@@ -198,7 +212,9 @@ export function PlainSite() {
                     {cert.issuer}
                     {cert.date && ` · ${cert.date}`}
                   </p>
-                  <ExternalLink arrow href={cert.credentialUrl}>{copy.credentialLink}</ExternalLink>
+                  <ExternalLink arrow href={cert.credentialUrl}>
+                    {copy.credentialLink}
+                  </ExternalLink>
                 </div>
               </li>
             ))}
@@ -239,7 +255,8 @@ export function PlainSite() {
               <div key={t.id} id={`term-${t.id}`} className={styles.term}>
                 <dt className={styles.termName}>{t.term}</dt>
                 <dd>
-                  {t.short} <ExternalLink arrow href={t.docsUrl}>
+                  {t.short}{" "}
+                  <ExternalLink arrow href={t.docsUrl}>
                     {copy.glossaryDocs}
                     <span className="visually-hidden"> for {t.term}</span>
                   </ExternalLink>

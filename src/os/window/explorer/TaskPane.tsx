@@ -27,7 +27,13 @@ export function TaskBox({ title, open, onToggle, special, children }: TaskBoxPro
   return (
     <section className={cx(styles.box, special && styles.special)}>
       <h3 className={styles.boxHeading}>
-        <button type="button" className={styles.boxToggle} aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
+        <button
+          type="button"
+          className={styles.boxToggle}
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={onToggle}
+        >
           <span>{title}</span>
           <ChevronCircleIcon open={open} tone={special ? "dark" : "light"} />
         </button>

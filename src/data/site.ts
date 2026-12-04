@@ -363,9 +363,6 @@ export const site = {
   /** Login screen copy */
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",
-    footer: [
-      "After you log on, the system's yours to explore.",
-      "Every window holds a piece of my work.",
-    ],
+    footer: ["After you log on, the system's yours to explore.", "Every window holds a piece of my work."],
   },
 }

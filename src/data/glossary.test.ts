@@ -82,7 +82,14 @@ describe("term tokens", () => {
   })
 
   it("aren't left in fields that render as plain text", () => {
-    const plain = projects.flatMap((p) => [p.name, p.subtitle, p.highlight ?? "", p.credits?.text ?? "", p.demoNote ?? "", p.wakeNote ?? ""])
+    const plain = projects.flatMap((p) => [
+      p.name,
+      p.subtitle,
+      p.highlight ?? "",
+      p.credits?.text ?? "",
+      p.demoNote ?? "",
+      p.wakeNote ?? "",
+    ])
     for (const text of [...plain, site.bio, site.description]) expect(text).not.toMatch(/\]\(term:/)
   })
 })

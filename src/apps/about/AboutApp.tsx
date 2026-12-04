@@ -143,7 +143,10 @@ export default function AboutApp({ windowId }: AppProps) {
                         // project:<slug> opens My Projects on that page, like #/projects/<slug>.
                         if (link.kind === "project") {
                           return (
-                            <LinkButton className={styles.inlineLink} onClick={() => openApp("projects", { slug: link.target })}>
+                            <LinkButton
+                              className={styles.inlineLink}
+                              onClick={() => openApp("projects", { slug: link.target })}
+                            >
                               {link.label}
                             </LinkButton>
                           )

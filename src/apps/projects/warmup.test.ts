@@ -25,7 +25,10 @@ describe("warmUp", () => {
   })
 
   it("swallows network errors", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))))
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("offline"))),
+    )
     vi.stubGlobal("navigator", {})
     expect(() => warmUp("https://d.example/wake")).not.toThrow()
     await Promise.resolve()

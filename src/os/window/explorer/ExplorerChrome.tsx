@@ -99,7 +99,13 @@ export function MenuBar({ menus }: { menus: MenuDef[] }) {
               {menu.label}
             </button>
             {openIndex === i && (
-              <div role="menu" aria-label={menu.label} className={styles.dropdown} data-dropdown onKeyDown={(e) => onDropdownKey(e, i)}>
+              <div
+                role="menu"
+                aria-label={menu.label}
+                className={styles.dropdown}
+                data-dropdown
+                onKeyDown={(e) => onDropdownKey(e, i)}
+              >
                 {menu.entries.map((entry) => (
                   <button
                     key={entry.label}
@@ -212,9 +218,7 @@ interface AddressBarProps {
 export function AddressBar({ icon, value, onGo }: AddressBarProps) {
   return (
     <div className={styles.addressBar} data-no-drag>
-      <span className={styles.addressLabel}>
-        Address
-      </span>
+      <span className={styles.addressLabel}>Address</span>
       <div className={styles.addressField}>
         {icon}
         <input className={styles.addressValue} aria-label="Address" value={value} readOnly />
@@ -227,7 +231,14 @@ export function AddressBar({ icon, value, onGo }: AddressBarProps) {
       <button type="button" className={styles.goButton} onClick={onGo} disabled={!onGo}>
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
           <rect x="0.5" y="0.5" width="17" height="17" rx="3" fill="#2FA84F" stroke="#1C7A35" />
-          <path d="M4 9 H13 M9.5 5.5 L13 9 L9.5 12.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M4 9 H13 M9.5 5.5 L13 9 L9.5 12.5"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         Go
       </button>

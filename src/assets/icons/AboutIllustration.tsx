@@ -45,7 +45,14 @@ const pictures: Record<AboutIllustrationId, (p: PictureProps) => ReactNode> = {
         strokeWidth="1.5"
       />
       <path d="M12 28 C16 20 26 17 33 20 C24 20 18 24 15 30 Z" fill={gloss} />
-      <path d="M28 39 V27 M22.5 32 L28 26.5 L33.5 32" fill="none" stroke="#F0621E" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M28 39 V27 M22.5 32 L28 26.5 L33.5 32"
+        fill="none"
+        stroke="#F0621E"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </>
   ),
   /** A stack of three server units with status lights. */
@@ -76,8 +83,19 @@ const pictures: Record<AboutIllustrationId, (p: PictureProps) => ReactNode> = {
   /** A gold cup with handles on a dark base. */
   trophy: ({ gloss }) => (
     <>
-      <path d="M17 13 C9 13 8 25 18 28 M39 13 C47 13 48 25 38 28" fill="none" stroke="#C98A10" strokeWidth="3" strokeLinecap="round" />
-      <path d="M16 9 H40 V18 C40 27 34 32 28 32 C22 32 16 27 16 18 Z" fill="#F5B82E" stroke="#9A6508" strokeWidth="1.3" />
+      <path
+        d="M17 13 C9 13 8 25 18 28 M39 13 C47 13 48 25 38 28"
+        fill="none"
+        stroke="#C98A10"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M16 9 H40 V18 C40 27 34 32 28 32 C22 32 16 27 16 18 Z"
+        fill="#F5B82E"
+        stroke="#9A6508"
+        strokeWidth="1.3"
+      />
       <path d="M19 11 H25 C23 15 23 22 25 28 C20 25 19 20 19 11 Z" fill={gloss} />
       <path d="M25 32 H31 L32 39 H24 Z" fill="#E0A020" stroke="#9A6508" strokeWidth="1.2" />
       <rect x="17" y="39" width="22" height="8" rx="1.5" fill="#3A4566" stroke="#141A2B" strokeWidth="1.2" />

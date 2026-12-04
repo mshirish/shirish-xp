@@ -26,7 +26,13 @@ export function Gallery({ slides, label }: { slides: MediaSlide[]; label: string
   }
 
   return (
-    <figure className={styles.gallery} role="group" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
+    <figure
+      className={styles.gallery}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+    >
       <div className={styles.mediaBox}>
         <ExternalLink href={slide.src} className={styles.slideLink}>
           <img
@@ -43,10 +49,20 @@ export function Gallery({ slides, label }: { slides: MediaSlide[]; label: string
         </ExternalLink>
         {many && (
           <>
-            <button type="button" className={`${styles.arrow} ${styles.arrowLeft}`} aria-label={copy.previous} onClick={() => step(-1)}>
+            <button
+              type="button"
+              className={`${styles.arrow} ${styles.arrowLeft}`}
+              aria-label={copy.previous}
+              onClick={() => step(-1)}
+            >
               <ChevronIcon direction="left" size={22} />
             </button>
-            <button type="button" className={`${styles.arrow} ${styles.arrowRight}`} aria-label={copy.next} onClick={() => step(1)}>
+            <button
+              type="button"
+              className={`${styles.arrow} ${styles.arrowRight}`}
+              aria-label={copy.next}
+              onClick={() => step(1)}
+            >
               <ChevronIcon direction="right" size={22} />
             </button>
           </>

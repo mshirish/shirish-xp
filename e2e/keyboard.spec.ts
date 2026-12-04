@@ -23,8 +23,10 @@ const expectFocusIn = (page: Page, name: string) =>
     })
     .toBe(true)
 
-const desktopIcon = (page: Page, name: string) => page.getByRole("group", { name: "Desktop" }).getByRole("button", { name })
-const taskButton = (page: Page, name: string) => page.getByRole("group", { name: "Open windows" }).getByRole("button", { name })
+const desktopIcon = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Desktop" }).getByRole("button", { name })
+const taskButton = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Open windows" }).getByRole("button", { name })
 
 async function logInWithKeyboard(page: Page) {
   await page.goto("/")
@@ -59,7 +61,12 @@ test("open every app from the Start menu, switch windows from the taskbar, close
     await pressUntilFocused(page, "Tab", page.getByRole("button", { name: "Start" }), 80)
     await page.keyboard.press("Enter")
     await expect(startMenu).toBeVisible()
-    await pressUntilFocused(page, "ArrowDown", startMenu.getByRole("menuitem", { name: new RegExp(`^${name}`) }).first(), 20)
+    await pressUntilFocused(
+      page,
+      "ArrowDown",
+      startMenu.getByRole("menuitem", { name: new RegExp(`^${name}`) }).first(),
+      20,
+    )
     await page.keyboard.press("Enter")
     await expect(startMenu).toHaveCount(0)
     await expectFocusIn(page, name)

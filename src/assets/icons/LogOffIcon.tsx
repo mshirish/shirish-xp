@@ -15,7 +15,14 @@ export function LogOffIcon({ size = 24, className }: IconProps) {
       </defs>
       <rect x="1" y="1" width="22" height="22" rx="4" fill={`url(#${id}b)`} stroke="#fff" strokeWidth="1" />
       <path d="M6 5.5 H13 V18.5 H6 Z" fill="none" stroke="#fff" strokeWidth="1.6" />
-      <path d="M11 12 H19 M16 9 L19 12 L16 15" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M11 12 H19 M16 9 L19 12 L16 15"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }

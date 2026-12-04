@@ -44,7 +44,13 @@ export function SendMailIcon(p: ToolIconProps) {
       </defs>
       <rect x="2.5" y="6.5" width="14" height="10" rx="1" fill={`url(#${id}e)`} stroke="#6D7A90" />
       <path d="M2.8 7 L9.5 12.4 L16.2 7" fill="none" stroke="#6D7A90" strokeLinejoin="round" />
-      <path d="M12 15.2 H17.5 V12.6 L22.2 16.8 L17.5 21 V18.4 H12 Z" fill={`url(#${id}a)`} stroke="#123F98" strokeWidth="0.9" strokeLinejoin="round" />
+      <path
+        d="M12 15.2 H17.5 V12.6 L22.2 16.8 L17.5 21 V18.4 H12 Z"
+        fill={`url(#${id}a)`}
+        stroke="#123F98"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
     </Svg>
   )
 }
@@ -63,7 +69,13 @@ export function NewMessageIcon(p: ToolIconProps) {
       <path d="M5.5 3.5 H14 L18.5 8 V21 H5.5 Z" fill={`url(#${id}p)`} stroke="#7D838D" />
       <path d="M14 3.5 V8 H18.5" fill="#D3D7DE" stroke="#7D838D" strokeLinejoin="round" />
       <path d="M8 11.5 H15.5 M8 14.5 H15.5 M8 17.5 H13" stroke="#A3AEC0" strokeWidth="1.2" />
-      <path d="M6 1.2 L6.9 3.6 L9.3 4.5 L6.9 5.4 L6 7.8 L5.1 5.4 L2.7 4.5 L5.1 3.6 Z" fill="#FFD43A" stroke="#C99200" strokeWidth="0.6" strokeLinejoin="round" />
+      <path
+        d="M6 1.2 L6.9 3.6 L9.3 4.5 L6.9 5.4 L6 7.8 L5.1 5.4 L2.7 4.5 L5.1 3.6 Z"
+        fill="#FFD43A"
+        stroke="#C99200"
+        strokeWidth="0.6"
+        strokeLinejoin="round"
+      />
     </Svg>
   )
 }
@@ -122,7 +134,13 @@ export function DownloadIcon(p: ToolIconProps) {
         </linearGradient>
       </defs>
       <path d="M3.5 15 V20.5 H20.5 V15" fill="none" stroke="#6E747C" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M9.5 2.5 H14.5 V10 H18.5 L12 17 L5.5 10 H9.5 Z" fill={`url(#${id}a)`} stroke="#1E6B12" strokeWidth="0.9" strokeLinejoin="round" />
+      <path
+        d="M9.5 2.5 H14.5 V10 H18.5 L12 17 L5.5 10 H9.5 Z"
+        fill={`url(#${id}a)`}
+        stroke="#1E6B12"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
     </Svg>
   )
 }
@@ -140,7 +158,14 @@ export function NewTabIcon(p: ToolIconProps) {
       </defs>
       <rect x="2.5" y="6.5" width="15" height="15" rx="1" fill="#FFFFFF" stroke="#4D6EA8" />
       <rect x="2.5" y="6.5" width="15" height="3.5" rx="1" fill={`url(#${id}t)`} stroke="#4D6EA8" />
-      <path d="M11 13 L20.5 3.5 M14.5 3.5 H20.5 V9.5" fill="none" stroke="#1E5FD0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M11 13 L20.5 3.5 M14.5 3.5 H20.5 V9.5"
+        fill="none"
+        stroke="#1E5FD0"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
   )
 }

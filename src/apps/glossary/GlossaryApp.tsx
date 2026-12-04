@@ -91,7 +91,12 @@ export default function GlossaryApp({ windowId, args }: AppProps<"glossary">) {
             <ul className={styles.list}>
               {CATEGORY_FILTERS.map((c) => (
                 <li key={c}>
-                  <button type="button" className={styles.filter} aria-pressed={category === c} onClick={() => setCategory(c)}>
+                  <button
+                    type="button"
+                    className={styles.filter}
+                    aria-pressed={category === c}
+                    onClick={() => setCategory(c)}
+                  >
                     <span className={styles.marker} aria-hidden="true">
                       {category === c ? "▸" : ""}
                     </span>
@@ -101,7 +106,11 @@ export default function GlossaryApp({ windowId, args }: AppProps<"glossary">) {
               ))}
             </ul>
           </TaskBox>
-          <TaskBox title={copy.panes.places} open={panes.places} onToggle={() => setPanes((p) => ({ ...p, places: !p.places }))}>
+          <TaskBox
+            title={copy.panes.places}
+            open={panes.places}
+            onToggle={() => setPanes((p) => ({ ...p, places: !p.places }))}
+          >
             <ul className={styles.list}>
               {PLACES.map((id) => (
                 <li key={id}>
@@ -129,7 +138,12 @@ export default function GlossaryApp({ windowId, args }: AppProps<"glossary">) {
           {terms.length > 0 ? (
             <ul className={styles.terms} aria-label={copy.listLabel}>
               {terms.map((t) => (
-                <li key={t.id} className={styles.entry} data-term={t.id} data-highlighted={t.id === targetId || undefined}>
+                <li
+                  key={t.id}
+                  className={styles.entry}
+                  data-term={t.id}
+                  data-highlighted={t.id === targetId || undefined}
+                >
                   <h3 className={styles.term}>{t.term}</h3>
                   {t.aliases.length > 0 && (
                     <p className={styles.aliases}>

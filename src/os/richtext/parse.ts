@@ -10,9 +10,7 @@
 
 export type LinkKind = "project" | "app" | "term"
 
-export type Segment =
-  | { type: "text"; text: string }
-  | { type: "link"; label: string; kind: LinkKind; target: string }
+export type Segment = { type: "text"; text: string } | { type: "link"; label: string; kind: LinkKind; target: string }
 
 const TOKEN = /\[([^\]]+)\]\(([a-z]+):([a-z0-9-]+)\)/g
 const KINDS: readonly LinkKind[] = ["project", "app", "term"]

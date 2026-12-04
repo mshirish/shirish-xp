@@ -1,7 +1,16 @@
 import { glossary as allTerms, type GlossaryCategory, type GlossaryTerm } from "../../data/glossary"
 
 export type CategoryFilter = "all" | GlossaryCategory
-export const CATEGORY_FILTERS: readonly CategoryFilter[] = ["all", "cloud", "devops", "backend", "data", "ai", "frontend", "tools"]
+export const CATEGORY_FILTERS: readonly CategoryFilter[] = [
+  "all",
+  "cloud",
+  "devops",
+  "backend",
+  "data",
+  "ai",
+  "frontend",
+  "tools",
+]
 
 const byTerm = (a: GlossaryTerm, b: GlossaryTerm) => a.term.localeCompare(b.term, "en", { sensitivity: "base" })
 

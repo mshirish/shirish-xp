@@ -30,7 +30,20 @@ describe("parse and helpers", () => {
   })
 
   it("has exactly the v1 commands", () => {
-    expect(commandNames).toEqual(["help", "whoami", "projects", "open", "resume", "contact", "wallpaper", "define", "glossary", "ver", "cls", "exit"])
+    expect(commandNames).toEqual([
+      "help",
+      "whoami",
+      "projects",
+      "open",
+      "resume",
+      "contact",
+      "wallpaper",
+      "define",
+      "glossary",
+      "ver",
+      "cls",
+      "exit",
+    ])
   })
 })
 
@@ -220,7 +233,12 @@ describe("define", () => {
 
   it("matches the id, the term or an alias, ignoring case, across several words", () => {
     const { run } = setup()
-    for (const input of ["define load-balancer", "define Load Balancer", "define ALB", "define application load balancer"]) {
+    for (const input of [
+      "define load-balancer",
+      "define Load Balancer",
+      "define ALB",
+      "define application load balancer",
+    ]) {
       expect(run(input).lines[0], input).toBe(lb.term)
     }
     expect(run("define CI/CD").lines[0]).toBe("CI/CD")
