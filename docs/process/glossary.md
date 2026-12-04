@@ -14,6 +14,11 @@ the vendor's current official docs page and note the change.
 | auto-scaling | Auto Scaling group | Auto Scaling, ASG | Adds or removes servers automatically as traffic rises and falls. | https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html |
 | rds | Amazon RDS | RDS, RDS Postgres | A managed database on AWS; backups and updates are handled for you. | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html |
 | availability-zone | Availability zone | availability zones, AZ | A separate data center in an AWS region; using two survives an outage. | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html |
+| s3 | Amazon S3 | S3 | AWS storage for files, here the website itself. | https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html |
+| cloudfront | CloudFront | | AWS's global network that serves a website fast from nearby locations. | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html |
+| lambda | AWS Lambda | Lambda | Runs code on demand without managing a server. | https://docs.aws.amazon.com/lambda/latest/dg/welcome.html |
+| api-gateway | API Gateway | | AWS's front door for APIs: receives requests and passes them to code like Lambda. | https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html |
+| ses | Amazon SES | SES | AWS's email-sending service. | https://docs.aws.amazon.com/ses/latest/dg/Welcome.html |
 | render | Render | | A hosting service that runs web apps straight from a Git repository. | https://render.com/docs |
 | vercel | Vercel | | A hosting platform for websites and frontend apps, made by the Next.js team. | https://vercel.com/docs |
 | neon | Neon | | A cloud PostgreSQL database that can sleep when unused to save cost. | https://neon.com/docs |
@@ -31,6 +36,7 @@ the vendor's current official docs page and note the change.
 | kubernetes | Kubernetes | K8s | Runs and scales many containers across a group of servers. | https://kubernetes.io/docs/home/ |
 | ci-cd | CI/CD | continuous integration, continuous deployment | Automatically tests and deploys code every time it changes. | https://docs.github.com/en/actions/get-started/continuous-integration |
 | github-actions | GitHub Actions | | GitHub's built-in automation for testing and deploying code. | https://docs.github.com/en/actions |
+| oidc | OIDC | | Lets GitHub Actions sign in to AWS with short-lived access instead of stored keys. | https://docs.github.com/en/actions/concepts/security/openid-connect |
 | github | GitHub | | Hosts code with full version history and tools for teamwork. | https://docs.github.com/ |
 | linux | Linux | Ubuntu | The open-source operating system that runs most servers. | https://ubuntu.com/server/docs |
 | bash | Bash | | The command-line language used to automate tasks on Linux. | https://www.gnu.org/software/bash/manual/ |
@@ -86,6 +92,7 @@ the vendor's current official docs page and note the change.
 | vite | Vite | | A fast build tool and dev server for web apps. | https://vite.dev/guide/ |
 | htmx | HTMX | | Adds interactivity to server-rendered pages without a JavaScript framework. | https://htmx.org/docs/ |
 | tailwind | Tailwind CSS | Tailwind | A styling toolkit of small reusable CSS classes. | https://tailwindcss.com/docs |
+| zustand | Zustand | | A small library for sharing app state between React components. | https://zustand.docs.pmnd.rs/ |
 | leaflet | Leaflet | | A lightweight library for interactive maps. | https://leafletjs.com/reference.html |
 
 ## Tools
@@ -93,3 +100,4 @@ the vendor's current official docs page and note the change.
 | id | term | aliases | short | docs |
 |---|---|---|---|---|
 | vitest | Vitest | | A fast tool for writing and running automated tests. | https://vitest.dev/guide/ |
+| playwright | Playwright | | Automates real browsers to test a website end to end. | https://playwright.dev/docs/intro |

@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 import type { BannerText, Project } from "../../../data/projects"
+import { BrandMark } from "../../../os/brand/BrandMark"
+import { Wordmark } from "../../../os/brand/Wordmark"
 import { BannerLogo } from "./logos"
 import styles from "./ProjectBanner.module.css"
 import { cx } from "../../../os/cx"
@@ -16,7 +18,8 @@ const textStyle = (t: BannerText, size: number): CSSProperties => ({
 })
 
 /**
- * A project's 16:9 banner, drawn in code: logo and name, an optional accent rule and one line.
+ * A project's 16:9 banner, drawn in code: logo and name (or, for this site, the BrandMark and
+ * Wordmark), an optional accent rule and one line.
  * Decorative (aria-hidden): the project's name is always in real text next to it.
  * `children` sit on top (card badges, the video, a play button).
  */
@@ -35,8 +38,17 @@ export function ProjectBanner({
       <div className={styles.banner} style={{ background: banner.background }} aria-hidden="true">
         <div className={styles.content}>
           <div className={styles.title}>
-            {banner.logo && <BannerLogo logo={banner.logo} />}
-            <span style={textStyle(banner.name, 44)}>{project.name}</span>
+            {"brand" in banner ? (
+              <>
+                <BrandMark size={52} className={styles.brandMark} />
+                <Wordmark size={u(44)} />
+              </>
+            ) : (
+              <>
+                {banner.logo && <BannerLogo logo={banner.logo} />}
+                <span style={textStyle(banner.name, 44)}>{project.name}</span>
+              </>
+            )}
           </div>
           {banner.rule && (
             <span

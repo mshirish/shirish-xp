@@ -40,6 +40,12 @@
   display: block;
 }
 
+/* Overrides the BrandMark's width/height attributes so it scales with the banner. */
+.brandMark {
+  width: calc(52 * var(--u));
+  height: calc(52 * var(--u));
+}
+
 .rule {
   display: block;
 }

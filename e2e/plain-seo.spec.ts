@@ -12,7 +12,7 @@ test.describe("small screens", () => {
     for (const name of ["Projects", "Experience", "Education", "Certifications", "Contact", "Resume"]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible()
     }
-    await expect(page.locator("#projects article")).toHaveCount(4)
+    await expect(page.locator("#projects article")).toHaveCount(5)
     await expect(page.getByRole("heading", { level: 3, name: "Clover Tech Nepal" })).toBeVisible()
     await expect(page.getByText("Apr 2023 – Jul 2023")).toBeVisible()
     await expect(page.getByRole("link", { name: "Email" }).first()).toHaveAttribute(
@@ -59,7 +59,8 @@ test.describe("prerender", () => {
     expect(html).toContain("data-prerendered")
     expect(html).toContain("<h1")
     expect(html).toContain("Shirish XP is best on a desktop browser.")
-    for (const name of ["Levant Table", "DevPilot", "CityFix AI", "CartTweak"]) expect(html).toContain(name)
+    for (const name of ["Shirish XP", "Levant Table", "DevPilot", "CityFix AI", "CartTweak"])
+      expect(html).toContain(name)
     const text = html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]*>/g, " ")
     expect(text).not.toMatch(/\+?\d[\d\s().-]{8,}\d/) // no phone number
   })

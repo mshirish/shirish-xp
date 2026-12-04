@@ -138,3 +138,37 @@ caseStudy.limitations:
 - Some USDA records are old; the app flags them as possibly outdated.
 
 credits: text "Built at Hack4Good (Clark University), November 2026, in a team of 4 with", people [Adnan, Dikshya, Rojesh].
+
+## shirish-xp
+
+subtitle: This portfolio: a Windows XP–style desktop that runs in your browser
+summary: My portfolio as a desktop in the browser, with windows, a taskbar, a Start menu and apps for my projects, résumé and contact.
+banner.line: My portfolio as a desktop in your browser
+
+caseStudy.overview:
+Most portfolios are a scrolling page. I wanted visitors to explore my work the way they'd explore a computer: open windows, browse projects, read my résumé and send a message from an email app. It's also a real cloud project, hosted on AWS and deployed automatically.
+
+caseStudy.built:
+- A window manager: drag, resize, minimize and maximize windows, with a taskbar and Start menu.
+- Eight apps that load only when opened, keeping the first download around 125 KB.
+- AWS hosting with Terraform: S3 and CloudFront, deployed by GitHub Actions without stored keys.
+- A contact form running on API Gateway, Lambda and SES.
+- A simple one-page version for phones and search engines, generated from the same content.
+- Over 200 unit tests and 50 end-to-end tests.
+- Built spec-first with Claude Code as the coding agent: I wrote the spec, made the design and architecture decisions, and reviewed every change.
+
+howItWorks:
+- Boot and log in: a short start-up screen, then a Windows XP–style login.
+- Open apps: each icon opens a window, and apps load only when needed.
+- Content: every project, skill and term comes from one set of data files.
+- Deploy: every change to main is tested, built and published to AWS automatically.
+
+caseStudy.cloud.decisions (shown as Design decisions):
+- All artwork, icons and sounds are original.
+- Links like #/projects/devpilot open any window directly and need no server routing.
+- Keyboard and screen-reader friendly, and it respects reduced-motion settings.
+
+caseStudy.limitations:
+- Window layout resets when the page reloads, by design.
+
+credits: none.

@@ -3,8 +3,8 @@ import styles from "./Wordmark.module.css"
 import { cx } from "../cx"
 
 interface WordmarkProps {
-  /** Font size of the name in px; the superscript and subtitle scale with it. */
-  size?: number
+  /** Font size of the name (px, or any CSS length); the superscript and subtitle scale with it. */
+  size?: number | string
   /** Small italic line under the name, e.g. the role. */
   subtitle?: string
   className?: string

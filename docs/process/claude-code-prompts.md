@@ -183,6 +183,8 @@ Run these in order, one per session. Start each in a fresh Claude Code session f
 > GitHub Actions: on `main`, build → `aws s3 sync dist/` with the right cache headers → invalidate `/index.html`, authenticating via OIDC. Document every manual step (bootstrap, first apply, repo variables) in `infra/README.md`. Don't run `terraform apply` yourself; give me the commands.
 >
 > My AWS account is on the new **Free plan**, which can't use CloudFront flat-rate plans. Use a standard (pay-as-you-go) distribution, which stays inside the always-free allowance at portfolio traffic. Note in the README that after I upgrade to the Paid plan (before the Free plan's 6 months end) I can attach the flat-rate Free plan.
+>
+> Final step: Update the shirish-xp project: demoUrl (label it 'You're using it'), architecture views (S3 + CloudFront + GitHub OIDC; contact API on API Gateway + Lambda + SES) with decisions, and confirm every 'What I built' line is true.
 
 ---
 
@@ -195,6 +197,8 @@ Run these in order, one per session. Start each in a fresh Claude Code session f
 > 3. Set `VITE_CONTACT_API_URL` in the deploy workflow from a repo variable.
 >
 > SES stays in sandbox mode: sender and recipient are my own verified address, which is all a contact form needs. List the manual SES verification steps in `infra/README.md`.
+>
+> Final step: Update the shirish-xp project: demoUrl (label it 'You're using it'), architecture views (S3 + CloudFront + GitHub OIDC; contact API on API Gateway + Lambda + SES) with decisions, and confirm every 'What I built' line is true.
 
 ---
 

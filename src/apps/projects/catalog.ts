@@ -1,7 +1,7 @@
 import { projects as allProjects, type GalleryItem, type Project, type ProjectCategory } from "../../data/projects"
 
 export type Filter = "all" | ProjectCategory
-export const FILTERS: readonly Filter[] = ["all", "cloud", "backend", "ai", "hackathon"]
+export const FILTERS: readonly Filter[] = ["all", "cloud", "backend", "frontend", "ai", "hackathon"]
 
 /** Projects in a category whose name or any tech matches the query (case-insensitive). */
 export function filterProjects(list: readonly Project[], filter: Filter, query: string): Project[] {

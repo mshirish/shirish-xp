@@ -58,7 +58,7 @@ export interface Person {
   href?: string
 }
 
-export type ProjectCategory = "cloud" | "backend" | "ai" | "hackathon"
+export type ProjectCategory = "cloud" | "backend" | "frontend" | "ai" | "hackathon"
 
 /** Text style on a project banner. Font families must be loaded in apps/projects/banner/fonts.ts. */
 export interface BannerText {
@@ -69,21 +69,31 @@ export interface BannerText {
   letterSpacing?: number
 }
 
+/** Logos drawn in apps/projects/banner/logos.tsx */
+export type BannerLogoId = "devpilot" | "cityfix-ai"
+
 /**
  * The 16:9 card drawn in code for each project (ProjectBanner): the card image, the
  * video's placeholder before it plays, and PlainSite's picture. Sizes are at 480px wide.
  */
-export interface ProjectBanner {
+type ProjectBanner = {
   /** Any CSS background, e.g. a colour or a gradient */
   background: string
-  /** A logo left of the name, drawn in apps/projects/banner/logos.tsx */
-  logo?: "devpilot" | "cityfix-ai"
-  name: BannerText
   /** Short line between the name and the tagline */
   rule?: { width: number; height: number; radius?: number; color: string }
   /** One line under the name */
   line: BannerText & { text: string }
-}
+} & (
+  | {
+      /** A logo left of the name */
+      logo?: BannerLogoId
+      name: BannerText
+    }
+  | {
+      /** This site: the BrandMark and the Wordmark in place of a logo and name */
+      brand: true
+    }
+)
 
 export interface Project {
   slug: string
@@ -132,6 +142,57 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    slug: "shirish-xp",
+    name: "Shirish XP",
+    categories: ["cloud", "frontend"],
+    subtitle: "This portfolio: a Windows XP–style desktop that runs in your browser",
+    summary:
+      "My portfolio as a desktop in the browser, with windows, a taskbar, a Start menu and apps for my projects, résumé and contact.",
+    tech: ["React", "TypeScript", "Vite", "Zustand", "Playwright", "Terraform", "AWS", "GitHub Actions", "Python"],
+    backdrop: "#1F4FC4",
+    banner: {
+      background: "linear-gradient(180deg, #3A6FD8, #1F4FC4)",
+      brand: true,
+      line: {
+        text: "My portfolio as a desktop in your browser",
+        fontFamily: "Tahoma, Verdana, 'Segoe UI', sans-serif",
+        fontWeight: 400,
+        color: "#DCE6FF",
+      },
+    },
+    images: [],
+    repoUrl: "https://github.com/mshirish/shirish-xp",
+    // demoUrl ("You're using it") and architecture views: add in Prompts 10 and 11
+    howItWorks: [
+      "Boot and log in: a short start-up screen, then a Windows XP–style login.",
+      "Open apps: each icon opens a window, and apps load only when needed.",
+      "Content: every project, skill and term comes from one set of data files.",
+      "Deploy: every change to main is tested, built and published to AWS automatically.",
+    ],
+    caseStudy: {
+      overview:
+        "Most portfolios are a scrolling page. I wanted visitors to explore my work the way they'd explore a computer: open windows, browse projects, read my résumé and send a message from an email app. It's also a real cloud project, hosted on [AWS](term:aws) and deployed automatically.",
+      built: [
+        "A window manager: drag, resize, minimize and maximize windows, with a taskbar and Start menu.",
+        "Eight apps that load only when opened, keeping the first download around 125 KB.",
+        "AWS hosting with [Terraform](term:terraform): [S3](term:s3) and [CloudFront](term:cloudfront), deployed by [GitHub Actions](term:github-actions) without stored keys.",
+        "A contact form running on [API Gateway](term:api-gateway), [Lambda](term:lambda) and [SES](term:ses).",
+        "A simple one-page version for phones and search engines, generated from the same content.",
+        "Over 200 unit tests and 50 end-to-end tests.",
+        "Built spec-first with Claude Code as the coding agent: I wrote the spec, made the design and architecture decisions, and reviewed every change.",
+      ],
+      cloud: {
+        views: [],
+        decisions: [
+          "All artwork, icons and sounds are original.",
+          "Links like #/projects/devpilot open any window directly and need no server routing.",
+          "Keyboard and screen-reader friendly, and it respects reduced-motion settings.",
+        ],
+      },
+      limitations: ["Window layout resets when the page reloads, by design."],
+    },
+  },
   {
     slug: "levant-table",
     name: "Levant Table",

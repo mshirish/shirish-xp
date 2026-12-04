@@ -7,24 +7,37 @@ const get = (slug: string) => findProject(slug)!
 
 describe("filterProjects", () => {
   it("All with no query keeps every project in data order", () => {
-    expect(slugs(filterProjects(projects, "all", ""))).toEqual(["levant-table", "devpilot", "cityfix-ai", "carttweak"])
+    expect(slugs(filterProjects(projects, "all", ""))).toEqual([
+      "shirish-xp",
+      "levant-table",
+      "devpilot",
+      "cityfix-ai",
+      "carttweak",
+    ])
   })
 
   it("filters by category", () => {
-    expect(slugs(filterProjects(projects, "cloud", ""))).toEqual(["levant-table"])
+    expect(slugs(filterProjects(projects, "cloud", ""))).toEqual(["shirish-xp", "levant-table"])
+    expect(slugs(filterProjects(projects, "frontend", ""))).toEqual(["shirish-xp"])
     expect(slugs(filterProjects(projects, "hackathon", ""))).toEqual(["cityfix-ai", "carttweak"])
     expect(slugs(filterProjects(projects, "ai", ""))).toEqual(["devpilot", "cityfix-ai"])
   })
 
   it("searches name and tech, case-insensitively, ignoring surrounding spaces", () => {
     expect(slugs(filterProjects(projects, "all", "  DEVPILOT "))).toEqual(["devpilot"])
-    expect(slugs(filterProjects(projects, "all", "terraform"))).toEqual(["levant-table"])
-    expect(slugs(filterProjects(projects, "all", "typescript"))).toEqual(["devpilot", "cityfix-ai", "carttweak"])
+    expect(slugs(filterProjects(projects, "all", "terraform"))).toEqual(["shirish-xp", "levant-table"])
+    expect(slugs(filterProjects(projects, "all", "typescript"))).toEqual([
+      "shirish-xp",
+      "devpilot",
+      "cityfix-ai",
+      "carttweak",
+    ])
   })
 
   it("combines category and query", () => {
     expect(slugs(filterProjects(projects, "hackathon", "typescript"))).toEqual(["cityfix-ai", "carttweak"])
-    expect(filterProjects(projects, "cloud", "react")).toEqual([])
+    expect(slugs(filterProjects(projects, "cloud", "react"))).toEqual(["shirish-xp"])
+    expect(filterProjects(projects, "backend", "zustand")).toEqual([])
   })
 })
 
@@ -50,12 +63,13 @@ describe("media", () => {
     expect(mediaCounts(get("levant-table"))).toEqual({ videos: 1, images: 3 })
     expect(mediaCounts(get("cityfix-ai"))).toEqual({ videos: 1, images: 0 })
     expect(mediaCounts(get("carttweak"))).toEqual({ videos: 1, images: 0 })
+    expect(mediaCounts(get("shirish-xp"))).toEqual({ videos: 0, images: 0 })
   })
 
-  it("every project has a video and a banner whose line fits on one line", () => {
+  it("every project except Shirish XP (video after deploy) has a video with a note; every banner line fits", () => {
     for (const p of projects) {
-      expect(p.video, p.slug).toBeDefined()
-      expect(p.video!.note, p.slug).not.toBe("")
+      if (p.slug !== "shirish-xp") expect(p.video, p.slug).toBeDefined()
+      if (p.video) expect(p.video.note, p.slug).not.toBe("")
       expect(p.banner.line.text.length, p.slug).toBeLessThanOrEqual(52)
     }
   })

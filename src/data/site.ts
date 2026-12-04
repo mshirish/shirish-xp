@@ -107,6 +107,7 @@ export const site = {
       all: "All projects",
       cloud: "Cloud",
       backend: "Backend",
+      frontend: "Frontend",
       ai: "AI",
       hackathon: "Hackathon",
     },

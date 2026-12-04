@@ -1,5 +1,5 @@
 import { useId } from "react"
-import type { ProjectBanner } from "../../../data/projects"
+import type { BannerLogoId } from "../../../data/projects"
 
 /*
  * Project logos for the banners, redrawn from each project's own repo:
@@ -53,6 +53,6 @@ function CityFixLogo() {
 }
 
 /** The logo left of a banner's name. */
-export function BannerLogo({ logo }: { logo: NonNullable<ProjectBanner["logo"]> }) {
+export function BannerLogo({ logo }: { logo: BannerLogoId }) {
   return logo === "devpilot" ? <DevPilotLogo /> : <CityFixLogo />
 }

@@ -75,6 +75,7 @@ Deferred from the code review (`docs/code-review.md`, applied 2026-12-03). None 
   - Project video on project switch: open project A, then B; A's video is gone or paused.
   - Term tooltip by keyboard: focus shows it, Esc hides it.
   - A unit test for `readWallpaperId` when `localStorage` throws (falls back to the default).
+- Record the Shirish XP tour video (30 s, docs/process/video-recipe.md): boot → login → desktop → open My Projects → a project → Glossary tooltip → Command Prompt `define terraform` → end card.
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
