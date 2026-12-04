@@ -16,6 +16,9 @@ export interface PhoneAppUi {
 const Placeholder = lazy(() => import("./PlaceholderApp"))
 const About = lazy(() => import("./about/AboutApp"))
 const Resume = lazy(() => import("./resume/ResumeApp"))
+const Glossary = lazy(() => import("./glossary/GlossaryApp"))
+const Photos = lazy(() => import("./photos/PhotosApp"))
+const Calculator = lazy(() => import("./calculator/CalculatorApp"))
 
 /**
  * The phone's half of the registry: each app's icon and screen. The shared half (label,
@@ -27,7 +30,7 @@ export const phoneAppUi: Record<PhoneAppId, PhoneAppUi> = {
   about: { icon: AboutIcon, screen: About },
   resume: { icon: ResumeIcon, screen: Resume },
   contact: { icon: MailIcon, screen: Placeholder },
-  glossary: { icon: GlossaryIcon, screen: Placeholder },
-  pictures: { icon: PhotosIcon, screen: Placeholder },
-  calculator: { icon: CalculatorIcon, screen: Placeholder },
+  glossary: { icon: GlossaryIcon, screen: Glossary },
+  pictures: { icon: PhotosIcon, screen: Photos },
+  calculator: { icon: CalculatorIcon, screen: Calculator },
 }

@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import type { PhoneAppId } from "../../apps/appData"
 import { phoneWallpaper } from "../../features/wallpapers/storage"
-import { parsePhoneHash, type PhoneRoute } from "../nav/routes"
+import { parsePhoneHash, takesSlug, type PhoneRoute } from "../nav/routes"
 
 /** One screen in an app's navigation stack. The root is `{ name: "root" }`. */
 export interface ScreenEntry {
@@ -49,7 +49,7 @@ const entry = (name: string, slug?: string): ScreenEntry => ({ key: nextKey++, n
 export function currentRoute(state: Pick<PhoneState, "app" | "stacks">): PhoneRoute | null {
   if (!state.app) return null
   const top = state.stacks[state.app]?.at(-1)
-  return top?.slug ? { app: state.app, slug: top.slug } : { app: state.app }
+  return top?.slug && takesSlug(state.app) ? { app: state.app, slug: top.slug } : { app: state.app }
 }
 
 function readHash(): string {

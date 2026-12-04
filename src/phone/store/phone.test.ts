@@ -94,6 +94,13 @@ describe("phone store", () => {
     state().pop()
     expect(currentRoute(state())).toEqual({ app: "projects" })
   })
+
+  it("leaves slugs out of the hash for apps that don't take one", () => {
+    state().unlock()
+    state().openRoute({ app: "pictures" })
+    state().push("photo", "coes-beach")
+    expect(currentRoute(state())).toEqual({ app: "pictures" })
+  })
 })
 
 describe("phone hash routes", () => {

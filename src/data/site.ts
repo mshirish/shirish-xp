@@ -378,6 +378,33 @@ export const site = {
     homeHeading: "Home screen",
     /** In a glossary term's popover: opens the term in the Glossary. */
     termMore: "More",
+    /** Glossary detail screen for an id that isn't in the glossary (an old link). */
+    termNotFound: "This term isn't in the glossary.",
+    photos: {
+      setWallpaper: "Set as Wallpaper",
+      wallpaperSet: "Wallpaper Set",
+      current: "Current Wallpaper",
+      previous: "Previous photo",
+      next: "Next photo",
+      /** Nav title in the viewer. */
+      position: "{index} of {count}",
+      /** Appended to the current wallpaper's thumbnail name. */
+      currentSuffix: ", current wallpaper",
+    },
+    calculator: {
+      /** Names for keys whose label is a symbol. */
+      keys: {
+        "÷": "divide",
+        "×": "multiply",
+        "−": "minus",
+        "+": "plus",
+        "=": "equals",
+        "±": "plus or minus",
+        "%": "percent",
+        C: "clear",
+        AC: "all clear",
+      },
+    },
     /** Shown inside apps that aren't built yet. */
     placeholder: "{app} is on its way. The desktop version has everything in the meantime.",
   },

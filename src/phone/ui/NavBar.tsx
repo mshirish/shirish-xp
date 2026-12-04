@@ -7,15 +7,17 @@ interface NavBarProps {
   /** Usually a NavButton ("Home") or a BackButton. */
   left?: ReactNode
   right?: ReactNode
+  /** "dark": translucent black, over photos. */
+  tone?: "blue" | "dark"
 }
 
 /**
  * The blue-grey bar on top of every app screen. The title is the screen's heading; NavStack
  * focuses it (data-nav-title) when the screen opens, is pushed or popped back to.
  */
-export function NavBar({ title, left, right }: NavBarProps) {
+export function NavBar({ title, left, right, tone = "blue" }: NavBarProps) {
   return (
-    <header className={styles.bar}>
+    <header className={cx(styles.bar, tone === "dark" && styles.dark)}>
       <div className={styles.left}>{left}</div>
       <h1 className={styles.title} tabIndex={-1} data-nav-title="">
         {title}

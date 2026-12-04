@@ -50,7 +50,7 @@ src/
     richtext/             RichText, LinkButton (the parser is in features/richtext)
     glossary/             Term tooltips (TermLabel, TermToken)
     cx.ts                 class-name joiner
-  features/               shared logic, no UI (desktop and phone): contact, cmd, glossary, projects, wallpapers, richtext
+  features/               shared logic, no UI (desktop and phone): contact, cmd, glossary, projects, wallpapers, richtext, resume, calculator
   apps/
     registry.ts           the one list of apps, and each app's window args (AppArgsMap)
     about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/ glossary/

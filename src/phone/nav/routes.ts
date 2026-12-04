@@ -11,6 +11,9 @@ export interface PhoneRoute {
 /** Apps whose hash can carry a slug (a detail screen), as on the desktop. */
 const SLUG_APPS: ReadonlySet<PhoneAppId> = new Set(["projects", "glossary"])
 
+/** True for apps whose detail screens show in the hash. Others (a photo in Photos) don't. */
+export const takesSlug = (app: PhoneAppId) => SLUG_APPS.has(app)
+
 /**
  * Parses the same hashes as the desktop (`#/<app>[/<slug>]`), plus the phone-only `#/calculator`.
  * Desktop-only apps (`#/cmd`) and anything malformed are null. A slug on an app without detail

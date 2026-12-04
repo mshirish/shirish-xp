@@ -12,5 +12,5 @@ export function Wallpaper({ id }: { id: string }) {
   const style = {
     backgroundImage: `image-set(url("${photo.src1920}") 1x, url("${photo.src2560}") 3x)`,
   } as CSSProperties
-  return <div className={styles.wallpaper} style={style} aria-hidden="true" />
+  return <div className={styles.wallpaper} style={style} data-wallpaper={photo.id} aria-hidden="true" />
 }

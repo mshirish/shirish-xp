@@ -13,7 +13,9 @@ interface ScreenProps {
   right?: ReactNode
   /** Something fixed under the nav bar that doesn't scroll (a search bar). */
   toolbar?: ReactNode
-  surface?: "pinstripe" | "white"
+  surface?: "pinstripe" | "white" | "black"
+  /** The nav bar's look: blue-grey, or translucent black (photos). */
+  tone?: "blue" | "dark"
   children: ReactNode
 }
 
@@ -21,7 +23,7 @@ interface ScreenProps {
  * One app screen: nav bar, then a scrolling body. The root screen gets the Home button
  * (zooms back to the home screen); deeper screens get the arrow-shaped back button.
  */
-export function Screen({ title, back, right, toolbar, surface = "pinstripe", children }: ScreenProps) {
+export function Screen({ title, back, right, toolbar, surface = "pinstripe", tone = "blue", children }: ScreenProps) {
   const { isRoot } = useNav()
   const goHome = usePhoneStore((s) => s.goHome)
   const pop = usePhoneStore((s) => s.pop)
@@ -34,9 +36,9 @@ export function Screen({ title, back, right, toolbar, surface = "pinstripe", chi
 
   return (
     <>
-      <NavBar title={title} left={left} right={right} />
+      <NavBar title={title} left={left} right={right} tone={tone} />
       {toolbar}
-      <div className={cx(styles.body, surface === "white" && styles.white)}>{children}</div>
+      <div className={cx(styles.body, surface !== "pinstripe" && styles[surface])}>{children}</div>
     </>
   )
 }
