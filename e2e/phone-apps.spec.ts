@@ -97,6 +97,108 @@ test.describe("Résumé", () => {
   })
 })
 
+test.describe("Projects", () => {
+  /** The section headings on the open project page, in order. */
+  const DESKTOP_ORDER = [
+    "Screenshots",
+    "What it is",
+    "What I built",
+    "How it works",
+    "Tech",
+    "Architecture",
+    "Design decisions",
+    "Limitations",
+    "Credits",
+  ]
+  const rows = (page: Page) => page.locator("section li button")
+  const status = (page: Page) => page.getByRole("status")
+  /** True when every video on the page is paused (or there are none). */
+  const allPaused = (page: Page) => page.evaluate(() => [...document.querySelectorAll("video")].every((v) => v.paused))
+
+  test("lists every project; search and the Filter sheet narrow it", async ({ page }) => {
+    await openApp(page, "projects", "Projects")
+    await expect(rows(page)).toHaveCount(5)
+    await expect(rows(page).first()).toContainText("Shirish XP")
+    await expect(rows(page).filter({ hasText: "CityFix AI" })).toContainText("AI · Hackathon · 2nd of 15")
+    await expect(status(page)).toHaveText("5 projects · tap one to see its video and details")
+
+    await page.getByRole("searchbox", { name: "Search projects or tech" }).fill("django")
+    await expect(rows(page)).toHaveCount(1)
+    await expect(rows(page)).toContainText("Levant Table")
+    await page.getByRole("searchbox").fill("")
+
+    await page.getByRole("button", { name: "Filter" }).click()
+    const sheet = page.getByRole("dialog", { name: "Filter projects" })
+    await sheet.getByRole("button", { name: "Hackathon (2)" }).click()
+    await expect(sheet).toHaveCount(0)
+    await expect(page.getByRole("heading", { name: "Hackathon", level: 2 })).toBeVisible()
+    await expect(rows(page)).toHaveCount(2)
+    await expect(status(page)).toHaveText(/^2 projects/)
+  })
+
+  test("a project page has its buttons, sections in the desktop's order, and tech popovers", async ({ page }) => {
+    await openApp(page, "projects", "Projects")
+    await rows(page).filter({ hasText: "DevPilot" }).click()
+    await expect(navTitle(page, "DevPilot")).toBeFocused()
+    await expect(page).toHaveURL(/#\/projects\/devpilot$/)
+
+    const screen = page.locator("section").filter({ has: navTitle(page, "DevPilot") })
+    await expect(screen.getByRole("link", { name: /^Live demo/ })).toHaveAttribute("href", /^https:\/\//)
+    await expect(screen.getByRole("link", { name: /^View code/ })).toHaveAttribute(
+      "href",
+      "https://github.com/mshirish/DevPilot",
+    )
+
+    const headings = await screen.locator("h2").allTextContents()
+    const sections = headings.filter((h) => DESKTOP_ORDER.includes(h))
+    expect(sections.length).toBeGreaterThanOrEqual(5)
+    expect(sections).toEqual([...sections].sort((a, b) => DESKTOP_ORDER.indexOf(a) - DESKTOP_ORDER.indexOf(b)))
+
+    // The architecture diagram scrolls sideways inside its box.
+    const diagram = screen.locator('[role="region"]:has(> svg[role="img"])').first()
+    expect(await diagram.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+
+    const pill = screen.getByRole("button", { name: "TypeScript", exact: true })
+    await pill.click()
+    await expect(page.getByRole("dialog", { name: "TypeScript" })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(pill).toBeFocused()
+  })
+
+  test("the video waits for a tap, plays inline, and pauses on back and on Home", async ({ page }) => {
+    await openApp(page, "projects", "DevPilot", "#/projects/devpilot")
+    const video = page.locator("video")
+    await expect(video).toHaveAttribute("preload", "metadata")
+    await page.waitForTimeout(500)
+    expect(await allPaused(page)).toBe(true)
+
+    const play = page.getByRole("button", { name: /^Play video/ })
+    await play.click()
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true)
+    await expect(play).toHaveCount(0)
+
+    await page.locator("header").getByRole("button", { name: "Projects" }).click()
+    await expect(navTitle(page, "Projects")).toBeFocused()
+    expect(await allPaused(page)).toBe(true)
+
+    // Again, leaving with Home this time.
+    await rows(page).filter({ hasText: "DevPilot" }).click()
+    await page.getByRole("button", { name: /^Play video/ }).click()
+    await expect
+      .poll(() =>
+        page
+          .locator("video")
+          .first()
+          .evaluate((v: HTMLVideoElement) => !v.paused),
+      )
+      .toBe(true)
+    await page.locator("header").getByRole("button", { name: "Projects" }).click()
+    await page.getByRole("button", { name: "Home", exact: true }).click()
+    await expect(page.locator('[data-app="projects"]')).toBeFocused()
+    expect(await allPaused(page)).toBe(true)
+  })
+})
+
 test.describe("Glossary", () => {
   test("searches, filters with the action sheet, and opens a term", async ({ page }) => {
     const terraform = term("terraform")

@@ -1,5 +1,5 @@
 import { useId } from "react"
-import type { BannerLogoId } from "../../../data/projects"
+import type { BannerLogoId } from "../../data/projects"
 
 /*
  * Project logos for the banners, redrawn from each project's own repo:

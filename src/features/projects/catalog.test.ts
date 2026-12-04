@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { projects } from "../../data/projects"
-import { filterProjects, findProject, mediaCounts, mediaSlides, secondaryGallery } from "./catalog"
+import {
+  filterProjects,
+  findProject,
+  formatDuration,
+  mediaCounts,
+  mediaSlides,
+  placing,
+  secondaryGallery,
+} from "./catalog"
 
 const slugs = (list: { slug: string }[]) => list.map((p) => p.slug)
 const get = (slug: string) => findProject(slug)!
@@ -76,5 +84,18 @@ describe("media", () => {
 
   it("findProject returns undefined for an unknown slug", () => {
     expect(findProject("nope")).toBeUndefined()
+  })
+
+  it("formatDuration writes m:ss", () => {
+    expect(formatDuration(30)).toBe("0:30")
+    expect(formatDuration(65.4)).toBe("1:05")
+    expect(formatDuration(29.6)).toBe("0:30")
+    expect(formatDuration(600)).toBe("10:00")
+  })
+
+  it("placing shortens a hackathon highlight, and is undefined without one", () => {
+    expect(placing({ ...projects[0]!, highlight: "2nd of 15 teams · Clark IEEE Hackathon 2026" })).toBe("2nd of 15")
+    expect(placing({ ...projects[0]!, highlight: "1st place" })).toBe("1st place")
+    expect(placing({ ...projects[0]!, highlight: undefined })).toBeUndefined()
   })
 })

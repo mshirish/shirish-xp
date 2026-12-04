@@ -50,3 +50,36 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Tech pills: small grey glossy capsules. The ones with a glossary entry are buttons. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #a7adb6;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 50%, #e4e4e4 51%, #ececec 100%);
+  color: #2b3a50;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 #ffffff;
+}
+
+button.pill {
+  position: relative;
+  text-decoration: underline dotted #4c566c;
+  text-underline-offset: 3px;
+}
+
+/* A 44px-tall tap target around the 32px pill (rows of pills sit 12px apart). */
+button.pill::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+button.pill[aria-expanded="true"] {
+  background: linear-gradient(180deg, #dbe6f6 0%, #c7d6ee 100%);
+}

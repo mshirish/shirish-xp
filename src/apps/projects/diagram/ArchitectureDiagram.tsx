@@ -16,7 +16,7 @@ import {
   columnLayout,
   describe,
   gridLayout,
-} from "./layout"
+} from "../../../features/projects/diagramLayout"
 
 function Diagram({ view, layout, className = "" }: { view: CloudView; layout: "grid" | "column"; className?: string }) {
   const id = useId()

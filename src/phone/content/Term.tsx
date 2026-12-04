@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react"
 import type { GlossaryTerm } from "../../data/glossary"
 import { site } from "../../data/site"
-import { findTermById } from "../../features/glossary/match"
+import { findTerm, findTermById } from "../../features/glossary/match"
 import { usePhoneStore } from "../store/phone"
 import { Popover } from "../ui/Popover"
 import styles from "./Content.module.css"
@@ -30,6 +30,27 @@ export function TermPopover({ term, anchor, onClose }: TermPopoverProps) {
         {site.phone.termMore}
       </button>
     </Popover>
+  )
+}
+
+/** A small grey tech pill (project pages). A known glossary term opens its popover. */
+export function TermPill({ name }: { name: string }) {
+  const term = findTerm(name)
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  if (!term) return <span className={styles.pill}>{name}</span>
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.pill}
+        aria-haspopup="dialog"
+        aria-expanded={anchor !== null}
+        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+      >
+        {name}
+      </button>
+      {anchor && <TermPopover term={term} anchor={anchor} onClose={() => setAnchor(null)} />}
+    </>
   )
 }
 

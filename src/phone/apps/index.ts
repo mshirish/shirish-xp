@@ -14,6 +14,7 @@ export interface PhoneAppUi {
 
 // Apps not built yet show a placeholder; Prompts 2–3 swap in the real screens.
 const Placeholder = lazy(() => import("./PlaceholderApp"))
+const Projects = lazy(() => import("./projects/ProjectsApp"))
 const About = lazy(() => import("./about/AboutApp"))
 const Resume = lazy(() => import("./resume/ResumeApp"))
 const Glossary = lazy(() => import("./glossary/GlossaryApp"))
@@ -26,7 +27,7 @@ const Calculator = lazy(() => import("./calculator/CalculatorApp"))
  * desktop bundle never carries phone code and the phone never carries desktop code.
  */
 export const phoneAppUi: Record<PhoneAppId, PhoneAppUi> = {
-  projects: { icon: ProjectsIcon, screen: Placeholder },
+  projects: { icon: ProjectsIcon, screen: Projects },
   about: { icon: AboutIcon, screen: About },
   resume: { icon: ResumeIcon, screen: Resume },
   contact: { icon: MailIcon, screen: Placeholder },

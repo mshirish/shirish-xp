@@ -69,7 +69,7 @@ export interface BannerText {
   letterSpacing?: number
 }
 
-/** Logos drawn in apps/projects/banner/logos.tsx */
+/** Logos drawn in assets/projects/logos.tsx (shared by the desktop and the phone) */
 export type BannerLogoId = "devpilot" | "cityfix-ai"
 
 /**

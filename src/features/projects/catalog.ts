@@ -17,6 +17,17 @@ export function findProject(slug: string, list: readonly Project[] = allProjects
   return list.find((p) => p.slug === slug)
 }
 
+/** A video's length as m:ss: 30 → "0:30", 65.4 → "1:05". */
+export function formatDuration(seconds: number): string {
+  const s = Math.round(seconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+}
+
+/** The short placing from a highlight, for list rows: "2nd of 15 teams · Clark IEEE…" → "2nd of 15". */
+export function placing(project: Project): string | undefined {
+  return project.highlight?.split(" · ")[0]?.replace(/ teams$/, "")
+}
+
 export interface MediaSlide {
   src: string
   alt: string

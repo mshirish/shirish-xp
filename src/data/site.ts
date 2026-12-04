@@ -380,6 +380,11 @@ export const site = {
     termMore: "More",
     /** Glossary detail screen for an id that isn't in the glossary (an old link). */
     termNotFound: "This term isn't in the glossary.",
+    projects: {
+      /** After the count under the list: "5 projects · tap one to see its video and details" */
+      hint: "tap one to see its video and details",
+      viewCode: "View code",
+    },
     photos: {
       setWallpaper: "Set as Wallpaper",
       wallpaperSet: "Wallpaper Set",

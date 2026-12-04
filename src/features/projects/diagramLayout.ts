@@ -1,4 +1,4 @@
-import type { CloudView, DiagramEdge, DiagramNode } from "../../../data/projects"
+import type { CloudView, DiagramEdge, DiagramNode } from "../../data/projects"
 
 /*
  * Architecture diagram layout, ported from the previous portfolio's ArchitectureDiagram.

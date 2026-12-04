@@ -30,7 +30,8 @@
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 
-a.blue {
+/* Beat the phone's global link colour (html[data-phone] a). */
+a.button.blue {
   color: var(--ph-text-on-dark);
 }
 
@@ -41,6 +42,6 @@ a.blue {
   text-shadow: 0 1px 0 #ffffff;
 }
 
-a.grey {
+a.button.grey {
   color: var(--ph-button-grey-text);
 }

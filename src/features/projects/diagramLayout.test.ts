@@ -1,6 +1,6 @@
 import { describe as suite, expect, it } from "vitest"
-import type { CloudView } from "../../../data/projects"
-import { columnLayout, describe, gridLayout, wrap } from "./layout"
+import type { CloudView } from "../../data/projects"
+import { columnLayout, describe, gridLayout, wrap } from "./diagramLayout"
 
 const view: CloudView = {
   id: "t",
