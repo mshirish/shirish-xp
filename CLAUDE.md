@@ -25,7 +25,7 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 - **Zustand** for the window manager and OS state.
 - **react-rnd** for window drag and resize.
 - No router: **hash deep links** (`#/projects/devpilot`) open windows. Hash routing also means S3 needs no SPA rewrites.
-- Vitest (unit, store logic), Playwright (e2e smoke), oxlint.
+- Vitest (unit tests for logic, in node), Playwright (e2e; the only UI test layer, no component-test library), oxlint (with `react/exhaustive-deps`), knip (`npx knip`, config in `knip.json`).
 - `sharp` (dev only) for `npm run wallpapers` (`scripts/wallpapers.mjs`, which also generates `src/data/wallpapers.ts`).
 - react-icons, only for tech and social brand icons referenced from `src/data` (as in the old site's `skills.ts`). OS icons are always our own SVGs.
 - Fonts: UI uses the system stack `Tahoma, Verdana, "Segoe UI", sans-serif` (Tahoma ships on Windows and macOS). Wordmark uses **Libre Franklin 900 italic**, self-hosted via `@fontsource/libre-franklin`. Terminal uses `"Lucida Console", Consolas, "Courier New", monospace`. Project banners use each project's own fonts via `@fontsource` (Fraunces 700, DM Sans 400, Geist 400/600, Inter 400/700; latin only), imported only in `apps/projects/banner/fonts.ts`.
@@ -35,27 +35,37 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 ```
 src/
   main.tsx
+  Root.tsx                PlainSite below 900px, otherwise the OS
   App.tsx                 phase machine: boot → login → desktop → shutdown
-  os/
+  os/                     the shell; imports apps only through apps/registry.ts
     boot/ login/ shutdown/
     desktop/              Desktop, DesktopIcon, Wallpaper
     taskbar/              Taskbar, StartButton, TaskbarButton, Tray, Clock, Balloon
     startmenu/            StartMenu, AllProgramsFlyout
-    window/               Window (chrome), WindowLayer, controls
+    window/               Window (chrome), WindowLayer, controls, metrics (chrome sizes)
+      explorer/           shared Explorer chrome: MenuBar, Toolbar, AddressBar, StatusBar, TaskPane, ContextMenu
     brand/                BrandMark, Wordmark
-    sound/                useSound, sound registry
+    sound/                index (playSound, unlockAudio), player, sounds (the registry)
+    links/                ExternalLink, Link, isExternalHref
+    richtext/             `[label](kind:target)` parser, RichText, LinkButton
+    glossary/             Term tooltips (TermLabel, TermToken)
+    cx.ts                 class-name joiner
   apps/
-    registry.ts           the one list of apps
+    registry.ts           the one list of apps, and each app's window args (AppArgsMap)
     about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/ glossary/
-  plain/                  PlainSite: small-screen + SEO version
+  plain/                  PlainSite: small-screen + SEO version; prerender.tsx is the SSR entry
   store/                  windows.ts, os.ts
-  data/                   site, projects, experience, education, certifications, skills, links, wallpapers, glossary
+  data/                   site, projects, experience, education, certifications, skills, links, resume, wallpapers (generated), glossary; format.ts fills `{placeholders}`
   assets/                 icons/ (SVG components), wallpaper/, sounds/, projects/, certifications/
-  hooks/                  useHashRoute, useReducedMotion, useViewport
+  hooks/                  useHashRoute + hashRoute, useReducedMotion, useViewport
   styles/                 tokens.css, global.css
-infra/                    Terraform (S3, CloudFront, OIDC, contact API)
-services/contact/         Lambda handler (Python 3.12) + tests
+scripts/                  wallpapers, videos, prerender, check-glossary-links
+e2e/                      Playwright tests
+infra/                    planned, not built yet: Terraform (S3, CloudFront, OIDC, contact API)
+services/contact/         planned, not built yet: Lambda handler (Python 3.12) + tests
 docs/reference/           inspiration screenshots (read-only)
+docs/process/             build playbook (claude-code-prompts.md), progress.md, approved copy, video recipes
+docs/screens/             screenshots from each prompt's self-review
 ```
 
 ## App registry
@@ -63,21 +73,30 @@ docs/reference/           inspiration screenshots (read-only)
 Every app is one entry in `src/apps/registry.ts`:
 
 ```ts
-interface AppDef {
-  id: "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "glossary" | "imageviewer"
+type AppId = "about" | "projects" | "resume" | "pictures" | "contact" | "cmd" | "glossary" | "imageviewer"
+
+interface AppArgsMap {           // each app's window args; apps without args take none
+  projects: { slug?: string }; glossary: { slug?: string }
+  resume: { version?: string }; imageviewer: { wallpaperId?: string }
+  // about, pictures, contact, cmd: no args
+}
+
+interface AppDef<A extends AppId> {
+  id: A
   title: string                  // window title and taskbar label
-  windowTitle?: (args?) => string // optional, title from args ("Autumn - Image Viewer")
+  windowTitle?: (args?: AppArgs<A>) => string // optional, title from args ("Autumn - Image Viewer")
   icon: IconComponent            // renders at 16, 32 and 48 px
-  component: LazyExoticComponent<ComponentType<AppProps>>  // React.lazy
+  component: LazyExoticComponent<ComponentType<AppProps<A>>>  // React.lazy
   defaultSize: { w: number; h: number }
   minSize: { w: number; h: number }
+  openSize?: (args: AppArgs<A> | undefined, desktop: Size) => Size // sized to content, opens centred
   singleton: boolean             // true for all v1 apps
   desktop: boolean               // shows a desktop icon
   startMenu: "pinned" | "recent" | "programs" | false
 }
 ```
 
-Desktop icons, Start menu entries, cmd's `open <app>` and hash routes all read this list. Adding an app = one entry + one folder.
+Desktop icons, Start menu entries, cmd's `open <app>` and hash routes all read this list. Adding an app = one entry + one folder (+ its args in `AppArgsMap`). `open("projects", { slug })` is type-checked against that map. Logic for an entry (e.g. the Image Viewer's `openSize`) lives in the app's folder, not in the registry.
 
 ## Window manager (`src/store/windows.ts`)
 
@@ -161,7 +180,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 ## Sound
 
-- Registry: `startup` (after login), `balloon`, `error` (unknown cmd command, form error), `shutdown`.
+- Registry (`os/sound/sounds.ts`): `startup` (after login), `balloon`, `error` (unknown cmd command, form error), `shutdown`. Components call `playSound(name)` from `os/sound`.
 - Nothing plays before the first user gesture. The login click is that gesture, so the startup sound plays when the desktop appears.
 - Tray speaker icon toggles mute; the choice is saved in localStorage inside try/catch.
 - Short files (< 60KB each, .mp3 or .ogg), preloaded after login.
@@ -171,10 +190,12 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 - **Below 900px wide**, render `PlainSite` instead of the OS: one semantic column (hero, projects, experience, education, certifications, contact links, resume download, glossary; term links point to its entries) built from the same `src/data`, with a banner "Shirish XP is best on a desktop browser." A full mobile version comes later.
 - **SEO**: at build time, prerender `PlainSite` to static HTML inside `index.html` (react-dom/server) so crawlers and no-JS visitors get real content. Title, meta description, Open Graph and Twitter tags come from `site.ts`.
 - **Accessibility**: windows are `role="dialog"` with `aria-labelledby` the title; focus moves into a window when it opens; every icon, taskbar item and menu item is a real `<button>` or `<a>`; Start menu is keyboard navigable; text contrast ≥ 4.5:1 inside windows; `prefers-reduced-motion` disables boot and window animations.
+- **New-tab links** always use `ExternalLink`/`Link` from `os/links` (never a bare `target="_blank"`): screen readers hear "(opens in a new tab)"; a visible ↗ only in page content (project pages, the About body, Glossary), never in menus, toolbars or task panes.
 
 ## Motion
 
-- XP was quick, not floaty. Window open: 120ms scale 0.96 → 1 + fade. Minimize/restore: 150ms move toward/from the taskbar button. Start menu: 100ms slide-up. Nothing bounces.
+- XP was quick, not floaty. Window open: 120ms scale 0.96 → 1 + fade, first open only (restoring a minimized window doesn't replay it). Start menu: 100ms slide-up. Nothing bounces.
+- Minimize/restore (150ms move toward/from the taskbar button): **deferred to the polish prompt**. Today minimize hides the window instantly.
 - CSS transitions only. No animation library.
 
 ## Performance
@@ -199,9 +220,11 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 ## Infrastructure and deploy
 
+**Planned, not built yet** (Prompts 10 and 11). `infra/` and `services/contact/` are empty placeholders; CI runs checks only, with no deploy job.
+
 - Static site on **S3 (private) + CloudFront with Origin Access Control**, default root `index.html`, long cache for hashed assets, no-cache for `index.html`.
 - Infra in Terraform under `infra/`, remote state in S3. Every resource tagged `project = shirish-xp`. An AWS Budgets alert at $1/month.
-- GitHub Actions: CI on PRs (lint, typecheck, test, build, e2e smoke). On `main`: build, `aws s3 sync`, CloudFront invalidation of `/index.html`, using **GitHub OIDC** (no stored AWS keys).
+- GitHub Actions: CI on PRs (lint, typecheck, test, build, e2e). Actions are pinned to commit SHAs (`# vN` comment); Dependabot updates npm and Actions weekly, grouped. On `main`: build, `aws s3 sync`, CloudFront invalidation of `/index.html`, using **GitHub OIDC** (no stored AWS keys).
 - Contact API: API Gateway HTTP API (throttled) → Lambda (Python 3.12) → SES, delivering to mshirish2002@gmail.com. Lambda checks Origin, honeypot, lengths and email format, sets Reply-To to the visitor, and logs no message bodies. CORS allows only the site's origins.
 - Custom domain + ACM certificate are added later. Until then the site runs on the CloudFront domain.
 
