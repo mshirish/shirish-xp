@@ -12,14 +12,14 @@ export interface PhoneAppUi {
   screen: LazyExoticComponent<ComponentType<PhoneAppProps>>
 }
 
-// Apps not built yet show a placeholder; Prompts 2–3 swap in the real screens.
-const Placeholder = lazy(() => import("./PlaceholderApp"))
+// Each app is its own chunk, loaded when it's first opened.
 const Projects = lazy(() => import("./projects/ProjectsApp"))
 const About = lazy(() => import("./about/AboutApp"))
 const Resume = lazy(() => import("./resume/ResumeApp"))
 const Glossary = lazy(() => import("./glossary/GlossaryApp"))
 const Photos = lazy(() => import("./photos/PhotosApp"))
 const Calculator = lazy(() => import("./calculator/CalculatorApp"))
+const Mail = lazy(() => import("./mail/MailApp"))
 
 /**
  * The phone's half of the registry: each app's icon and screen. The shared half (label,
@@ -30,7 +30,7 @@ export const phoneAppUi: Record<PhoneAppId, PhoneAppUi> = {
   projects: { icon: ProjectsIcon, screen: Projects },
   about: { icon: AboutIcon, screen: About },
   resume: { icon: ResumeIcon, screen: Resume },
-  contact: { icon: MailIcon, screen: Placeholder },
+  contact: { icon: MailIcon, screen: Mail },
   glossary: { icon: GlossaryIcon, screen: Glossary },
   pictures: { icon: PhotosIcon, screen: Photos },
   calculator: { icon: CalculatorIcon, screen: Calculator },

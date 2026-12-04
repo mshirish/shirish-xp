@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { MOCK_DELAY_MS, SendError, sendMessage } from "./send"
+import { MOCK_DELAY_MS, MOCK_FAILURE_KEY, SendError, sendMessage } from "./send"
 
 const payload = { email: "ada@example.com", subject: "Hi", message: "Hello", website: "" }
 
@@ -19,6 +19,22 @@ describe("sendMessage", () => {
     await p
     expect(done).toBe(true)
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("the mock fails like an HTTP 500 when the dev flag is set, and never with a URL", async () => {
+    vi.useFakeTimers()
+    const data = new Map([[MOCK_FAILURE_KEY, "500"]])
+    vi.stubGlobal("localStorage", { getItem: (k: string) => data.get(k) ?? null })
+    try {
+      const failing = expect(sendMessage(payload, { url: "" })).rejects.toMatchObject({ status: 500 })
+      await vi.advanceTimersByTimeAsync(MOCK_DELAY_MS)
+      await failing
+
+      const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+      await expect(sendMessage(payload, { url: "https://api.example.com", fetch })).resolves.toBeUndefined()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it("POSTs the payload as JSON when a URL is set", async () => {

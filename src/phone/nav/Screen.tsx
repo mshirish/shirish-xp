@@ -6,7 +6,8 @@ import { useNav } from "./navContext"
 import styles from "./Screen.module.css"
 
 interface ScreenProps {
-  title: string
+  /** Usually a string; Mail adds a spinner while sending. */
+  title: ReactNode
   /** The previous screen's title, shown on the back button. Ignored on an app's root screen. */
   back?: string
   /** Nav bar button(s) on the right (Filter, Send). */

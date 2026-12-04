@@ -19,6 +19,21 @@ export class SendError extends Error {
 }
 
 /**
+ * Dev and tests only: with this localStorage key set to "500", the mock sender fails like the
+ * API returning HTTP 500, so the error path can be tried. A site built with the API URL never
+ * uses the mock, so this never affects real visitors.
+ */
+export const MOCK_FAILURE_KEY = "shirish:contact-mock"
+
+function mockShouldFail(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(MOCK_FAILURE_KEY) === "500"
+  } catch {
+    return false
+  }
+}
+
+/**
  * POSTs the message as JSON. Without a URL (local dev) it resolves after
  * MOCK_DELAY_MS instead, so the form can be tried without the API.
  * Rejects with SendError on a network failure or a non-2xx response.
@@ -27,6 +42,7 @@ export async function sendMessage(payload: ContactPayload, options: SendOptions 
   const url = options.url?.trim()
   if (!url) {
     await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS))
+    if (mockShouldFail()) throw new SendError("HTTP 500 (mock)", 500)
     return
   }
   const doFetch = options.fetch ?? fetch

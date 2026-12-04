@@ -199,6 +199,93 @@ test.describe("Projects", () => {
   })
 })
 
+test.describe("Mail", () => {
+  const send = (page: Page) => page.getByRole("button", { name: "Send", exact: true })
+  const from = (page: Page) => page.getByLabel("From:")
+  const subject = (page: Page) => page.getByLabel("Subject:")
+  const message = (page: Page) => page.getByRole("textbox", { name: "Message" })
+
+  async function fillValid(page: Page) {
+    await from(page).fill("ada@example.com")
+    await subject(page).fill("Hello from a phone")
+    await message(page).fill("Nice portfolio.")
+  }
+
+  test("Send stays disabled until the form is valid; the signature isn't part of the message", async ({ page }) => {
+    await openApp(page, "contact", "New Message")
+    await expect(page.getByText("Shirish Maharjan", { exact: true })).toBeVisible()
+    await expect(send(page)).toBeDisabled()
+
+    await from(page).fill("ada")
+    await subject(page).focus()
+    await expect(from(page)).toHaveAttribute("aria-invalid", "true")
+    await expect(page.getByText(/valid email address/)).toBeVisible()
+    await expect(send(page)).toBeDisabled()
+
+    await fillValid(page)
+    await expect(from(page)).not.toHaveAttribute("aria-invalid")
+    await expect(send(page)).toBeEnabled()
+
+    await expect(page.getByText("Sent from Shirish OS")).toBeVisible()
+    await expect(message(page)).toHaveValue("Nice portfolio.")
+
+    const linkedin = page.getByRole("link", { name: /^Open my profile/ })
+    await expect(linkedin).toHaveAttribute("href", /linkedin\.com/)
+  })
+
+  test("sends through the mock: 'Sending…' in the title, then Message Sent, and the form clears", async ({ page }) => {
+    await openApp(page, "contact", "New Message")
+    await fillValid(page)
+    await send(page).click()
+
+    await expect(navTitle(page, "Sending…")).toBeVisible()
+    await expect(send(page)).toBeDisabled()
+    const alert = page.getByRole("alertdialog", { name: "Message Sent" })
+    await expect(alert).toBeVisible()
+    await expect(from(page)).toHaveValue("")
+    await expect(message(page)).toHaveValue("")
+
+    await alert.getByRole("button", { name: "OK" }).click()
+    await expect(alert).toHaveCount(0)
+    await expect(navTitle(page, "New Message")).toBeVisible()
+    await expect(from(page)).toBeFocused()
+  })
+
+  test("a server error shows an alert with the reason and keeps the form", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("shirish:contact-mock", "500"))
+    await openApp(page, "contact", "New Message")
+    await fillValid(page)
+    await send(page).click()
+
+    const alert = page.getByRole("alertdialog", { name: "Message Not Sent" })
+    await expect(alert).toBeVisible()
+    await expect(alert).toContainText("could not be sent")
+    await page.keyboard.press("Escape")
+    await expect(alert).toHaveCount(0)
+    await expect(from(page)).toHaveValue("ada@example.com")
+    await expect(subject(page)).toHaveValue("Hello from a phone")
+    await expect(message(page)).toHaveValue("Nice portfolio.")
+    await expect(send(page)).toBeEnabled()
+  })
+
+  test("the honeypot is out of reach, and a bot that fills it sends nothing", async ({ page }) => {
+    // With the mock set to fail, only a message that was never sent can report success.
+    await page.addInitScript(() => localStorage.setItem("shirish:contact-mock", "500"))
+    await openApp(page, "contact", "New Message")
+    const pot = page.locator('input[name="website"]')
+    await expect(pot).toHaveAttribute("tabindex", "-1")
+    const wrapper = pot.locator("..")
+    await expect(wrapper).toHaveAttribute("aria-hidden", "true")
+    const box = await wrapper.boundingBox()
+    expect(box === null || (box.width <= 1 && box.height <= 1)).toBe(true)
+
+    await pot.fill("https://spam.example", { force: true })
+    await fillValid(page)
+    await send(page).click()
+    await expect(page.getByRole("alertdialog", { name: "Message Sent" })).toBeVisible()
+  })
+})
+
 test.describe("Glossary", () => {
   test("searches, filters with the action sheet, and opens a term", async ({ page }) => {
     const terraform = term("terraform")

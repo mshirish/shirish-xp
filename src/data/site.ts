@@ -385,6 +385,18 @@ export const site = {
       hint: "tap one to see its video and details",
       viewCode: "View code",
     },
+    /** Mail: the compose screen. Field labels, placeholders and errors come from contactPage. */
+    mail: {
+      title: "New Message",
+      sending: "Sending…",
+      send: "Send",
+      /** Shown under the message; never sent. */
+      signature: "Sent from Shirish OS",
+      sent: { title: "Message Sent", body: "Thanks! I'll reply by email." },
+      failed: { title: "Message Not Sent" },
+      ok: "OK",
+      linkedin: { prompt: "Prefer LinkedIn?", link: "Open my profile" },
+    },
     photos: {
       setWallpaper: "Set as Wallpaper",
       wallpaperSet: "Wallpaper Set",
@@ -410,7 +422,5 @@ export const site = {
         AC: "all clear",
       },
     },
-    /** Shown inside apps that aren't built yet. */
-    placeholder: "{app} is on its way. The desktop version has everything in the meantime.",
   },
 }

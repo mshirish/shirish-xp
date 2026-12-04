@@ -66,13 +66,16 @@ test.describe("home screen", () => {
     await page.goto("/")
     await unlockWithKeyboard(page)
 
+    // Each app's first screen is titled with its label, except Mail, which opens on "New Message".
+    const rootTitle: Partial<Record<string, string>> = { contact: "New Message" }
     for (const app of phoneApps) {
+      const title = rootTitle[app.id] ?? app.label
       await appIcon(page, app.id).click()
-      await expect(navTitle(page, app.label)).toBeFocused()
+      await expect(navTitle(page, title)).toBeFocused()
       await expect(page).toHaveURL(new RegExp(`#/${app.id}$`))
 
       await page.getByRole("button", { name: "Home", exact: true }).click()
-      await expect(navTitle(page, app.label)).toHaveCount(0)
+      await expect(navTitle(page, title)).toHaveCount(0)
       await expect(appIcon(page, app.id)).toBeFocused()
       expect(new URL(page.url()).hash).toBe("")
     }
