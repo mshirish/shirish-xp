@@ -27,7 +27,7 @@
 - Check the Start menu and balloon copy in `src/data/site.ts` (`startMenu`, `balloon`)
 - Check the login footer copy in `src/data/site.ts` (`login.footer`): line 1 is now the prompt's "After you log on, the system's yours to explore."; line 2 "Every window holds a piece of my work." is ours. Keep, change or drop line 2.
 - Hash links use `history.replaceState`, so the browser Back button leaves the site rather than stepping back through windows. Say if you want Back/Forward to move between windows instead.
-- Decide: the minimize/restore animation (150ms toward the taskbar button, CLAUDE.md → Motion) isn't built yet; Prompt 2 only asked for the open animation. Still not built after Prompt 3; say if you want it, and when.
+- ~~Decide: the minimize/restore animation~~ Decided 2026-12-03 (code review D3): deferred to the polish prompt; see "After deploy".
 - Write About Me paragraphs 2–4 in `src/data/site.ts` (`about.paragraphs`, each starts with `[TODO]` and says what it should cover). Paragraph 1 is drafted from `site.bio`; check it.
 - Review the four About Me illustrations (cloud, server, graduation cap, rocket) in `src/assets/icons/AboutIllustration.tsx`. They're placeholders; say if you want different subjects or a character style like the reference.
 - About Me's Back/Forward are always greyed (it's a single page). Help in the menu bar is greyed too, as in the reference. Say if you want either to do something.
@@ -60,6 +60,21 @@
 - Check the CityFix copy changes (subtitle, summary, How it works "Score" and "Act", case-study overview). CityFix keeps `draft: true`, so CI still blocks merging.
 - The CityFix logo on its banner leaves out the source logo's yellow AI sparkle (the prompt said pin + skyline). Say if you want the sparkle back.
 - Sound control: the project video uses the browser's controls. Chromium and Safari show a volume button only when the file has audio (CartTweak); Firefox shows a greyed one on silent clips.
+
+## After deploy
+
+Deferred from the code review (`docs/code-review.md`, applied 2026-12-03). None of these blocks the first deploy.
+
+- **R5: shared Explorer pieces** (D6). Small building blocks in `src/os/window/explorer/`: `useTaskBoxes(ids)`, `<FilterList>` (Projects and Glossary), `<EmptyState>` ("Show all"), `<GreyedHistoryButtons>`, `withCloseMenu()`. Each app keeps its own layout.
+- **R6 + R17: one keyboard helper + roving tabindex** (D8). One tested `nextIndex`/`focusInList` helper replacing the six arrow-key implementations (Desktop, Start menu, ContextMenu, MenuBar, My Pictures, CloudTabs), then the ARIA menubar pattern: one Tab stop per menu bar and Start menu.
+- **R7: colour tokens.** Use `--window-bg` and `--select` where their hex values are written out, then add tokens for the repeats (`#ACA899` bevel, `#0A246A` heading, `#7F9DB9` input border, …). Check visually against the e2e screenshots.
+- **R9: split large files.** `ExplorerChrome.tsx` into MenuBar/Toolbar/AddressBar/StatusBar (keep an index re-export), `useContactForm()` out of ContactApp, `<Timeline>` and a shared rich-text link renderer out of AboutApp, `useStartMenuKeys()` (with R6), and `ProjectPage.module.css` split per component.
+- **R16: minimize/restore animation** (D3, polish prompt). 150ms `transform` toward the taskbar button and back, skipped under reduced motion. The open-animation replay is already fixed.
+- **R18: missing e2e tests** (D2, Playwright only):
+  - Contact Me with the API returning 500 (`page.route`): status shows the error, the form keeps its text.
+  - Project video on project switch: open project A, then B; A's video is gone or paused.
+  - Term tooltip by keyboard: focus shows it, Esc hides it.
+  - A unit test for `readWallpaperId` when `localStorage` throws (falls back to the default).
 
 ## Notes for later prompts
 - Explorer chrome for Prompt 6: `src/os/window/explorer/ExplorerChrome.tsx` has `MenuBar` (keyboard-navigable dropdowns), `Toolbar`/`ToolbarButton`/`ToolbarSeparator`, `AddressBar` (read-only input; pass `onGo` to enable Go) and `StatusBar`. `NavArrowIcon` draws Back/Forward with a `disabled` look.
