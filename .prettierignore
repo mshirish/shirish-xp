@@ -1,0 +1,21 @@
+# Build output and test reports
+dist/
+dist-ssr/
+playwright-report/
+test-results/
+blob-report/
+
+# Generated files
+package-lock.json
+src/data/wallpapers.ts
+
+# Screenshots and reference images
+docs/screens/
+docs/reference/
+
+# Local media sources
+wallpapers-src/
+video-src/
+
+# Prose: hand-aligned tables and spec code blocks read better as written
+*.md
