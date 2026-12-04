@@ -6,6 +6,7 @@ import {
   initialState,
   keyFromKeyboard,
   MAX_DIGITS,
+  pendingOperator,
   press,
   type CalcState,
   type Key,
@@ -55,17 +56,37 @@ describe("arithmetic", () => {
     expect(screen("2", "÷", "3", "=")).toBe("0.6666666667")
   })
 
-  it("chains operations left to right", () => {
-    expect(screen("2", "+", "3", "×", "4", "=")).toBe("20")
-    expect(screen("1", "0", "−", "4", "−", "3", "=")).toBe("3")
+  it("does × and ÷ before + and −", () => {
+    expect(screen("2", "+", "3", "×", "4", "=")).toBe("14")
+    expect(screen("2", "0", "−", "8", "÷", "4", "=")).toBe("18")
+    expect(screen("2", "×", "3", "+", "4", "×", "5", "=")).toBe("26")
+    expect(screen("1", "+", "2", "×", "3", "×", "4", "=")).toBe("25")
   })
 
-  it("shows the running result when the next operator is pressed", () => {
-    expect(screen("2", "+", "3", "×")).toBe("5")
+  it("works same-priority operations left to right", () => {
+    expect(screen("1", "0", "−", "4", "−", "3", "=")).toBe("3")
+    expect(screen("8", "÷", "4", "×", "3", "=")).toBe("6")
+  })
+
+  it("shows the running result as far as it can be worked out", () => {
+    // 2 + 3 × … can't be worked out yet: the 3 stays.
+    expect(screen("2", "+", "3", "×")).toBe("3")
+    expect(screen("2", "×", "3", "+")).toBe("6")
+    expect(screen("2", "+", "3", "×", "4", "−")).toBe("14")
   })
 
   it("switches the operator when two are pressed in a row", () => {
     expect(screen("8", "+", "×", "2", "=")).toBe("16")
+    // Switching × to − works out the pending + first: 2 + 3 − 1.
+    expect(screen("2", "+", "3", "×", "−", "1", "=")).toBe("4")
+  })
+
+  it("keeps the highlighted operator: the one waiting for its second number", () => {
+    expect(pendingOperator(run("2", "+", "3", "×"))).toBe("×")
+    expect(pendingOperator(run("2", "+", "3", "×", "4"))).toBe("×")
+    expect(pendingOperator(run("2", "+", "3", "×", "4", "−"))).toBe("−")
+    expect(pendingOperator(run("2", "+", "3", "="))).toBeNull()
+    expect(pendingOperator(initialState)).toBeNull()
   })
 
   it("reuses the first number when = comes before a second one", () => {
@@ -75,6 +96,8 @@ describe("arithmetic", () => {
   it("repeats the last step on each extra =", () => {
     expect(screen("2", "+", "3", "=", "=")).toBe("8")
     expect(screen("2", "×", "3", "=", "=", "=")).toBe("54")
+    // With precedence, the last step is the one typed last: × 4.
+    expect(screen("2", "+", "3", "×", "4", "=", "=")).toBe("56")
   })
 
   it("starts a new calculation when a digit follows a result", () => {
@@ -88,9 +111,25 @@ describe("arithmetic", () => {
 })
 
 describe("% and ±", () => {
-  it("divides by 100", () => {
+  it("on its own, divides by 100", () => {
     expect(screen("5", "0", "%")).toBe("0.5")
-    expect(screen("2", "0", "0", "+", "1", "0", "%", "=")).toBe("200.1")
+    expect(screen("2", "+", "3", "=", "%")).toBe("0.05")
+  })
+
+  it("after + or −, is a percentage of the first number", () => {
+    expect(screen("2", "0", "0", "+", "1", "0", "%")).toBe("20")
+    expect(screen("2", "0", "0", "+", "1", "0", "%", "=")).toBe("220")
+    expect(screen("2", "0", "0", "−", "1", "0", "%", "=")).toBe("180")
+    expect(screen("8", "0", "+", "2", "5", "%", "=")).toBe("100")
+  })
+
+  it("after × or ÷, divides by 100", () => {
+    expect(screen("5", "0", "×", "1", "0", "%", "=")).toBe("5")
+    expect(screen("5", "0", "÷", "5", "0", "%", "=")).toBe("100")
+  })
+
+  it("uses the operator waiting for it: × in 10 + 50 × 10 %", () => {
+    expect(screen("1", "0", "+", "5", "0", "×", "1", "0", "%", "=")).toBe("15")
   })
 
   it("starts a new number after %", () => {
@@ -119,6 +158,8 @@ describe("divide by zero", () => {
 
   it("errors when chaining through a zero too", () => {
     expect(screen("8", "÷", "0", "+")).toBe(ERROR)
+    expect(screen("1", "+", "8", "÷", "0", "=")).toBe(ERROR)
+    expect(screen("1", "+", "8", "÷", "0", "×")).toBe(ERROR)
   })
 
   it("ignores operators while showing Error", () => {

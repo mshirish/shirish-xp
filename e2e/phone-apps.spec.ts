@@ -187,17 +187,20 @@ test.describe("Photos", () => {
 test.describe("Calculator", () => {
   const display = (page: Page) => page.locator("output")
 
-  test("takes keyboard input, chains left to right, and shows Error for ÷ 0", async ({ page }) => {
+  test("takes keyboard input, does × before +, phone-style %, and Error for ÷ 0", async ({ page }) => {
     await openApp(page, "calculator", "Calculator")
     await page.keyboard.type("12+7*2")
     await page.keyboard.press("Enter")
-    await expect(display(page)).toHaveText("38")
+    await expect(display(page)).toHaveText("26")
 
     await page.keyboard.press("Escape")
     await expect(display(page)).toHaveText("0")
 
     await page.keyboard.type(".1+.2=")
     await expect(display(page)).toHaveText("0.3")
+
+    await page.keyboard.type("200+10%=")
+    await expect(display(page)).toHaveText("220")
 
     await page.keyboard.type("1/0")
     await page.keyboard.press("Enter")

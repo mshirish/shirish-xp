@@ -1,7 +1,14 @@
 import { useEffect, useReducer, type CSSProperties } from "react"
 import { phoneAppsById } from "../../../apps/appData"
 import { site } from "../../../data/site"
-import { clearLabel, initialState, keyFromKeyboard, press, type Key } from "../../../features/calculator/engine"
+import {
+  clearLabel,
+  initialState,
+  keyFromKeyboard,
+  pendingOperator,
+  press,
+  type Key,
+} from "../../../features/calculator/engine"
 import { NavStack } from "../../nav/NavStack"
 import { Screen } from "../../nav/Screen"
 import { cx } from "../../ui/cx"
@@ -79,7 +86,7 @@ function Calculator() {
         <div className={styles.keys}>
           {ROWS.flat().map(({ key, kind, wide }) => {
             const k: Key = key === "clear" ? clear : key
-            const active = kind === "operator" && k !== "=" && state.op === k && !state.entering
+            const active = kind === "operator" && k !== "=" && pendingOperator(state) === k && !state.entering
             return (
               <button
                 key={key}
