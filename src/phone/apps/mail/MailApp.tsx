@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type Ref } from "react"
 import { links } from "../../../data/links"
 import { site } from "../../../data/site"
-import { contactApiUrl, sendMessage } from "../../../features/contact/send"
+import { contactApiUrl, contactFormAvailable, sendMessage } from "../../../features/contact/send"
 import {
   emptyFields,
   isBot,
@@ -44,8 +44,10 @@ function Compose() {
   // Leaving the app mid-send cancels the request.
   useEffect(() => () => inFlight.current?.abort(), [])
 
+  // A production build without the contact API can't send: say so and keep Send disabled.
+  const available = contactFormAvailable()
   const errors = validate(fields)
-  const valid = Object.keys(errors).length === 0
+  const valid = available && Object.keys(errors).length === 0
   const shownError = (name: FieldName) => (touched[name] ? errors[name] : undefined)
 
   const update = (name: keyof ContactFields, value: string) => setFields((f) => ({ ...f, [name]: value }))
@@ -103,6 +105,12 @@ function Compose() {
         <p className="visually-hidden" role="status">
           {sending ? copy.sending : ""}
         </p>
+
+        {!available && (
+          <p className={styles.unavailable} role="note">
+            {form.unavailable} <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )}
 
         <form
           className={styles.form}

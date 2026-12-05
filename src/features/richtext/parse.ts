@@ -8,7 +8,7 @@
  * like a token (unknown kind, empty label) stays as plain text, exactly as written.
  */
 
-export type LinkKind = "project" | "app" | "term"
+type LinkKind = "project" | "app" | "term"
 
 export type Segment = { type: "text"; text: string } | { type: "link"; label: string; kind: LinkKind; target: string }
 

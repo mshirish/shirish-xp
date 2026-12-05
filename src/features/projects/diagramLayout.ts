@@ -26,7 +26,7 @@ const GRID: Grid = { nodeWidth: 184, colGap: 80, rowGap: 56 }
 const COLUMN: Grid = { nodeWidth: 232, colGap: 0, rowGap: 48 }
 const LANE_GAP = 16
 
-export interface Box {
+interface Box {
   node: DiagramNode
   x: number
   y: number

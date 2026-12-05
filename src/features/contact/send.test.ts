@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { MOCK_DELAY_MS, MOCK_FAILURE_KEY, SendError, sendMessage } from "./send"
+import { contactFormAvailable, MOCK_DELAY_MS, MOCK_FAILURE_KEY, SendError, sendMessage } from "./send"
 
 const payload = { email: "ada@example.com", subject: "Hi", message: "Hello", website: "" }
 
@@ -7,12 +7,22 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe("sendMessage", () => {
-  it("uses the mock sender without a URL and resolves after the delay", async () => {
+/** Sets the dev failure flag for one test. */
+function withMockFailureFlag() {
+  const data = new Map([[MOCK_FAILURE_KEY, "500"]])
+  vi.stubGlobal("localStorage", { getItem: (k: string) => data.get(k) ?? null })
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe("sendMessage in development (no URL: the mock)", () => {
+  it("resolves after the delay without a request", async () => {
     vi.useFakeTimers()
     const fetch = vi.fn()
     let done = false
-    const p = sendMessage(payload, { url: "", fetch }).then(() => (done = true))
+    const p = sendMessage(payload, { url: "", dev: true, fetch }).then(() => (done = true))
     await vi.advanceTimersByTimeAsync(MOCK_DELAY_MS - 1)
     expect(done).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
@@ -21,22 +31,55 @@ describe("sendMessage", () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it("the mock fails like an HTTP 500 when the dev flag is set, and never with a URL", async () => {
+  it("fails like an HTTP 500 when the dev flag is set", async () => {
     vi.useFakeTimers()
-    const data = new Map([[MOCK_FAILURE_KEY, "500"]])
-    vi.stubGlobal("localStorage", { getItem: (k: string) => data.get(k) ?? null })
-    try {
-      const failing = expect(sendMessage(payload, { url: "" })).rejects.toMatchObject({ status: 500 })
-      await vi.advanceTimersByTimeAsync(MOCK_DELAY_MS)
-      await failing
-
-      const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
-      await expect(sendMessage(payload, { url: "https://api.example.com", fetch })).resolves.toBeUndefined()
-    } finally {
-      vi.unstubAllGlobals()
-    }
+    withMockFailureFlag()
+    const failing = expect(sendMessage(payload, { url: "", dev: true })).rejects.toMatchObject({ status: 500 })
+    await vi.advanceTimersByTimeAsync(MOCK_DELAY_MS)
+    await failing
   })
 
+  it("never uses the mock or the flag when a URL is set", async () => {
+    withMockFailureFlag()
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+    await expect(sendMessage(payload, { url: "https://api.example.com", dev: true, fetch })).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledOnce()
+  })
+})
+
+describe("sendMessage in production without a URL", () => {
+  it("refuses at once, sends nothing and never pretends", async () => {
+    const fetch = vi.fn()
+    const err = await sendMessage(payload, { url: "", dev: false, fetch }).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(SendError)
+    expect((err as SendError).reason).toBe("unconfigured")
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("ignores the dev failure flag", async () => {
+    withMockFailureFlag()
+    const err = await sendMessage(payload, { url: undefined, dev: false }).catch((e: unknown) => e)
+    expect((err as SendError).reason).toBe("unconfigured")
+  })
+})
+
+describe("contactFormAvailable", () => {
+  it("is available with an API URL, in either build", () => {
+    expect(contactFormAvailable({ url: "https://api.example/contact", dev: false })).toBe(true)
+    expect(contactFormAvailable({ url: "https://api.example/contact", dev: true })).toBe(true)
+  })
+
+  it("is available in development without one (the mock)", () => {
+    expect(contactFormAvailable({ url: undefined, dev: true })).toBe(true)
+  })
+
+  it("is unavailable in production without one, or with a blank one", () => {
+    expect(contactFormAvailable({ url: undefined, dev: false })).toBe(false)
+    expect(contactFormAvailable({ url: "  ", dev: false })).toBe(false)
+  })
+})
+
+describe("sendMessage with a URL", () => {
   it("POSTs the payload as JSON when a URL is set", async () => {
     const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
     await sendMessage(payload, { url: "https://api.example/contact", fetch })
@@ -60,5 +103,6 @@ describe("sendMessage", () => {
     const err = await sendMessage(payload, { url: "https://api.example/contact", fetch }).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(SendError)
     expect((err as SendError).status).toBeNull()
+    expect((err as SendError).reason).toBe("network")
   })
 })

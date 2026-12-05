@@ -37,9 +37,12 @@ export default defineConfig({
     phone("pixel-7", "Pixel 7", { width: 412, height: 915 }),
     phone("ipad-mini", "iPad Mini", { width: 768, height: 1024 }),
   ],
+  // Builds the e2e version (a production build whose contact API is a stand-in the tests
+  // intercept; see vite.config.ts) into dist-e2e/, then serves it. Tests never run on a stale build.
   webServer: {
-    command: `npm run preview -- --port ${PORT} --strictPort`,
+    command: `npm run build:e2e && npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
+    timeout: 240_000,
   },
 })

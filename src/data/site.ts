@@ -199,6 +199,11 @@ export const site = {
     },
     /** Visually hidden label for the honeypot field. People never see or fill it. */
     honeypotLabel: "Leave this field empty",
+    /**
+     * A production build without the contact API (desktop and phone). Followed by site.email as a
+     * mailto link; Send is disabled.
+     */
+    unavailable: "The contact form isn't available right now. Email me at",
   },
   /**
    * Command Prompt. `{name}`, `{app}`, `{list}` etc. are filled in by `features/cmd/commands.ts`.

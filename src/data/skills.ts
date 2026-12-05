@@ -16,7 +16,7 @@ import {
   SiTerraform,
 } from "react-icons/si"
 
-export interface SkillItem {
+interface SkillItem {
   name: string
   icon: IconType
   /** Icon color on hover. At least 3:1 against the surface #18181C. */

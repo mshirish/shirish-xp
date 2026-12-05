@@ -14,7 +14,7 @@ import {
 import { playSound } from "../../os/sound"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
-import { contactApiUrl, sendMessage } from "../../features/contact/send"
+import { contactApiUrl, contactFormAvailable, sendMessage } from "../../features/contact/send"
 import {
   emptyFields,
   isBot,
@@ -44,6 +44,8 @@ export default function ContactApp({ windowId }: AppProps) {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [phase, setPhase] = useState<Phase>("idle")
   const sending = phase === "sending"
+  // A production build without the contact API can't send: say so and disable Send.
+  const available = contactFormAvailable()
 
   // Abort an in-flight request if the window closes.
   const abortRef = useRef<AbortController | null>(null)
@@ -60,7 +62,7 @@ export default function ContactApp({ windowId }: AppProps) {
   }
 
   const send = async () => {
-    if (sending) return
+    if (sending || !available) return
     const found = validate(fields)
     setErrors(found)
     const first = (Object.keys(found) as FieldName[])[0]
@@ -116,7 +118,7 @@ export default function ContactApp({ windowId }: AppProps) {
     {
       label: "File",
       entries: [
-        { label: copy.toolbar.send, onSelect: () => void send(), disabled: sending },
+        { label: copy.toolbar.send, onSelect: () => void send(), disabled: sending || !available },
         { label: copy.toolbar.newMessage, onSelect: newMessage },
         { label: "Close", onSelect: () => closeWindow(windowId) },
       ],
@@ -153,10 +155,10 @@ export default function ContactApp({ windowId }: AppProps) {
       <MenuBar menus={menus} />
       <Toolbar label="Contact Me toolbar">
         <ToolbarButton
-          icon={<SendMailIcon disabled={sending} />}
+          icon={<SendMailIcon disabled={sending || !available} />}
           label={copy.toolbar.send}
           onClick={() => void send()}
-          disabled={sending}
+          disabled={sending || !available}
         />
         <ToolbarButton icon={<NewMessageIcon />} label={copy.toolbar.newMessage} onClick={newMessage} />
         <ToolbarSeparator />
@@ -175,6 +177,12 @@ export default function ContactApp({ windowId }: AppProps) {
           </>
         )}
       </Toolbar>
+
+      {!available && (
+        <p className={styles.unavailable} role="note">
+          {copy.unavailable} <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      )}
 
       <form
         ref={formRef}

@@ -1,6 +1,7 @@
 # Build output and test reports
 dist/
 dist-ssr/
+dist-e2e/
 playwright-report/
 test-results/
 blob-report/

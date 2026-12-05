@@ -39,9 +39,12 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      # Chromium for the desktop and Pixel 7 projects, WebKit for the iPhones and iPad.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
 
+      # Builds its own e2e version first (npm run build:e2e: a production build whose contact API
+      # is a stand-in the tests answer), then runs every project against it.
       - run: npm run e2e
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -140,3 +140,18 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+/* No contact API in this build: a notice with the email address instead of a working Send. */
+.unavailable {
+  padding: 12px;
+  border-bottom: 1px solid #e0c97a;
+  background: #fff8dc;
+  color: #4a3b00;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.unavailable a {
+  color: var(--ph-link);
+  font-weight: 700;
+}

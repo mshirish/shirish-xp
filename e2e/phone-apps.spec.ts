@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { glossary } from "../src/data/glossary.ts"
+import { mockContactApi } from "./contactApi.ts"
 
 // The phone apps (docs/phone.md → Apps). Runs on the phone device projects only.
 
@@ -233,7 +234,8 @@ test.describe("Mail", () => {
     await expect(linkedin).toHaveAttribute("href", /linkedin\.com/)
   })
 
-  test("sends through the mock: 'Sending…' in the title, then Message Sent, and the form clears", async ({ page }) => {
+  test("sends: 'Sending…' in the title, then Message Sent, and the form clears", async ({ page }) => {
+    const api = await mockContactApi(page, 200)
     await openApp(page, "contact", "New Message")
     await fillValid(page)
     await send(page).click()
@@ -249,10 +251,19 @@ test.describe("Mail", () => {
     await expect(alert).toHaveCount(0)
     await expect(navTitle(page, "New Message")).toBeVisible()
     await expect(from(page)).toBeFocused()
+
+    // One request, carrying exactly what was typed: the signature isn't sent.
+    expect(api.count).toBe(1)
+    expect(api.bodies[0]).toEqual({
+      email: "ada@example.com",
+      subject: "Hello from a phone",
+      message: "Nice portfolio.",
+      website: "",
+    })
   })
 
   test("a server error shows an alert with the reason and keeps the form", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("shirish:contact-mock", "500"))
+    await mockContactApi(page, 500)
     await openApp(page, "contact", "New Message")
     await fillValid(page)
     await send(page).click()
@@ -269,8 +280,7 @@ test.describe("Mail", () => {
   })
 
   test("the honeypot is out of reach, and a bot that fills it sends nothing", async ({ page }) => {
-    // With the mock set to fail, only a message that was never sent can report success.
-    await page.addInitScript(() => localStorage.setItem("shirish:contact-mock", "500"))
+    const api = await mockContactApi(page, 500)
     await openApp(page, "contact", "New Message")
     const pot = page.locator('input[name="website"]')
     await expect(pot).toHaveAttribute("tabindex", "-1")
@@ -279,10 +289,12 @@ test.describe("Mail", () => {
     const box = await wrapper.boundingBox()
     expect(box === null || (box.width <= 1 && box.height <= 1)).toBe(true)
 
+    // A bot is told it worked (so it moves on), and nothing reaches the API.
     await pot.fill("https://spam.example", { force: true })
     await fillValid(page)
     await send(page).click()
     await expect(page.getByRole("alertdialog", { name: "Message Sent" })).toBeVisible()
+    expect(api.count).toBe(0)
   })
 })
 

@@ -19,14 +19,14 @@ export interface AppProps<A extends AppId = AppId> {
   args?: AppArgs<A>
 }
 
-export type IconComponent = ComponentType<IconProps>
+type IconComponent = ComponentType<IconProps>
 
 export interface Size {
   w: number
   h: number
 }
 
-export interface AppDef<A extends AppId = AppId> {
+interface AppDef<A extends AppId = AppId> {
   id: A
   /** Window title and taskbar label */
   title: string

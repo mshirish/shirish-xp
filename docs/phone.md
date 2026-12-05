@@ -98,7 +98,7 @@ Check text contrast ≥ 4.5:1 on the pinstripes and adjust the values if needed.
   - A "Simple view" link at the bottom.
 - **Résumé:** grouped rows for each version (Software Engineer first). Tapping one opens the PDF in a new tab (phones show PDFs natively; no embedding). Each version also has a Download row.
 - **Mail:**
-  - **Compose:** as mocked. Nav: Home · New Message · Send. To: a fixed "Shirish Maharjan" bubble. From, Subject, message, and a "Sent from Shirish OS" signature that is NOT sent. Uses `features/contact` (validation, honeypot, limits, send). Send is disabled until the form is valid.
+  - **Compose:** as mocked. Nav: Home · New Message · Send. To: a fixed "Shirish Maharjan" bubble. From, Subject, message, and a "Sent from Shirish OS" signature that is NOT sent. Uses `features/contact` (validation, honeypot, limits, send). Send is disabled until the form is valid. In a production build without `VITE_CONTACT_API_URL` it shows "The contact form isn't available right now. Email me at …" with a mailto link and Send stays disabled (the desktop does the same); only development uses the mock.
   - **While sending:** the nav title reads "Sending…" with a spinner.
   - **Result:** success shows an alert view ("Message Sent", OK) and clears the form. An error shows an alert with the reason, and the form is kept.
   - "Prefer LinkedIn? Open my profile" bar at the bottom.

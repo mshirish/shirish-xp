@@ -3,7 +3,7 @@ import { cx } from "./cx"
 import styles from "./Dialog.module.css"
 import { useModalDialog } from "./useModalDialog"
 
-export interface AlertButton {
+interface AlertButton {
   label: string
   onPress: () => void
   /** The bolder, default button. */

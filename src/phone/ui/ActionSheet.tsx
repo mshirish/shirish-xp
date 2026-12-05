@@ -3,7 +3,7 @@ import { cx } from "./cx"
 import styles from "./Dialog.module.css"
 import { useModalDialog } from "./useModalDialog"
 
-export interface SheetAction {
+interface SheetAction {
   label: string
   onSelect: () => void
   /** The current choice (e.g. the active filter): shows a check mark. */

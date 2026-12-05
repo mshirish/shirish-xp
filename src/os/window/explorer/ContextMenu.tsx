@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent } from "react"
 import styles from "./ContextMenu.module.css"
 import { cx } from "../../cx"
 
-export interface ContextMenuItem {
+interface ContextMenuItem {
   label: string
   onSelect: () => void
   /** The default action (what double-click does) is bold, as in XP. */

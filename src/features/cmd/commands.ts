@@ -27,7 +27,7 @@ export interface CmdResult {
   error?: boolean
 }
 
-export interface Command {
+interface Command {
   name: string
   description: string
   run: (args: string[], ctx: CmdContext) => CmdResult
