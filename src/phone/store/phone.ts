@@ -40,6 +40,11 @@ export interface PhoneState {
   /** Back: pops the open app's top screen (never its root). */
   pop: () => void
   setWallpaper: (id: string) => void
+  /**
+   * Starts over at the lock screen with this hash as the deep link (PhoneRoot calls it on every
+   * mount, so switching to the phone mid-visit starts fresh, then opens the route). Keeps the wallpaper.
+   */
+  restart: (hash: string) => void
 }
 
 let nextKey = 1
@@ -101,6 +106,10 @@ export const usePhoneStore = create<PhoneState>()((set, get) => ({
     const stack = app && stacks[app]
     if (!stack || stack.length < 2) return
     set({ stacks: { ...stacks, [app]: stack.slice(0, -1) } })
+  },
+
+  restart(hash) {
+    set({ locked: true, pending: parsePhoneHash(hash), app: null, lastApp: null, stacks: {}, origin: null })
   },
 
   setWallpaper(id) {

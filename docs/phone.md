@@ -20,6 +20,13 @@ Mockups: `docs/reference/phone-*.png` (lock, home, projects, project page, mail)
 
 Desktop and Phone are each `React.lazy`, so a visitor downloads only one shell (this closes code-review D9). Budget: each path ≤ 150 KB gzipped initial JS.
 
+**It stays live** (`useVersion` in `src/hooks/version.ts`). When `(pointer: coarse)` or the viewport size changes (Chrome DevTools device mode, resizing the window, a tablet joining a keyboard), the rule runs again 250 ms after the last change and switches only if the result is another shell: phone ↔ desktop or PlainSite. Desktop ↔ PlainSite is not a switch: `DesktopOrPlain` already follows the width and keeps the desktop session mounted. On a switch:
+- the hash route showing at that moment is carried across (Root puts it back after the old shell unmounts, since the desktop clears the hash as it closes its windows);
+- the new version starts at its own lock or login screen (the phone always restarts its store; the desktop, switched in mid-visit, starts at login with no windows, not at boot), then opens that route after unlocking or logging in;
+- the other shell's chunk loads only then.
+
+`?view=` forces a version and turns switching off.
+
 **Size:** the phone UI is a portrait column, max 430px wide, height 100dvh. On wider screens (tablets, phones held sideways) it's centred on a black background. Nothing rotates or reflows for landscape.
 
 ## Structure

@@ -35,7 +35,7 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 ```
 src/
   main.tsx
-  Root.tsx                picks the version (hooks/version.ts): phone on touch screens under 1024px, desktop at ≥ 900px, else PlainSite; ?view= overrides
+  Root.tsx                picks the version (hooks/version.ts), live: phone on touch screens under 1024px, desktop at ≥ 900px, else PlainSite; ?view= overrides
   App.tsx                 the desktop shell (lazy): phase machine boot → login → desktop → shutdown
   os/                     the shell; imports apps only through apps/registry.ts
     boot/ login/ shutdown/

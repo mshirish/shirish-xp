@@ -26,6 +26,9 @@ interface Layer {
  * 100dvh tall, centred on black on wider screens. Lock screen → home screen → apps.
  */
 export default function PhoneRoot() {
+  // Every visit to the phone starts at the lock screen, with the current hash as the deep link
+  // (also after a switch from the desktop mid-visit). Runs before anything reads the store.
+  useState(() => usePhoneStore.getState().restart(window.location.hash))
   const [device, setDevice] = useState<HTMLElement | null>(null)
   const locked = usePhoneStore((s) => s.locked)
   const app = usePhoneStore((s) => s.app)
