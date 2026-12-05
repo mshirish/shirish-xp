@@ -14,7 +14,7 @@ import {
 } from "../../os/window/explorer/ExplorerChrome"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
-import { EMBED_PARAMS, findVersion, isPdfResponse, resumeUrl } from "./resumeFile"
+import { EMBED_PARAMS, findVersion, isPdfResponse, resumeUrl } from "../../features/resume/resumeFile"
 import styles from "./ResumeApp.module.css"
 
 const copy = site.resumePage

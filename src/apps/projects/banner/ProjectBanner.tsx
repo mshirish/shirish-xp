@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react"
 import type { BannerText, Project } from "../../../data/projects"
 import { BrandMark } from "../../../os/brand/BrandMark"
 import { Wordmark } from "../../../os/brand/Wordmark"
-import { BannerLogo } from "./logos"
+import { BannerLogo } from "../../../assets/projects/logos"
 import styles from "./ProjectBanner.module.css"
 import { cx } from "../../../os/cx"
 

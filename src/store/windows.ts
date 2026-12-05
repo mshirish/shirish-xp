@@ -2,7 +2,7 @@ import { create } from "zustand"
 import { appsById, type AppArgs, type AppId, type Size } from "../apps/registry"
 import { TITLE_BAR_HEIGHT } from "../os/window/metrics"
 
-export interface Rect {
+interface Rect {
   x: number
   y: number
   w: number

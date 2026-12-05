@@ -1,0 +1,72 @@
+/* 16:9, everything centred. Sizes scale with the banner's width via --u (data px at 480px). */
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.banner {
+  --u: calc(100cqi / 480);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  text-align: center;
+  line-height: 1.1;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  white-space: nowrap;
+}
+
+/* This site's name, in the phone's font: "Shirish" + an orange "xp". */
+.brand {
+  color: #ffffff;
+  font-family: var(--ph-font);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.35);
+}
+
+.xp {
+  margin-left: 0.04em;
+  color: #f0621e;
+  font-size: 0.5em;
+  vertical-align: 0.6em;
+}
+
+.rule {
+  display: block;
+}
+
+.line {
+  max-width: 100%;
+}
+
+/* The list thumbnail: a small rounded tile with the name only. */
+.mini {
+  width: 72px;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 5px;
+}
+
+.mini .banner {
+  padding: 0 calc(16 * var(--u));
+}
+
+.mini .title {
+  white-space: normal;
+  gap: calc(10 * var(--u));
+}

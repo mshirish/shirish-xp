@@ -1,0 +1,121 @@
+/* ---- Grid ---- */
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #e5e5ea;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb:active img {
+  opacity: 0.6;
+}
+
+.thumb:focus-visible {
+  outline: 3px solid var(--ph-focus);
+  outline-offset: -3px;
+}
+
+/* ---- Viewer ---- */
+
+.viewer {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: #ffffff;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: ph-photo-in 200ms ease-out;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 10px;
+  font-size: 14px;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+
+.toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid #000;
+  background: linear-gradient(
+    180deg,
+    rgba(60, 60, 60, 0.9) 0%,
+    rgba(20, 20, 20, 0.9) 50%,
+    rgba(0, 0, 0, 0.9) 51%,
+    #0a0a0a 100%
+  );
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #ffffff;
+}
+
+.tool:active {
+  opacity: 0.6;
+}
+
+.set {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid #000;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #6aa3f5 0%, #2f72da 50%, #1f5fc8 51%, #2a6bd2 100%);
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* The current wallpaper: grey and inert, the label says so. */
+.set[aria-disabled="true"] {
+  background: linear-gradient(180deg, #5a5a5a 0%, #3a3a3a 50%, #2c2c2c 51%, #333 100%);
+  color: #e6e6e6;
+}
+
+@keyframes ph-photo-in {
+  from {
+    opacity: 0;
+  }
+}

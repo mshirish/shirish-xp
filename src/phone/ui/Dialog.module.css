@@ -1,0 +1,183 @@
+/* ActionSheet and AlertView: native <dialog> in the top layer, kept inside the phone column. */
+.dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ph-text-on-dark);
+  font-family: var(--ph-font);
+  overflow: visible;
+}
+
+.dialog::backdrop {
+  background: var(--ph-backdrop);
+}
+
+/* ---- Action sheet ---- */
+
+.sheet {
+  width: 100%;
+  max-width: var(--ph-max-width);
+  max-height: 100dvh;
+  margin: auto auto 0;
+  animation: ph-sheet-in var(--ph-duration) var(--ph-ease);
+}
+
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--ph-sheet);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.sheetTitle {
+  margin: 2px 0 4px;
+  color: #e6e8ec;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: center;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.sheetButton {
+  position: relative;
+  min-height: 46px;
+  padding: 0 40px;
+  border: 1px solid #1c1f25;
+  border-radius: var(--ph-button-radius);
+  background: var(--ph-sheet-button);
+  color: #000;
+  font-size: 19px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.sheetButton:active {
+  filter: brightness(0.85);
+}
+
+.destructive {
+  background: var(--ph-sheet-destructive);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.cancel {
+  margin-top: 6px;
+  background: var(--ph-sheet-cancel);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.check {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  translate: 0 -50%;
+  color: #2a5db0;
+}
+
+/* ---- Alert ---- */
+
+.alert {
+  width: min(284px, calc(100vw - 40px));
+  margin: auto;
+  animation: ph-alert-in 200ms var(--ph-ease);
+}
+
+.alertBody {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 14px 14px;
+  border: 2px solid var(--ph-alert-border);
+  border-radius: 10px;
+  background: var(--ph-alert);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* The gloss across the top of the box. */
+.alertBody::before {
+  content: "";
+  position: absolute;
+  inset: 0 -20% auto;
+  height: 46px;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06));
+  pointer-events: none;
+}
+
+.alertTitle {
+  position: relative;
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.alertMessage {
+  position: relative;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.alertButtons {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.stacked {
+  flex-direction: column;
+}
+
+.alertButton {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.04) 51%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  color: #fff;
+  font-size: 17px;
+  font-weight: 400;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.primary {
+  font-weight: 700;
+}
+
+.alertButton:active {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.sheetButton:focus-visible,
+.alertButton:focus-visible {
+  outline: 3px solid var(--ph-focus);
+  outline-offset: 2px;
+}
+
+@keyframes ph-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ph-alert-in {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}

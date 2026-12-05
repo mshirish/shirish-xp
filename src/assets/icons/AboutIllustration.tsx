@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react"
 import type { IconProps } from "./types"
 
-export type AboutIllustrationId = "cloud" | "server" | "graduation" | "trophy" | "rocket"
+type AboutIllustrationId = "cloud" | "server" | "graduation" | "trophy" | "rocket"
 
 interface AboutIllustrationProps extends IconProps {
   name: string

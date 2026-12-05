@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { mockContactApi } from "./contactApi.ts"
 
 /** Deep-links into an app and logs in; resolves with its window. */
 async function openApp(page: Page, hash: string, title: string) {
@@ -52,7 +53,8 @@ test.describe("My Resume", () => {
 })
 
 test.describe("Contact Me", () => {
-  test("validates, sends through the dev mock and clears the form", async ({ page }) => {
+  test("validates, sends to the contact API and clears the form", async ({ page }) => {
+    const api = await mockContactApi(page, 200)
     const win = await openApp(page, "#/contact", "Contact Me")
     const status = win.getByRole("status")
     await expect(status).toHaveText("Compose a message to Shirish")
@@ -88,6 +90,8 @@ test.describe("Contact Me", () => {
     await expect(status).toHaveText(/^Message sent/)
     await expect(from).toHaveValue("")
     await expect(message).toHaveValue("")
+    expect(api.count).toBe(1)
+    expect(api.bodies[0]).toMatchObject({ email: "ada@example.com", message: "Nice portfolio." })
   })
 
   test("the honeypot stays out of reach", async ({ page }) => {

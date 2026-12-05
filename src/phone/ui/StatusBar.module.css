@@ -1,0 +1,46 @@
+.bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: var(--ph-statusbar-height);
+  padding: 0 6px 0 8px;
+  color: var(--ph-text-on-dark);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  user-select: none;
+  flex: none;
+}
+
+.glass {
+  background: var(--ph-statusbar-glass);
+}
+
+.solid {
+  background: var(--ph-statusbar);
+}
+
+.left,
+.right {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+.center {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.signal {
+  fill: currentColor;
+}

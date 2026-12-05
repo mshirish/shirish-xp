@@ -1,0 +1,21 @@
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 0 24px;
+  background: var(--ph-pinstripe);
+}
+
+.white {
+  padding: 0;
+  background: #ffffff;
+}
+
+.black {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: #000000;
+}

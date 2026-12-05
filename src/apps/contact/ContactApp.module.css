@@ -8,6 +8,16 @@
   background: var(--window-bg);
 }
 
+/* No contact API in this build: an XP tooltip-yellow notice with the email address. */
+.unavailable {
+  flex: none;
+  margin: 6px 8px 0;
+  padding: 6px 10px;
+  border: 1px solid #000000;
+  background: var(--balloon-bg);
+  color: var(--text);
+}
+
 .form {
   flex: 1;
   min-height: 0;

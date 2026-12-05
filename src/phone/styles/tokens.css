@@ -1,0 +1,87 @@
+/*
+ * Shirish OS (phone) tokens, docs/phone.md → Tokens. Loaded only with the phone shell.
+ * Starting values from the mockups; a few are darkened for text contrast, noted beside them.
+ */
+:root {
+  --ph-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Frame */
+  --ph-max-width: 430px;
+  --ph-statusbar-height: 22px;
+  --ph-navbar-height: 46px;
+
+  /* Status bar. Spec #6D84A2; darkened so its white text reaches 4.5:1. */
+  --ph-statusbar: #5a7194;
+  --ph-statusbar-glass: rgba(0, 0, 0, 0.55);
+
+  /* Nav bar. Darkened from the spec so the white title (large text) reaches 3:1 at the middle. */
+  --ph-navbar: linear-gradient(180deg, #a6b4c8 0%, #8196b2 50%, #6b81a0 51%, #647b9b 100%);
+  --ph-navbar-border: #2d3642;
+  --ph-navbar-text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+
+  /* Nav buttons (Home, Filter, back). Darkened so their white 13px label reaches 4.5:1. */
+  --ph-navbutton: linear-gradient(180deg, #7489ab 0%, #566d95 50%, #4a6189 51%, #435b88 100%);
+  --ph-navbutton-border: #344766;
+  --ph-navbutton-radius: 6px;
+  --ph-navbutton-blue: linear-gradient(180deg, #6aa3f5 0%, #2f72da 50%, #1f5fc8 51%, #2a6bd2 100%);
+  --ph-navbutton-blue-border: #1a4a99;
+
+  /* Grouped lists on pinstripes */
+  --ph-pinstripe: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d8 5px 7px);
+  --ph-group-header: #4c566c;
+  --ph-group-header-shadow: 0 1px 0 #ffffff;
+  --ph-cell-bg: #ffffff;
+  --ph-cell-border: #ababab;
+  --ph-cell-radius: 10px;
+  --ph-separator: #e0e0e0;
+  --ph-cell-selected: linear-gradient(180deg, #058cf5 0%, #015ee6 100%);
+
+  /* Text */
+  --ph-text: #000000;
+  --ph-text-muted: #636366;
+  --ph-text-on-dark: #ffffff;
+  --ph-link: #2a5db0;
+
+  /* Glossy buttons. Blue darkened so its white 17px bold label reaches 4.5:1. */
+  --ph-button-blue: linear-gradient(180deg, #6aa3f5 0%, #2f72da 50%, #1f5fc8 51%, #2a6bd2 100%);
+  --ph-button-blue-border: #1e4fa0;
+  --ph-button-grey: linear-gradient(180deg, #ffffff 0%, #eeeeee 50%, #e2e2e2 51%, #ebebeb 100%);
+  --ph-button-grey-border: #8a8f96;
+  --ph-button-grey-text: #2b3a50;
+  --ph-button-radius: 10px;
+
+  /* Lock screen */
+  --ph-lock-band: linear-gradient(
+    180deg,
+    rgba(70, 70, 70, 0.75) 0%,
+    rgba(20, 20, 20, 0.72) 50%,
+    rgba(0, 0, 0, 0.75) 51%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+  --ph-lock-widget: linear-gradient(180deg, rgba(48, 54, 66, 0.92) 0%, rgba(18, 22, 30, 0.92) 100%);
+
+  /* Home screen */
+  --ph-icon-size: 62px;
+  --ph-icon-radius: 14px;
+  --ph-icon-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  --ph-icon-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.14) 100%);
+  --ph-label-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  --ph-dock-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 100%);
+
+  /* Overlays: action sheets, alerts, popovers */
+  --ph-backdrop: rgba(0, 0, 0, 0.45);
+  --ph-sheet: linear-gradient(180deg, rgba(70, 78, 92, 0.94) 0%, rgba(26, 30, 38, 0.96) 100%);
+  --ph-alert: linear-gradient(180deg, rgba(48, 74, 132, 0.96) 0%, rgba(14, 32, 82, 0.96) 100%);
+  --ph-alert-border: rgba(255, 255, 255, 0.85);
+  --ph-popover: linear-gradient(180deg, #4a4f58 0%, #22252b 50%, #15171b 51%, #1d2025 100%);
+  --ph-sheet-button: linear-gradient(180deg, #ffffff 0%, #ececec 50%, #dcdcdc 51%, #e6e6e6 100%);
+  --ph-sheet-cancel: linear-gradient(180deg, #6b7280 0%, #3e444f 50%, #2c3139 51%, #353b45 100%);
+  --ph-sheet-destructive: linear-gradient(180deg, #f58a8a 0%, #d73131 50%, #c41f1f 51%, #cc2a2a 100%);
+
+  /* Focus: a soft blue ring, always visible for keyboard users */
+  --ph-focus: #4a9cff;
+
+  /* Motion */
+  --ph-duration: 300ms;
+  --ph-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}

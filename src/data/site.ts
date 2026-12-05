@@ -199,9 +199,14 @@ export const site = {
     },
     /** Visually hidden label for the honeypot field. People never see or fill it. */
     honeypotLabel: "Leave this field empty",
+    /**
+     * A production build without the contact API (desktop and phone). Followed by site.email as a
+     * mailto link; Send is disabled.
+     */
+    unavailable: "The contact form isn't available right now. Email me at",
   },
   /**
-   * Command Prompt. `{name}`, `{app}`, `{list}` etc. are filled in by `apps/cmd/commands.ts`.
+   * Command Prompt. `{name}`, `{app}`, `{list}` etc. are filled in by `features/cmd/commands.ts`.
    * The prompt path is built from `shortName`: `C:\Users\Shirish>`.
    */
   cmd: {
@@ -365,5 +370,62 @@ export const site = {
   login: {
     prompt: "To begin, click on Shirish Maharjan to log in",
     footer: ["After you log on, the system's yours to explore.", "Every window holds a piece of my work."],
+  },
+  /** The phone version (Shirish OS, docs/phone.md). */
+  phone: {
+    /** Status bar name, where a carrier would be. */
+    osName: "Shirish OS",
+    /** Small tag on the lock screen widget. */
+    widgetTag: "Portfolio",
+    slideToUnlock: "slide to unlock",
+    unlock: "Unlock",
+    simpleView: "Simple view",
+    homeHeading: "Home screen",
+    /** In a glossary term's popover: opens the term in the Glossary. */
+    termMore: "More",
+    /** Glossary detail screen for an id that isn't in the glossary (an old link). */
+    termNotFound: "This term isn't in the glossary.",
+    projects: {
+      /** After the count under the list: "5 projects · tap one to see its video and details" */
+      hint: "tap one to see its video and details",
+      viewCode: "View code",
+    },
+    /** Mail: the compose screen. Field labels, placeholders and errors come from contactPage. */
+    mail: {
+      title: "New Message",
+      sending: "Sending…",
+      send: "Send",
+      /** Shown under the message; never sent. */
+      signature: "Sent from Shirish OS",
+      sent: { title: "Message Sent", body: "Thanks! I'll reply by email." },
+      failed: { title: "Message Not Sent" },
+      ok: "OK",
+      linkedin: { prompt: "Prefer LinkedIn?", link: "Open my profile" },
+    },
+    photos: {
+      setWallpaper: "Set as Wallpaper",
+      wallpaperSet: "Wallpaper Set",
+      current: "Current Wallpaper",
+      previous: "Previous photo",
+      next: "Next photo",
+      /** Nav title in the viewer. */
+      position: "{index} of {count}",
+      /** Appended to the current wallpaper's thumbnail name. */
+      currentSuffix: ", current wallpaper",
+    },
+    calculator: {
+      /** Names for keys whose label is a symbol. */
+      keys: {
+        "÷": "divide",
+        "×": "multiply",
+        "−": "minus",
+        "+": "plus",
+        "=": "equals",
+        "±": "plus or minus",
+        "%": "percent",
+        C: "clear",
+        AC: "all clear",
+      },
+    },
   },
 }

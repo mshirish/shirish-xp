@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react"
 import type { Project } from "../../data/projects"
 import { site } from "../../data/site"
-import { mediaSlides, secondaryGallery } from "./catalog"
+import { mediaSlides, secondaryGallery } from "../../features/projects/catalog"
 import { CloudTabs } from "./diagram/CloudTabs"
 import { DraftTag } from "./DraftTag"
 import { ProjectBanner } from "./banner/ProjectBanner"
@@ -14,7 +14,7 @@ import { PeopleList, TextWithPeopleLinked } from "./links"
 import styles from "./ProjectPage.module.css"
 import { ProjectVideo } from "./ProjectVideo"
 import { Prose } from "./Prose"
-import { warmUp } from "./warmup"
+import { warmUp } from "../../features/projects/warmup"
 
 const copy = site.projectsPage
 

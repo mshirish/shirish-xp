@@ -4,8 +4,15 @@ import { playSound } from "../../os/sound"
 import { useOsStore } from "../../store/os"
 import { useWindowsStore } from "../../store/windows"
 import type { AppProps } from "../registry"
-import { PROMPT, runCommand, type CmdContext } from "./commands"
-import { emptyHistory, pushHistory, stepHistory, tabComplete, type Completion, type History } from "./lineEditor"
+import { PROMPT, runCommand, type CmdContext } from "../../features/cmd/commands"
+import {
+  emptyHistory,
+  pushHistory,
+  stepHistory,
+  tabComplete,
+  type Completion,
+  type History,
+} from "../../features/cmd/lineEditor"
 import styles from "./CmdApp.module.css"
 
 const copy = site.cmd

@@ -1,0 +1,25 @@
+.spinner {
+  display: inline-flex;
+  flex: none;
+  color: #ffffff;
+}
+
+.dark {
+  color: #4c566c;
+}
+
+.spinner svg {
+  animation: ph-spin 1s steps(12) infinite;
+}
+
+@keyframes ph-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner svg {
+    animation: none;
+  }
+}

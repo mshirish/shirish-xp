@@ -47,9 +47,10 @@ src/
     brand/                BrandMark, Wordmark
     sound/                index (playSound, unlockAudio), player, sounds (the registry)
     links/                ExternalLink, Link, isExternalHref
-    richtext/             `[label](kind:target)` parser, RichText, LinkButton
+    richtext/             RichText, LinkButton (the parser is in features/richtext)
     glossary/             Term tooltips (TermLabel, TermToken)
     cx.ts                 class-name joiner
+  features/               shared logic, no UI (desktop and phone): contact, cmd, glossary, projects, wallpapers, richtext, resume, calculator
   apps/
     registry.ts           the one list of apps, and each app's window args (AppArgsMap)
     about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/ glossary/
@@ -67,6 +68,8 @@ docs/reference/           inspiration screenshots (read-only)
 docs/process/             build playbook (claude-code-prompts.md), progress.md, approved copy, video recipes
 docs/screens/             screenshots from each prompt's self-review
 ```
+
+Phone version: see docs/phone.md.
 
 ## App registry
 
@@ -166,13 +169,13 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 **My Resume** — a PDF viewer window: toolbar with a version picker (Software Engineer default, Full Stack), Download and Open in new tab. Body embeds the PDF from `public/resume/`. The PDFs are git-ignored until they're re-exported without the phone number. Until then the Resume app works locally only. Remind me before the first deploy.
 
-**Contact Me** — Outlook-Express-style compose window as in the reference. To (fixed: Shirish Maharjan), From (visitor email), Subject, Message; Send Message toolbar button; LinkedIn button. Client validation, a hidden honeypot field, limits (subject 150, message 5000 chars). POSTs JSON to `import.meta.env.VITE_CONTACT_API_URL`. Status bar shows sending / sent / error. Without the env var (dev), it uses a mock that resolves after 800ms.
+**Contact Me** — Outlook-Express-style compose window as in the reference. To (fixed: Shirish Maharjan), From (visitor email), Subject, Message; Send Message toolbar button; LinkedIn button. Client validation, a hidden honeypot field, limits (subject 150, message 5000 chars). POSTs JSON to `import.meta.env.VITE_CONTACT_API_URL`. Status bar shows sending / sent / error. Without the env var, a development build uses a mock that resolves after 800ms (the `shirish:contact-mock` localStorage flag set to `500` makes it fail); a production build never pretends: it shows "The contact form isn't available right now. Email me at …" with a mailto link and disables Send (the phone's Mail too). e2e runs on `npm run build:e2e`, a production build whose API is a stand-in the tests answer.
 
 **My Pictures** — Shirish's own photos (from `wallpapers-src/`, see Performance). Explorer layout like About Me: menu bar, toolbar (Back, Forward, greyed), address bar "My Pictures", status bar ("N objects", the selected picture's size, "Desktop background changed"). Task pane: "Picture Tasks" (Set as desktop background, disabled until a picture is selected) and "Details" (title, dimensions, credit). Main area: white Thumbnails view, each whole picture fitted inside a 160px white frame (portrait ones letterboxed) with the title below; the current wallpaper has a "Current" badge. **Portrait photos** (taller than wide) show in My Pictures and the Image Viewer but can't be the desktop background: "Set as desktop background" is disabled for them (task pane, context menu, Image Viewer), the status bar says "Portrait photos can't be used as the background.", cmd `wallpaper` numbers only landscape photos, and a saved portrait id falls back to the default. Click selects, double-click or Enter opens Image Viewer, arrows move, right-click or Shift+F10 opens a context menu (**Open** bold, Set as Desktop Background). Thumbnails are buttons named by title (", current desktop background" on the current one).
 
 **Image Viewer** — not on the desktop or in All Programs; opened with `{ wallpaperId }` (none = current wallpaper). The body is a flex column: the photo area takes the remaining height, never scrolls, and fits the photo with `object-fit: contain` on light grey; a fixed 40px toolbar (Previous, Next, Set as Desktop Background, disabled when it already is or for a portrait photo) sits below it, never over the photo. It opens centred and sized to the photo's shape: the photo fitted within 85% of the desktop (never enlarged), plus margin, toolbar, title bar and frame (`openSize` in the registry, from the sizes in `wallpapers.ts`), at least `minSize`. Previous / Next keep the window's size; resizing or maximizing refits the photo. Window title "<title> - Image Viewer". Arrow keys go previous/next and wrap.
 
-**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `wallpaper` (lists the numbered landscape backgrounds, marks the current one), `wallpaper <number>` (sets it), `define <term>` (short line + docs URL; matches id, term or alias), `glossary` (opens the app), `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `apps/cmd/commands.ts` with unit tests.
+**Command Prompt** — black body, `#C0C0C0` text, terminal font. Banner: `Shirish XP [Version 1.0.2026]` / `(C) Shirish Maharjan. All rights reserved.`, prompt `C:\Users\Shirish>`. Commands: `help`, `whoami`, `projects`, `open <app>`, `resume`, `contact`, `wallpaper` (lists the numbered landscape backgrounds, marks the current one), `wallpaper <number>` (sets it), `define <term>` (short line + docs URL; matches id, term or alias), `glossary` (opens the app), `ver`, `cls`, `exit`. Unknown commands print the classic "is not recognized as an internal or external command, operable program or batch file." Up/Down history, Tab completes app ids, click anywhere focuses the input. Commands are a table in `features/cmd/commands.ts` with unit tests.
 
 **Glossary** — Explorer layout like About Me: toolbar (Back, Forward, greyed), address bar "Glossary", status bar with the term count. Task pane: "Categories" (All, Cloud, DevOps, Backend, Data, AI, Frontend, Tools with counts) and "Other places" (About Me, My Projects). Main: search box (term, aliases, description), then the terms A–Z in the chosen category: term bold `#0A246A`, its short line, an "Official docs" link (new tab). Opened with `{ slug: <term id> }` it scrolls to and highlights that term. Desktop icon (a blue book), Start menu under All Programs and in the right column.
 

@@ -1,6 +1,7 @@
 import { defineConfig } from "vitest/config"
 import { loadEnv, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
+import { E2E_CONTACT_API } from "./e2e/contactApi.ts"
 import { site } from "./src/data/site.ts"
 
 /** Share image in public/. A placeholder until the final logo lands, then regenerated from it. */
@@ -48,7 +49,13 @@ function siteMeta(siteUrl: string): Plugin {
   }
 }
 
+/*
+ * `vite build --mode e2e` (npm run build:e2e) is a production build for Playwright: the contact
+ * mock is off, as in production, and the contact API is a stand-in address the e2e tests answer.
+ */
+
 export default defineConfig(({ mode }) => ({
+  define: mode === "e2e" ? { "import.meta.env.VITE_CONTACT_API_URL": JSON.stringify(E2E_CONTACT_API) } : {},
   plugins: [react(), siteMeta((loadEnv(mode, process.cwd(), "VITE_").VITE_SITE_URL ?? "").replace(/\/+$/, ""))],
   css: {
     modules: { localsConvention: "camelCaseOnly" },

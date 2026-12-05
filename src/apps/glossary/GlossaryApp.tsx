@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { GlossaryIcon } from "../../assets/icons/GlossaryIcon"
 import { NavArrowIcon } from "../../assets/icons/NavArrowIcon"
 import { plural } from "../../data/format"
-import { findTermById, glossary } from "../../data/glossary"
+import { glossary } from "../../data/glossary"
+import { findTermById } from "../../features/glossary/match"
 import { site } from "../../data/site"
 import { ExternalLink } from "../../os/links/ExternalLink"
 import { LinkButton } from "../../os/richtext/LinkButton"
@@ -17,7 +18,7 @@ import {
 import { TaskBox, TaskPane } from "../../os/window/explorer/TaskPane"
 import { useWindowsStore } from "../../store/windows"
 import { appsById, type AppId, type AppProps } from "../registry"
-import { CATEGORY_COUNTS, CATEGORY_FILTERS, filterTerms, type CategoryFilter } from "./catalog"
+import { CATEGORY_COUNTS, CATEGORY_FILTERS, filterTerms, type CategoryFilter } from "../../features/glossary/catalog"
 import styles from "./GlossaryApp.module.css"
 
 const copy = site.glossaryPage

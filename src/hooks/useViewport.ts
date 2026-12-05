@@ -1,9 +1,8 @@
 import { useSyncExternalStore } from "react"
+import { DESKTOP_MIN_WIDTH } from "./version"
 
-/** Below this width the OS doesn't fit; PlainSite renders instead (CLAUDE.md → Small screens). */
-const OS_MIN_WIDTH = 900
-
-const NARROW_QUERY = `(max-width: ${OS_MIN_WIDTH - 0.02}px)`
+/** Below DESKTOP_MIN_WIDTH the OS doesn't fit; PlainSite renders instead (CLAUDE.md → Small screens). */
+const NARROW_QUERY = `(max-width: ${DESKTOP_MIN_WIDTH - 0.02}px)`
 
 function subscribe(onChange: () => void) {
   const mql = window.matchMedia(NARROW_QUERY)

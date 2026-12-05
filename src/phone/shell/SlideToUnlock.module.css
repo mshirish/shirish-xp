@@ -1,0 +1,109 @@
+.slider {
+  position: relative;
+  width: 100%;
+  max-width: 330px;
+  margin: 0 auto;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 54px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #0c0c0c 0%, #232323 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hint {
+  position: absolute;
+  inset: 0 0 0 82px;
+  display: flex;
+  align-items: center;
+  font-size: 23px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  /* The shimmer: a light band sweeping across grey text. */
+  color: transparent;
+  background: linear-gradient(90deg, #8e8e8e 0%, #8e8e8e 38%, #ffffff 50%, #8e8e8e 62%, #8e8e8e 100%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: ph-shimmer 2.6s linear infinite;
+}
+
+.knob {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 70px;
+  height: 100%;
+  border: 1px solid #6e6e6e;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #ececec 50%, #d6d6d6 51%, #e4e4e4 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  color: #7d7d7d;
+  touch-action: none;
+  cursor: grab;
+  transition: transform 250ms var(--ph-ease);
+}
+
+.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+/* Hidden until it has keyboard focus, then shown just above the track. */
+.unlockButton {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  min-width: 120px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid #1c1f25;
+  border-radius: 22px;
+  background: var(--ph-sheet-button);
+  color: #000;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.unlockButton:not(:focus) {
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes ph-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation: none;
+    background: none;
+    color: #9a9a9a;
+  }
+}

@@ -1,0 +1,67 @@
+.stage {
+  display: flex;
+  justify-content: center;
+  height: 100dvh;
+  background: #000;
+}
+
+/* The phone: a portrait column. Nothing reflows for landscape or tablets; it's just centred. */
+.device {
+  position: relative;
+  width: 100%;
+  max-width: var(--ph-max-width);
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(--ph-font);
+  isolation: isolate;
+}
+
+.content {
+  position: absolute;
+  inset: var(--ph-statusbar-height) 0 0;
+}
+
+.appLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--ph-pinstripe);
+  transform-origin: var(--ph-origin-x) var(--ph-origin-y);
+}
+
+.zoomIn {
+  animation: ph-zoom-in var(--ph-duration) var(--ph-ease);
+}
+
+.zoomOut {
+  animation: ph-zoom-out var(--ph-duration) var(--ph-ease) forwards;
+}
+
+.fadeIn {
+  animation: ph-fade-in 120ms linear;
+}
+
+.loading {
+  height: 100%;
+  background: var(--ph-pinstripe);
+}
+
+@keyframes ph-zoom-in {
+  from {
+    transform: scale(0.08);
+    opacity: 0;
+  }
+}
+
+@keyframes ph-zoom-out {
+  to {
+    transform: scale(0.08);
+    opacity: 0;
+  }
+}
+
+@keyframes ph-fade-in {
+  from {
+    opacity: 0;
+  }
+}

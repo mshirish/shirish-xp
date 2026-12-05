@@ -1,4 +1,4 @@
-export interface Role {
+interface Role {
   title: string
   start: string
   end: string

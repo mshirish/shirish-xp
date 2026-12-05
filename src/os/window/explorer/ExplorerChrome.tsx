@@ -5,7 +5,7 @@ import styles from "./ExplorerChrome.module.css"
 
 /* Explorer / browser window chrome shared by every Explorer-style app (About Me, My Projects, My Pictures, Glossary, My Resume, Contact Me). */
 
-export interface MenuEntry {
+interface MenuEntry {
   label: string
   onSelect: () => void
   disabled?: boolean
