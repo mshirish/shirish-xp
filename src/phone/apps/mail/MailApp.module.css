@@ -23,20 +23,20 @@
   align-items: center;
   gap: 4px 8px;
   min-height: 45px;
-  padding: 6px 12px;
+  padding: 0 12px;
   border-bottom: 1px solid #d8d8d8;
 }
 
 .label {
   flex: none;
-  color: #6e6e73;
+  color: var(--ph-text-muted);
   font-size: 17px;
 }
 
 .input {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 32px;
+  min-height: 44px; /* the tap target */
   padding: 0;
   border: 0;
   background: transparent;
@@ -46,16 +46,20 @@
 
 .input::placeholder,
 .message::placeholder {
-  color: #6e6e73;
+  color: var(--ph-text-muted);
 }
 
-.input:focus-visible,
-.message:focus-visible {
+/* Focus shows as the light-blue field highlight below, like a mail header row.
+   `.form …` outranks the phone's global :focus-visible ring. */
+.form .input:focus-visible,
+.form .message:focus-visible {
   outline: none;
 }
 
-.row:focus-within {
-  background: #f3f7fd;
+.row:focus-within,
+.form .message:focus {
+  background: #eaf2fd;
+  box-shadow: inset 3px 0 0 var(--ph-focus);
 }
 
 /* The recipient: a fixed blue bubble. */
@@ -78,6 +82,7 @@
 .error {
   flex-basis: 100%;
   margin: 0;
+  padding-bottom: 8px;
   color: #b3261e;
   font-size: 14px;
 }
@@ -102,7 +107,7 @@
 
 .signature {
   padding: 4px 12px 16px;
-  color: #6e6e73;
+  color: var(--ph-text-muted);
   font-size: 16px;
 }
 

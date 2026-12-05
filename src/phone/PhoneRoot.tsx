@@ -26,7 +26,7 @@ interface Layer {
  * 100dvh tall, centred on black on wider screens. Lock screen → home screen → apps.
  */
 export default function PhoneRoot() {
-  const [device, setDevice] = useState<HTMLDivElement | null>(null)
+  const [device, setDevice] = useState<HTMLElement | null>(null)
   const locked = usePhoneStore((s) => s.locked)
   const app = usePhoneStore((s) => s.app)
   const origin = usePhoneStore((s) => s.origin)
@@ -58,7 +58,8 @@ export default function PhoneRoot() {
 
   return (
     <div className={styles.stage}>
-      <div ref={setDevice} className={styles.device} data-testid="phone">
+      {/* The phone column is the page's main landmark; popovers render into it too. */}
+      <main ref={setDevice} className={styles.device} data-testid="phone">
         <DeviceContext.Provider value={device}>
           <Wallpaper id={wallpaperId} />
           <StatusBar
@@ -86,7 +87,7 @@ export default function PhoneRoot() {
             )}
           </div>
         </DeviceContext.Provider>
-      </div>
+      </main>
     </div>
   )
 }

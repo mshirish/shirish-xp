@@ -66,6 +66,10 @@ button {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /*
+     * No transitions at all. A 0.01ms one still delays `visibility`, inherited by every child,
+     * so a screen shown again stayed hidden for a moment and focus couldn't move into it.
+     */
+    transition: none !important;
   }
 }

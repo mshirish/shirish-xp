@@ -13,6 +13,7 @@
 | 9 | Small screens, SEO, accessibility | feat/plain-seo-a11y | done | 2026-11-27 |
 | 9b | My Pictures and desktop backgrounds | feat/pictures | done | 2026-11-28 |
 | 9c | Project videos + banners | feat/project-videos | done | 2026-11-29 |
+| 9d | Phone version, Shirish OS (docs/phone.md, docs/phone-prompts.md 1–4) | feat/phone | done | 2026-12-05 |
 | 10 | AWS hosting | feat/infra | | |
 | 11 | Contact backend | feat/contact-api | | |
 | 12 | Polish and launch | feat/launch | | |

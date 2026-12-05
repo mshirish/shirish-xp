@@ -1,30 +1,47 @@
 .bar {
-  padding: 7px 8px;
+  padding: 2px 8px;
   background: linear-gradient(180deg, #d4dbe3 0%, #b9c3ce 100%);
   border-bottom: 1px solid #9aa5b2;
 }
 
+/* The input is a 44px-tall tap target; the white pill you see is drawn behind it, 34px tall. */
 .field {
   position: relative;
   display: flex;
   align-items: center;
 }
 
+.field::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  border: 1px solid #8f99a6;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.field:focus-within::before {
+  outline: 3px solid var(--ph-focus);
+  outline-offset: 1px;
+}
+
 .icon {
   position: absolute;
   left: 11px;
+  z-index: 1;
   color: #6b7280;
   pointer-events: none;
 }
 
 .input {
+  position: relative;
   width: 100%;
-  min-height: 34px;
-  padding: 6px 12px 6px 34px;
-  border: 1px solid #8f99a6;
-  border-radius: 17px;
-  background: #ffffff;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  min-height: 44px;
+  padding: 0 12px 0 34px;
+  border: 0;
+  background: transparent;
   font-size: 16px; /* 16px keeps mobile browsers from zooming in on focus */
   color: var(--ph-text);
   appearance: none;
@@ -34,7 +51,8 @@
   color: #6e6e73;
 }
 
-.input:focus-visible {
-  outline: 3px solid var(--ph-focus);
-  outline-offset: 1px;
+/* The ring is drawn on the visible pill (.field:focus-within) instead.
+   `.field .input` outranks the phone's global :focus-visible ring. */
+.field .input:focus-visible {
+  outline: none;
 }

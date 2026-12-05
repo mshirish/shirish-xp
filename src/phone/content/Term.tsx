@@ -40,14 +40,15 @@ export function TermPill({ name }: { name: string }) {
   if (!term) return <span className={styles.pill}>{name}</span>
   return (
     <>
+      {/* A 44px-tall button (the tap target) around the 32px pill you see. */}
       <button
         type="button"
-        className={styles.pill}
+        className={styles.pillButton}
         aria-haspopup="dialog"
         aria-expanded={anchor !== null}
         onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
       >
-        {name}
+        <span className={styles.pill}>{name}</span>
       </button>
       {anchor && <TermPopover term={term} anchor={anchor} onClose={() => setAnchor(null)} />}
     </>
