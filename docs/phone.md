@@ -28,20 +28,25 @@ Desktop and Phone are each `React.lazy`, so a visitor downloads only one shell (
 src/
   Root.tsx                 picks the version (above)
   features/                shared logic, no UI
-    contact/ cmd/ glossary/ projects/ wallpapers/ calculator/
+    contact/ cmd/ glossary/ projects/ wallpapers/ calculator/ resume/ richtext/
   apps/appData.ts          the registry's shared data: ids, window args, and `phoneApps` ({ id, label, place: "dock" | "grid", order })
                            (registry.ts re-exports the ids; the phone's icon and screen per app are in phone/apps/index.ts,
                            so the desktop bundle never carries phone code and the phone never carries XP icons or stores)
   phone/
-    PhoneRoot.tsx
-    shell/                 LockScreen, HomeScreen, Dock, StatusBar, SlideToUnlock, LockWidget
-    nav/                   NavStack, NavBar, BackButton, transitions
-    ui/                    GroupedList, Cell, SectionHeader, GlossyButton, SearchBar, ActionSheet, AlertView, Popover, Spinner
+    PhoneRoot.tsx          the column (<main>), status bar, lock or home, the zooming app layer
+    shell/                 LockScreen, LockWidget, SlideToUnlock (+ slider.ts), HomeScreen, Dock, Wallpaper, clock.ts, useNow
+    nav/                   NavStack, Screen (nav bar + body, Home or back), navContext, routes.ts, usePhoneHash
+    ui/                    StatusBar, NavBar (NavButton, BackButton), GroupedList (Cell, SectionHeader), GlossyButton,
+                           SearchBar, ActionSheet, AlertView (useModalDialog), Popover (+ placement.ts), Spinner, Avatar,
+                           NewTabLink, device (the column, for popovers)
+    content/               RichText (copy with term/project/app links), Term (TermWord, TermPill, TermPopover)
     icons/                 app icons (original glossy SVG components)
-    store/phone.ts         locked, currentApp, a navigation stack per app
-    styles/tokens.css
-    apps/                  about/ projects/ resume/ mail/ glossary/ photos/ calculator/
+    store/phone.ts         locked, the open app, a navigation stack per app, the wallpaper
+    styles/                tokens.css, phone.css (global phone styles)
+    apps/                  index.ts (icon + lazy screen per app), about/ projects/ resume/ mail/ glossary/ photos/ calculator/
 ```
+
+Shared with the desktop as data, not UI: `src/assets/projects/logos.tsx` (each project's own logo artwork) and `features/projects/diagramLayout.ts` (the architecture diagram's layout). `src/boundaries.test.ts` enforces the import rule.
 
 GitHub and LinkedIn are home-screen icons that open `links.ts` URLs in a new tab; they aren't apps.
 
@@ -62,6 +67,8 @@ GitHub and LinkedIn are home-screen icons that open `links.ts` URLs in a new tab
 | `--ph-icon` | 62px, radius 14px, gloss overlay on the top half, shadow 0 2px 4px rgba(0,0,0,.55) |
 
 Check text contrast ≥ 4.5:1 on the pinstripes and adjust the values if needed.
+
+As built, four of these are darker for contrast (see `src/phone/styles/tokens.css`): `--ph-statusbar` #5A7194, `--ph-navbar` #A6B4C8 → #647B9B, `--ph-navbutton` #7489AB → #435B88 (border #344766) and `--ph-button-blue` #6AA3F5 → #2A6BD2. Reason: white text on the starting values was under 4.5:1 (3:1 for the large nav title).
 
 ## Shell
 
@@ -114,3 +121,23 @@ Check text contrast ≥ 4.5:1 on the pinstripes and adjust the values if needed.
 - Respects reduced motion, and text stays readable at 200% zoom.
 - Playwright device projects: iPhone SE (375×667), iPhone 15 (393×852), Pixel 7 (412×915), iPad Mini (768×1024, phone column centred), plus the existing desktop run.
 - Flows to cover: unlock by drag and by keyboard; open every app; back and Home; deep link → lock → page; tap-to-play video; Mail validation, success and a mocked 500; set a wallpaper and reload; Filter action sheet; a glossary popover; calculator unit tests.
+
+## As built: where the build differs from this spec, and why
+
+Recorded at the end of Prompt 4 (2026-12-05). The sections above still describe the intent; these are the decisions made while building it.
+
+- **Registry split.** The phone's fields aren't on `apps/registry.ts`: the shared data (`phoneApps`: label, dock or grid, order) is in `apps/appData.ts`, the icon and screen per app in `phone/apps/index.ts`. Why: the desktop shell imports `registry.ts`, so phone components there would ship to every desktop visitor (and XP icons and stores to phones).
+- **Import rule as a unit test.** `src/boundaries.test.ts` instead of oxlint `no-restricted-imports`. Why: oxlint matches import strings, so a rule for `apps/` would also block the phone's own `phone/apps/`; the test resolves real paths and follows the phone's imports transitively.
+- **Status bar battery.** The icon only, without the mockup's "86%". Why: there's no real battery level to show.
+- **This site's banner on the phone** is its name as text ("Shirish" + an orange "xp") in the phone's font. Why: the desktop's BrandMark and Wordmark are XP components the phone mustn't use.
+- **Project video.** `preload="none"`; the duration on the banner comes from `video.duration` in `projects.ts` (whole seconds, read with ffprobe; `src/data/projects.test.ts` checks each against its file). Why: `preload="metadata"` fetched about 635 KB of video before any tap.
+- **Wallpaper file.** The lock and home screens always use the 1920 file (≤ 350 KB). Why: the 2560 one (≤ 600 KB) on 3× screens doubled the first load for little visible gain.
+- **Home grid at 200% zoom.** Four columns on any phone, fewer when four 62px icons don't fit (an iPhone at 200% is 196 CSS px wide). Why: readable at 200% zoom without sideways scrolling.
+- **Nav bar title** sits between two equal-width sides and ellipsizes, instead of fixed insets. Why: at 200% zoom the fixed insets left it no room.
+- **Reduced motion** turns CSS transitions off entirely (`src/styles/base.css`), not just shortens them. Why: a 0.01ms transition still delayed `visibility`, so focus couldn't move to the title of a screen you went back to.
+- **Tap targets.** Tech pills are 44px buttons around a 32px pill; the search field and Mail's From/Subject inputs are 44px tall with the same look. Why: the 44×44 rule, measured by `e2e/phone-a11y.spec.ts`. Marked words and links inside sentences are exempt, as in WCAG 2.5.8.
+- **Calculator key names.** C and AC are named "C (clear)" and "AC (all clear)". Why: axe's label-in-name rule (voice control users say what they see).
+- **Mail.** Covered above: the notice and disabled Send in a production build without the contact API.
+- **Glossary detail** also lists the term's other spellings ("Also: …"), as the desktop does.
+- **Tests.** The iPhone and iPad projects run on WebKit, Pixel 7 on Chromium. e2e runs on `npm run build:e2e`, a production build whose contact API is a stand-in the tests answer. Accessibility: `e2e/phone-a11y.spec.ts` (the shared audit in `e2e/audit.ts`, tap targets, keyboard only, reduced motion, 200% zoom); a full axe-core run (4.14, from a scratch install, not a dependency) found nothing on any screen. The mockups were renamed to `phone-lock.png` etc.
+- **Not yet checked on a real phone:** Safari's own quirks (address bar resizing the screen, the bottom safe area). That's Prompt 5.

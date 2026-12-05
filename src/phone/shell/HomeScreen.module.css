@@ -10,7 +10,8 @@
   list-style: none;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* 4 columns on any phone; fewer when there isn't room for a 62px icon each (200% zoom). */
+  grid-template-columns: repeat(auto-fill, minmax(max(72px, 25% - 1px), 1fr));
 }
 
 .grid {

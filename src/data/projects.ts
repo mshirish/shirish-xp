@@ -132,6 +132,11 @@ export interface Project {
     note: string
     /** Only then does the player offer sound */
     hasAudio: boolean
+    /**
+     * Length in whole seconds, read from the file (ffprobe); a unit test checks it still matches.
+     * The phone shows it on the banner without loading any of the video.
+     */
+    duration: number
   }
   caseStudy?: {
     overview: string
@@ -219,6 +224,7 @@ export const projects: Project[] = [
         "Levant Table demo: browsing the menu, adding to the cart, choosing a pickup date and paying the deposit with Stripe in test mode.",
       note: "Recorded on a local copy with placeholder store data and Stripe test mode.",
       hasAudio: false,
+      duration: 30,
     },
     images: [levantTable1, levantTable2, levantTable3],
     repoUrl: "https://github.com/mshirish/Store-Website",
@@ -386,6 +392,7 @@ export const projects: Project[] = [
         "DevPilot demo: indexing a repository, asking a question in plain English and opening a cited file on GitHub.",
       note: "Recorded on a local copy indexing a small demo repository; the answer is real.",
       hasAudio: false,
+      duration: 30,
     },
     images: [devpilotChat, devpilotOverview, devpilotRepositories],
     repoUrl: "https://github.com/mshirish/DevPilot",
@@ -513,6 +520,7 @@ export const projects: Project[] = [
         "CityFix AI demo: a pothole photo report, its GPT-4o urgency, impact and priority scores, the staff dashboard and the public issue map.",
       note: "Demo mode: a saved GPT-4o result, no live AI calls.",
       hasAudio: false,
+      duration: 30,
     },
     credits: {
       text: "Built in 24 hours at the Clark IEEE Hackathon (April 2026), in a team of 3 with",
@@ -587,6 +595,7 @@ export const projects: Project[] = [
       description: "CartTweak launch video: a shopping list, nutrition goals, a budget and a suggested swap.",
       note: "Launch video: illustrative nutrition and prices, sample data.",
       hasAudio: true,
+      duration: 20,
     },
     credits: {
       text: "Built at Hack4Good (Clark University), November 2026, in a team of 4 with",

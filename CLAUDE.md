@@ -35,8 +35,8 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 ```
 src/
   main.tsx
-  Root.tsx                PlainSite below 900px, otherwise the OS
-  App.tsx                 phase machine: boot → login → desktop → shutdown
+  Root.tsx                picks the version (hooks/version.ts): phone on touch screens under 1024px, desktop at ≥ 900px, else PlainSite; ?view= overrides
+  App.tsx                 the desktop shell (lazy): phase machine boot → login → desktop → shutdown
   os/                     the shell; imports apps only through apps/registry.ts
     boot/ login/ shutdown/
     desktop/              Desktop, DesktopIcon, Wallpaper
@@ -55,13 +55,15 @@ src/
     registry.ts           the one list of apps, and each app's window args (AppArgsMap)
     about/ projects/ resume/ pictures/ imageviewer/ contact/ cmd/ glossary/
   plain/                  PlainSite: small-screen + SEO version; prerender.tsx is the SSR entry
+  phone/                  the phone version, Shirish OS (lazy): shell, nav, ui kit, apps; see docs/phone.md
   store/                  windows.ts, os.ts
   data/                   site, projects, experience, education, certifications, skills, links, resume, wallpapers (generated), glossary; format.ts fills `{placeholders}`
   assets/                 icons/ (SVG components), wallpaper/, sounds/, projects/, certifications/
-  hooks/                  useHashRoute + hashRoute, useReducedMotion, useViewport
-  styles/                 tokens.css, global.css
+  hooks/                  useHashRoute + hashRoute, useReducedMotion, useViewport, version (which version)
+  styles/                 base.css (shared reset), tokens.css + global.css (desktop only)
+  boundaries.test.ts      the import rule: phone/ never reaches desktop code, and the reverse
 scripts/                  wallpapers, videos, prerender, check-glossary-links
-e2e/                      Playwright tests
+e2e/                      Playwright tests: desktop, and phone*.spec.ts on four phone devices (WebKit iPhones/iPad, Chromium Pixel); run on npm run build:e2e
 infra/                    planned, not built yet: Terraform (S3, CloudFront, OIDC, contact API)
 services/contact/         planned, not built yet: Lambda handler (Python 3.12) + tests
 docs/reference/           inspiration screenshots (read-only)
@@ -190,7 +192,8 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 ## Small screens, SEO, accessibility
 
-- **Below 900px wide**, render `PlainSite` instead of the OS: one semantic column (hero, projects, experience, education, certifications, contact links, resume download, glossary; term links point to its entries) built from the same `src/data`, with a banner "Shirish XP is best on a desktop browser." A full mobile version comes later.
+- **Phones and tablets** (touch, shorter side under 1024px) get the phone version, Shirish OS: see `docs/phone.md`.
+- **Desktop windows below 900px wide** render `PlainSite` instead of the OS: one semantic column (hero, projects, experience, education, certifications, contact links, resume download, glossary; term links point to its entries) built from the same `src/data`, with a banner "Shirish XP is best on a desktop browser." `?view=plain` (the phone's "Simple view" link) shows it anywhere.
 - **SEO**: at build time, prerender `PlainSite` to static HTML inside `index.html` (react-dom/server) so crawlers and no-JS visitors get real content. Title, meta description, Open Graph and Twitter tags come from `site.ts`.
 - **Accessibility**: windows are `role="dialog"` with `aria-labelledby` the title; focus moves into a window when it opens; every icon, taskbar item and menu item is a real `<button>` or `<a>`; Start menu is keyboard navigable; text contrast ≥ 4.5:1 inside windows; `prefers-reduced-motion` disables boot and window animations.
 - **New-tab links** always use `ExternalLink`/`Link` from `os/links` (never a bare `target="_blank"`): screen readers hear "(opens in a new tab)"; a visible ↗ only in page content (project pages, the About body, Glossary), never in menus, toolbars or task panes.

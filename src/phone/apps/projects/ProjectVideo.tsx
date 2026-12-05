@@ -17,14 +17,14 @@ interface ProjectVideoProps {
 }
 
 /**
- * The project's video in its banner frame. Phones don't autoplay it (it saves data): the banner
- * shows with a play button and the duration; a tap plays it inline with controls. It pauses on
+ * The project's video in its banner frame. Phones don't load or autoplay it (it saves data): the
+ * banner shows with a play button and the duration from the data; a tap loads and plays it inline
+ * with controls. It pauses on
  * back, Home, another app or a hidden page, and the banner returns when it ends.
  */
 export function ProjectVideo({ project, video, entryKey }: ProjectVideoProps) {
   const ref = useRef<HTMLVideoElement>(null)
   const [started, setStarted] = useState(false)
-  const [duration, setDuration] = useState<number | null>(null)
   const onScreen = usePhoneStore((s) => s.app === "projects" && s.stacks.projects?.at(-1)?.key === entryKey)
 
   useEffect(() => {
@@ -55,12 +55,11 @@ export function ProjectVideo({ project, video, entryKey }: ProjectVideoProps) {
           ref={ref}
           className={cx(styles.video, started && styles.videoShown)}
           src={video.src}
-          // Only the open page asks for metadata (for the duration); nothing plays until a tap.
-          preload="metadata"
+          // Nothing loads until a tap (phones save data): the duration comes from the data.
+          preload="none"
           playsInline
           controls={started}
           aria-label={video.description}
-          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
           onEnded={(e) => {
             e.currentTarget.currentTime = 0
             setStarted(false)
@@ -78,11 +77,9 @@ export function ProjectVideo({ project, video, entryKey }: ProjectVideoProps) {
                 <path d="M4 3l24 14L4 31z" fill="#fff" />
               </svg>
             </button>
-            {duration !== null && Number.isFinite(duration) && (
-              <span className={styles.duration} aria-hidden="true">
-                {formatDuration(duration)}
-              </span>
-            )}
+            <span className={styles.duration} aria-hidden="true">
+              {formatDuration(video.duration)}
+            </span>
           </>
         )}
       </Banner>

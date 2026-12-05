@@ -423,8 +423,9 @@ export const site = {
         "=": "equals",
         "±": "plus or minus",
         "%": "percent",
-        C: "clear",
-        AC: "all clear",
+        // Lettered keys keep their visible text in the name, so voice control can say "tap AC".
+        C: "C (clear)",
+        AC: "AC (all clear)",
       },
     },
   },

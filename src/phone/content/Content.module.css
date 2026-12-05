@@ -41,6 +41,7 @@
 .popMore {
   display: inline-flex;
   align-items: center;
+  min-width: 44px;
   min-height: 44px;
   margin: 0 0 -10px;
   padding: 0;
@@ -67,19 +68,28 @@
   text-shadow: 0 1px 0 #ffffff;
 }
 
-button.pill {
-  position: relative;
+/* The tap target: 44px tall, the pill centred in it. */
+.pillButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+}
+
+.pillButton .pill {
   text-decoration: underline dotted #4c566c;
   text-underline-offset: 3px;
 }
 
-/* A 44px-tall tap target around the 32px pill (rows of pills sit 12px apart). */
-button.pill::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
+.pillButton[aria-expanded="true"] .pill {
+  background: linear-gradient(180deg, #dbe6f6 0%, #c7d6ee 100%);
 }
 
-button.pill[aria-expanded="true"] {
-  background: linear-gradient(180deg, #dbe6f6 0%, #c7d6ee 100%);
+.pillButton:focus-visible {
+  outline: none;
+}
+
+.pillButton:focus-visible .pill {
+  outline: 3px solid var(--ph-focus);
+  outline-offset: 2px;
 }

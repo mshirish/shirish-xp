@@ -166,12 +166,19 @@ test.describe("Projects", () => {
     await expect(pill).toBeFocused()
   })
 
-  test("the video waits for a tap, plays inline, and pauses on back and on Home", async ({ page }) => {
+  test("the video loads nothing until a tap, plays inline, and pauses on back and on Home", async ({ page }) => {
+    // Count video bytes: a phone shouldn't fetch any of it before the tap.
+    const videoRequests: string[] = []
+    page.on("request", (req) => {
+      if (req.resourceType() === "media") videoRequests.push(req.url())
+    })
     await openApp(page, "projects", "DevPilot", "#/projects/devpilot")
     const video = page.locator("video")
-    await expect(video).toHaveAttribute("preload", "metadata")
+    await expect(video).toHaveAttribute("preload", "none")
+    await expect(page.getByText("0:30", { exact: true })).toBeVisible()
     await page.waitForTimeout(500)
     expect(await allPaused(page)).toBe(true)
+    expect(videoRequests).toEqual([])
 
     const play = page.getByRole("button", { name: /^Play video/ })
     await play.click()
@@ -417,10 +424,10 @@ test.describe("Calculator", () => {
     await key("multiply").click()
     await expect(key("multiply")).toHaveAttribute("aria-pressed", "true")
     await key("6").click()
-    await expect(key("clear")).toBeVisible()
+    await expect(key("C (clear)")).toBeVisible()
     await key("equals").click()
     await expect(display(page)).toHaveText("42")
-    await expect(key("all clear")).toBeVisible()
+    await expect(key("AC (all clear)")).toBeVisible()
     await key("plus or minus").click()
     await expect(display(page)).toHaveText("-42")
   })
