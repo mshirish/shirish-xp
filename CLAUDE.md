@@ -240,7 +240,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 - Branch per prompt/feature, conventional commits (`feat:`, `fix:`, `docs:`, `chore:`), PR into `main`.
 - **I run all git commands myself.** Never run `git commit`, `git push`, `git merge`, `git reset` or anything that changes history or the remote. Read-only commands (`git status`, `git diff`, `git log`) are fine.
-- When work reaches a good checkpoint (a prompt finished, or a meaningful piece working with lint, typecheck and tests passing), tell me **"Good point to commit"** and give me a ready-to-paste block for **Windows Command Prompt (cmd)**: `git status`, `git add`, `git commit -m "<conventional message>"`, and `git push` with the right branch. Mention anything that shouldn't be committed. When a branch is ready to merge, also give the steps to open the PR and the commands to update `main` and start the next branch afterwards.
+- When work reaches a good checkpoint (a prompt finished, or a meaningful piece working with lint, typecheck and tests passing), tell me **"Good point to commit"** and give me a ready-to-paste block for **Git Bash on Windows (forward slashes, cp/rm/export; never cmd or PowerShell syntax)**: `git status`, `git add`, `git commit -m "<conventional message>"`, and `git push` with the right branch. Mention anything that shouldn't be committed. When a branch is ready to merge, also give the steps to open the PR and the commands to update `main` and start the next branch afterwards.
 - Before any commit block, check `.gitignore` covers `node_modules`, `dist`, `.env*`, Playwright output and Terraform state/`.terraform`.
 - Never commit `.env*`, Terraform state or AWS credentials.
 
