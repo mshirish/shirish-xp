@@ -32,3 +32,18 @@ output "staging_url" {
   description = "The staging site (GitHub variable STAGING_URL)."
   value       = "https://${module.static_site.distributions["staging"].domain}"
 }
+
+output "release_role_arn" {
+  description = "GitHub variable RELEASE_ROLE_ARN."
+  value       = module.github_oidc.release_role_arn
+}
+
+output "plan_role_arn" {
+  description = "GitHub variable PLAN_ROLE_ARN."
+  value       = module.github_oidc.plan_role_arn
+}
+
+output "apply_role_arn" {
+  description = "GitHub variable APPLY_ROLE_ARN."
+  value       = module.github_oidc.apply_role_arn
+}

@@ -20,17 +20,6 @@ variable "stages" {
   }
 }
 
-variable "release_expiry_days" {
-  description = "Objects under releases/ expire this many days after upload. A backstop: the pipeline prunes to the last 10 releases."
-  type        = number
-  default     = 120
-
-  validation {
-    condition     = var.release_expiry_days >= 30
-    error_message = "Keep at least 30 days, so a live release can't expire between normal deploys."
-  }
-}
-
 variable "price_class" {
   description = "CloudFront price class. PriceClass_100: North America and Europe edges, the cheapest."
   type        = string

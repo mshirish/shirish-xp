@@ -12,7 +12,7 @@
     "form-action": "'self'"
   },
   "frameOptions": "DENY",
-  "framedPathPattern": "/resume/*",
+  "framedPathPatterns": ["/resume/*", "/releases/*/resume/*"],
   "framedFrameAncestors": "'self'",
   "framedFrameOptions": "SAMEORIGIN",
   "referrerPolicy": "strict-origin-when-cross-origin",

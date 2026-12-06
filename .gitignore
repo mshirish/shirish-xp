@@ -3,6 +3,8 @@ node_modules
 dist
 dist-ssr
 dist-e2e
+dist-e2e-release
+dist-ssr-release
 *.tsbuildinfo
 
 # Logs

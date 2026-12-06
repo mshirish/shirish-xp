@@ -14,3 +14,9 @@ variable "alert_emails" {
   description = "Who gets the budget alerts (and, later, the Lambda error alarm)."
   type        = list(string)
 }
+
+variable "state_bucket_name" {
+  description = "The Terraform state bucket from bootstrap. Empty means the README's convention, shirish-xp-tfstate-<account id>."
+  type        = string
+  default     = ""
+}

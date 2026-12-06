@@ -3,6 +3,7 @@ import { defineConfig } from "vitest/config"
 import { loadEnv, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import QRCode from "qrcode"
+import { releaseUri } from "./infra/modules/static-site/function/releaseUri.js"
 import { E2E_CONTACT_API, E2E_SITE_URL } from "./e2e/contactApi.ts"
 import { site } from "./src/data/site.ts"
 
@@ -75,20 +76,30 @@ function siteQr(siteUrl: string): Plugin {
 interface SecurityHeaders {
   contentSecurityPolicy: Record<string, string>
   frameOptions: string
-  framedPathPattern: string
+  framedPathPatterns: string[]
   framedFrameAncestors: string
   framedFrameOptions: string
   referrerPolicy: string
   permissionsPolicy: string
 }
 
+/** A CloudFront path pattern as a RegExp: `*` matches anything, including `/`. */
+function pathPattern(pattern: string): RegExp {
+  const escape = (part: string) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+  return new RegExp(`^${pattern.split("*").map(escape).join(".*")}$`)
+}
+
 /**
- * `vite preview` (and so every e2e test) sends the same security headers as CloudFront, so a
- * change that breaks the Content-Security-Policy fails e2e instead of production. Not in dev:
- * the dev server injects CSS through <style> tags, which style-src 'self' blocks. HSTS is left
- * out (it means nothing on http://localhost).
+ * `vite preview` (and so every e2e test) behaves like CloudFront:
+ * - It sends the same security headers, so a change that breaks the Content-Security-Policy fails
+ *   e2e instead of production. Not in dev: the dev server injects CSS through <style> tags, which
+ *   style-src 'self' blocks. HSTS is left out (it means nothing on http://localhost).
+ * - A build with a release base (`/releases/<id>/`, npm run build:e2e-release) is served the way
+ *   the viewer-request function serves it: every path goes through `releaseUri` (the function's
+ *   own, unit-tested logic) with the release `<id>`. A request header `x-release-pointer` stands in
+ *   for the KeyValueStore moving on to another release, so e2e can check an open tab survives it.
  */
-function previewSecurityHeaders(): Plugin {
+function previewLikeCloudFront(): Plugin {
   const headers = JSON.parse(
     readFileSync(new URL("./infra/modules/static-site/security-headers.json", import.meta.url), "utf8"),
   ) as SecurityHeaders
@@ -96,13 +107,22 @@ function previewSecurityHeaders(): Plugin {
     Object.entries(directives)
       .map(([name, value]) => `${name} ${value}`)
       .join("; ")
-  const framedPrefix = headers.framedPathPattern.replace(/\*$/, "")
+  const framedPaths = headers.framedPathPatterns.map(pathPattern)
+  let release: string | undefined
   return {
-    name: "preview-security-headers",
+    name: "preview-like-cloudfront",
+    configResolved(config) {
+      release = /^\/releases\/([^/]+)\/$/.exec(config.base)?.[1]
+    },
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
-        // The resume PDFs are framed by the Resume window, so only they may be framed by 'self'.
-        const framed = decodeURI(req.url ?? "").startsWith(framedPrefix)
+        const url = req.url ?? "/"
+        const queryAt = url.indexOf("?")
+        const path = queryAt === -1 ? url : url.slice(0, queryAt)
+        const query = queryAt === -1 ? "" : url.slice(queryAt)
+
+        // Only the resume PDFs may be framed (by the Resume window), and only by 'self'.
+        const framed = framedPaths.some((re) => re.test(decodeURI(path)))
         const directives = framed
           ? { ...headers.contentSecurityPolicy, "frame-ancestors": headers.framedFrameAncestors }
           : headers.contentSecurityPolicy
@@ -111,8 +131,35 @@ function previewSecurityHeaders(): Plugin {
         res.setHeader("X-Content-Type-Options", "nosniff")
         res.setHeader("Referrer-Policy", headers.referrerPolicy)
         res.setHeader("Permissions-Policy", headers.permissionsPolicy)
+
+        if (release) {
+          const pointer = req.headers["x-release-pointer"]
+          const uri = releaseUri(path, typeof pointer === "string" ? pointer : release)
+          if (uri === null) {
+            res.statusCode = 503
+            res.end()
+            return
+          }
+          req.url = uri + query
+        }
         next()
       })
+    },
+  }
+}
+
+/**
+ * `/version.json` in every build: the release pipeline polls it to see which release a stage
+ * serves. Through the release pointer it's always the current release's file.
+ */
+function versionFile(build: { sha?: string; date?: string }): Plugin {
+  return {
+    name: "version-file",
+    apply: "build",
+    generateBundle() {
+      if (this.environment?.config.consumer !== "client") return
+      const source = `${JSON.stringify({ sha: build.sha ?? "dev", date: build.date ?? null })}\n`
+      this.emitFile({ type: "asset", fileName: "version.json", source })
     },
   }
 }
@@ -121,19 +168,33 @@ function previewSecurityHeaders(): Plugin {
  * `vite build --mode e2e` (npm run build:e2e) is a production build for Playwright: the contact
  * mock is off, as in production, and the contact API is a stand-in address the e2e tests answer.
  * The site URL is a stand-in too, so the QR code and the phone's share link exist.
+ *
+ * Release builds (release.yml) set VITE_BUILD_SHA, which makes the base `/releases/<sha>/`: the
+ * build's index.html then loads its own assets and lazy chunks from its own release path, so a
+ * tab opened before the pointer moves on keeps working (infra/modules/static-site/README.md).
  */
 
 export default defineConfig(({ mode }) => {
   const e2e = mode === "e2e"
-  const siteUrl = e2e ? E2E_SITE_URL : (loadEnv(mode, process.cwd(), "VITE_").VITE_SITE_URL ?? "").replace(/\/+$/, "")
+  const env = loadEnv(mode, process.cwd(), "VITE_")
+  const siteUrl = e2e ? E2E_SITE_URL : (env.VITE_SITE_URL ?? "").replace(/\/+$/, "")
+  const sha = env.VITE_BUILD_SHA || undefined
+  if (sha && !/^[0-9a-f]{7,40}$/.test(sha)) throw new Error(`VITE_BUILD_SHA must be a git sha, got "${sha}"`)
   return {
+    base: sha ? `/releases/${sha}/` : "/",
     define: e2e
       ? {
           "import.meta.env.VITE_CONTACT_API_URL": JSON.stringify(E2E_CONTACT_API),
           "import.meta.env.VITE_SITE_URL": JSON.stringify(E2E_SITE_URL),
         }
       : {},
-    plugins: [react(), siteMeta(siteUrl), siteQr(siteUrl), previewSecurityHeaders()],
+    plugins: [
+      react(),
+      siteMeta(siteUrl),
+      siteQr(siteUrl),
+      previewLikeCloudFront(),
+      versionFile({ sha, date: env.VITE_BUILD_DATE || undefined }),
+    ],
     css: {
       modules: { localsConvention: "camelCaseOnly" },
     },

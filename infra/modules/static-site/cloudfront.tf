@@ -152,19 +152,25 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
-  ordered_cache_behavior {
-    path_pattern               = local.headers.framedPathPattern
-    target_origin_id           = local.origin_id
-    viewer_protocol_policy     = "redirect-to-https"
-    allowed_methods            = ["GET", "HEAD"]
-    cached_methods             = ["GET", "HEAD"]
-    compress                   = true
-    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
-    response_headers_policy_id = aws_cloudfront_response_headers_policy.framed.id
+  # The resume PDFs, framed by the Resume window: at /resume/… (through the pointer) and, as a
+  # release build addresses them, at /releases/<sha>/resume/….
+  dynamic "ordered_cache_behavior" {
+    for_each = local.headers.framedPathPatterns
 
-    function_association {
-      event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.release[each.key].arn
+    content {
+      path_pattern               = ordered_cache_behavior.value
+      target_origin_id           = local.origin_id
+      viewer_protocol_policy     = "redirect-to-https"
+      allowed_methods            = ["GET", "HEAD"]
+      cached_methods             = ["GET", "HEAD"]
+      compress                   = true
+      cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.framed.id
+
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.release[each.key].arn
+      }
     }
   }
 

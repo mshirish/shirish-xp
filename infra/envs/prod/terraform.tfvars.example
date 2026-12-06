@@ -2,3 +2,5 @@
 aws_region   = "us-east-1"
 aws_profile  = "shirish-xp"
 alert_emails = ["mshirish2002@gmail.com"]
+# Only if your state bucket isn't named shirish-xp-tfstate-<account id>:
+# state_bucket_name = "my-state-bucket"

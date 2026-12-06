@@ -11,6 +11,7 @@
     "typecheck": "tsc -b",
     "build": "tsc -b && vite build && vite build --ssr src/plain/prerender.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "build:e2e": "tsc -b && vite build --mode e2e --outDir dist-e2e && vite build --ssr src/plain/prerender.tsx --outDir dist-ssr && node scripts/prerender.mjs dist-e2e",
+    "build:e2e-release": "vite build --mode e2e --base /releases/e2e-release/ --outDir dist-e2e-release && vite build --mode e2e --base /releases/e2e-release/ --ssr src/plain/prerender.tsx --outDir dist-ssr-release && node scripts/prerender.mjs dist-e2e-release dist-ssr-release",
     "preview": "vite preview",
     "lint": "oxlint",
     "format": "prettier --write .",

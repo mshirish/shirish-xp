@@ -3,6 +3,10 @@
 
 data "aws_caller_identity" "current" {}
 
+locals {
+  state_bucket_name = var.state_bucket_name != "" ? var.state_bucket_name : "shirish-xp-tfstate-${data.aws_caller_identity.current.account_id}"
+}
+
 module "budgets" {
   source = "../../modules/budgets"
 
@@ -18,4 +22,14 @@ module "static_site" {
   # Bucket names are global; the account id keeps this one unique.
   bucket_name = "shirish-xp-site-${data.aws_caller_identity.current.account_id}"
   stages      = ["prod", "staging"]
+}
+
+# GitHub Actions' way in (OIDC, no keys): the release, plan and apply roles and their boundary.
+module "github_oidc" {
+  source = "../../modules/github-oidc"
+
+  github_repository = "mshirish/shirish-xp"
+  site_bucket_arn   = module.static_site.bucket_arn
+  release_kvs_arn   = module.static_site.key_value_store_arn
+  state_bucket_name = local.state_bucket_name
 }

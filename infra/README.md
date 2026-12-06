@@ -3,8 +3,8 @@
 Terraform for the portfolio's AWS stack, in `us-east-1`. Built prompt by prompt from
 [`docs/process/infra-prompts.md`](../docs/process/infra-prompts.md); this README grows with it.
 
-> **Status:** Prompts A and B. The state bucket (`bootstrap/`), the cost budget and the static site (`envs/prod`) exist as code.
-> `github-oidc` and `contact-api` are placeholders.
+> **Status:** Prompts A, B and C (checkpoint 1). The state bucket (`bootstrap/`), the cost budget, the static site and
+> GitHub's OIDC roles (`envs/prod`) exist as code. The workflows (Prompt C, checkpoint 2) and `contact-api` are next.
 
 ## Architecture (target)
 
@@ -38,10 +38,10 @@ flowchart LR
 | Path | What | State |
 |---|---|---|
 | `bootstrap/` | The S3 bucket that holds Terraform state: versioned, SSE-S3, public access blocked, TLS only, old versions expire after 30 days, `prevent_destroy`. | Local (`bootstrap/terraform.tfstate`, git-ignored; keep a backup) |
-| `envs/prod/` | Production: the budgets and static-site modules. | S3 backend `prod/terraform.tfstate`, `use_lockfile = true` |
+| `envs/prod/` | Production: the budgets, static-site and github-oidc modules. | S3 backend `prod/terraform.tfstate`, `use_lockfile = true` |
 | `modules/budgets/` | Monthly cost budget; emails at $1 actual and $5 forecast. | — |
 | `modules/static-site/` | Site bucket, CloudFront ×2 (prod, staging), release KeyValueStore and viewer-request function, security headers. See [its README](modules/static-site/README.md). | — |
-| `modules/github-oidc/` | OIDC provider and the release, plan and apply roles (Prompt C). | — |
+| `modules/github-oidc/` | GitHub OIDC provider, the release, plan and apply roles, and the permission boundary on every project role. See [its README](modules/github-oidc/README.md). | — |
 | `modules/contact-api/` | Contact Lambda, HTTP API, SES, alarm (Prompt D). | — |
 
 Every resource carries `project = shirish-xp`, `env` and `managed-by = terraform` through the provider's `default_tags`.
@@ -102,5 +102,6 @@ Trivy ignores are inline `#trivy:ignore:<id>` comments, each with the reason on 
 
 - AWS-0132, state and site buckets: SSE-S3 instead of a customer-managed KMS key. A KMS key costs $1/month, the whole budget, for no gain.
 - AWS-0011, distributions: no WAF yet ($5/month and up). Prompt D adds an optional one for the flat-rate plan.
+- AWS-0057, IAM wildcards: the boundary (a ceiling, narrowed by its denies), the plan role (read actions without resource-level scoping), the apply role (Terraform's write actions; capped by the boundary).
 
 The CloudFront function is generated: after changing `modules/static-site/function/handler.js` or `releaseUri.js`, run `npm run cf-function` (npm test fails until you do).

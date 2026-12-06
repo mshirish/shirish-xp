@@ -43,22 +43,9 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
 resource "aws_s3_bucket_lifecycle_configuration" "site" {
   bucket = aws_s3_bucket.site.id
 
-  # A backstop for releases the pipeline's pruning missed. Expiry counts from upload, so a release
-  # that's still live (prod or staging points at it) also expires if no newer one is uploaded for
-  # this long: the pipeline must re-release before then (infra/modules/static-site/README.md).
-  rule {
-    id     = "expire-old-releases"
-    status = "Enabled"
-
-    filter {
-      prefix = "releases/"
-    }
-
-    expiration {
-      days = var.release_expiry_days
-    }
-  }
-
+  # No age-based expiry on releases/: expiry counts from upload, so it would also delete the
+  # release prod still serves after a quiet spell. Only the release pipeline prunes (the last 10
+  # releases plus whatever prod and staging point at); old releases cost cents to keep.
   rule {
     id     = "abort-incomplete-uploads"
     status = "Enabled"

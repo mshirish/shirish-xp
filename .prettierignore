@@ -2,6 +2,8 @@
 dist/
 dist-ssr/
 dist-e2e/
+dist-e2e-release/
+dist-ssr-release/
 playwright-report/
 test-results/
 blob-report/
