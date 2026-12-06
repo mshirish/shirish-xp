@@ -95,14 +95,14 @@ cd infra
 terraform fmt -check -recursive
 terraform -chdir=envs/prod init -backend=false && terraform -chdir=envs/prod validate
 tflint --init --config "$PWD/.tflint.hcl" && tflint --recursive --config "$PWD/.tflint.hcl"
-trivy config --severity HIGH,CRITICAL --exit-code 1 .
+trivy config --severity HIGH,CRITICAL --exit-code 1 --skip-files "**/*.tfplan" .
 ```
 
 Trivy ignores are inline `#trivy:ignore:<id>` comments, each with the reason on the line above:
 
 - AWS-0132, state and site buckets: SSE-S3 instead of a customer-managed KMS key. A KMS key costs $1/month, the whole budget, for no gain.
 - AWS-0011, distributions: no WAF yet ($5/month and up). Prompt D adds an optional one for the flat-rate plan.
-- AWS-0057, IAM wildcards: the boundary (a ceiling, narrowed by its denies), the plan role (read actions without resource-level scoping), the apply role (Terraform's write actions; capped by the boundary).
+- AWS-0345, `s3:*` in the permission boundary only: a boundary is a ceiling, not a grant, and its denies narrow it. The roles themselves need no ignore: the apply role lists each action, scoped to this project's resources, and keeps `"*"` only where AWS has no resource-level permission (`sts:GetCallerIdentity`, `cloudfront:ListCachePolicies`, `iam:ListOpenIDConnectProviders`).
 
 The CloudFront function is generated: after changing `modules/static-site/function/handler.js` or `releaseUri.js`, run `npm run cf-function` (npm test fails until you do).
 

@@ -34,10 +34,10 @@ locals {
   ]
 }
 
-# Why the ignore (AWS-0057, wildcards): a boundary is a ceiling, not a grant. It lists whole
-# services on purpose; the deny statements below do the narrowing, and each role's own policy
-# grants far less.
-#trivy:ignore:AWS-0057
+# Why the ignore (AWS-0345, s3:* and the other service wildcards): a boundary is a ceiling, not a
+# grant. It lists whole services on purpose; the deny statements below do the narrowing, and each
+# role's own policy grants far less (the apply role's S3 actions are listed one by one).
+#trivy:ignore:AWS-0345
 data "aws_iam_policy_document" "boundary" {
   statement {
     sid       = "ProjectServicesOnly"

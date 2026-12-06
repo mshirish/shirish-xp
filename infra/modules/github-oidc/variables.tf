@@ -41,3 +41,9 @@ variable "contact_function_name" {
   type        = string
   default     = "shirish-xp-contact"
 }
+
+variable "state_key" {
+  description = "The state object's key in the state bucket (envs/prod's backend key). The apply role reads and writes it and its .tflock file, nothing else there."
+  type        = string
+  default     = "prod/terraform.tfstate"
+}
