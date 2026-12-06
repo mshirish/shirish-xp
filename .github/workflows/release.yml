@@ -90,10 +90,15 @@ jobs:
           role-to-assume: ${{ vars.RELEASE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
+      # Fails on an empty or foreign build, skips only if releases/<sha>/version.json is already
+      # there, and checks every file is in the bucket afterwards (outputs verified=true).
       - name: Upload releases/${{ env.SHA }}
+        id: upload
         run: bash scripts/release/upload.sh dist "$SHA"
 
+      # Only after a verified upload (pointer.sh also refuses a release that isn't in the bucket).
       - name: Point staging at it
+        if: steps.upload.outputs.verified == 'true'
         run: bash scripts/release/pointer.sh set staging "$SHA"
 
       - name: Wait for staging to serve it

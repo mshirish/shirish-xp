@@ -45,6 +45,8 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      # The release scripts (upload, existence check, pointer) against a fake aws CLI.
+      - run: npm run test:release
       - run: npm run build
 
       # Initial JS (entry + modulepreloads) against the 200 KB gzipped budget in CLAUDE.md.
