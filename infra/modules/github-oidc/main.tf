@@ -14,8 +14,10 @@ locals {
   oidc_host    = "token.actions.githubusercontent.com"
   provider_arn = var.create_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 
-  # The token subjects each role trusts (GitHub's default subject format).
-  repo = "repo:${var.github_repository}"
+  # The token subjects each role trusts. The repository uses GitHub's immutable subject format,
+  # repo:<owner>@<owner id>/<repo>@<repo id>:…, so a renamed account or a deleted and re-created
+  # repository with the same name can't match. Only that form is trusted.
+  repo = "repo:${split("/", var.github_repository)[0]}@${var.github_owner_id}/${split("/", var.github_repository)[1]}@${var.github_repository_id}"
   subjects = {
     # The release pipeline's staging and production jobs, and the rollback workflow.
     release = ["${local.repo}:environment:staging", "${local.repo}:environment:production"]

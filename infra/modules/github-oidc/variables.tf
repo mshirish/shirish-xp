@@ -15,6 +15,26 @@ variable "github_repository" {
   }
 }
 
+variable "github_owner_id" {
+  description = "Numeric id of the repository's owner (gh api repos/<owner>/<repo> -q .owner.id). Part of the immutable token subject."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_owner_id))
+    error_message = "Use the numeric owner id."
+  }
+}
+
+variable "github_repository_id" {
+  description = "Numeric id of the repository (gh api repos/<owner>/<repo> -q .id). Part of the immutable token subject."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_repository_id))
+    error_message = "Use the numeric repository id."
+  }
+}
+
 variable "create_oidc_provider" {
   description = "Create the account's GitHub OIDC provider. Set false if the account already has one (there can be only one per URL); its ARN is then looked up."
   type        = bool

@@ -4,9 +4,11 @@ How GitHub Actions gets into AWS without keys: the account's GitHub OIDC provide
 
 Each workflow job asks GitHub for a short-lived OIDC token (`permissions: id-token: write`), and `aws-actions/configure-aws-credentials` trades it for one role's temporary credentials. AWS accepts only if the token's audience is `sts.amazonaws.com` and its **subject** matches one the role trusts exactly. Nothing to store, nothing to rotate.
 
+The repository uses GitHub's **immutable subject** format (`gh api repos/mshirish/shirish-xp/actions/oidc/customization/sub` shows `use_immutable_subject: true`), so subjects are `repo:<owner>@<owner id>/<repo>@<repo id>:…`, for example `repo:mshirish@104812313/shirish-xp@1475038679:pull_request`. The ids are inputs (`github_owner_id`, `github_repository_id`); only this form is trusted, so a renamed account or a re-created repository with the same name can't assume the roles. If you ever turn immutable subjects off, the roles stop matching until the trust changes back.
+
 ## Roles
 
-| Role | Trusted subject (`repo:mshirish/shirish-xp:…`) | May do | Why this much |
+| Role | Trusted subject (`repo:mshirish@104812313/shirish-xp@1475038679:…`) | May do | Why this much |
 |---|---|---|---|
 | `shirish-xp-release` | `environment:staging`, `environment:production` | List and `PutObject` under `releases/*`; `DeleteObject` there for pruning; never `releases/placeholder/*`. `DescribeKeyValueStore`, `GetKey`, `PutKey` on the release KeyValueStore. `PublishVersion`, `UpdateAlias`, `GetAlias` on `shirish-xp-contact`. | Exactly what releasing, rolling back and pruning take. It can't touch CloudFront config, IAM or anything outside `releases/`. A leaked release token can at worst point a stage at an existing release. |
 | `shirish-xp-plan` | `pull_request`, `ref:refs/heads/main` | Describe/Get/List on the services Terraform manages. S3 and Lambda reads only on `shirish-xp-*`. Reads the state (plans run with `-lock=false`). | Pull requests run branch code, so this role is read-only. |

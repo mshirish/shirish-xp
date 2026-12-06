@@ -29,7 +29,11 @@ module "github_oidc" {
   source = "../../modules/github-oidc"
 
   github_repository = "mshirish/shirish-xp"
-  site_bucket_arn   = module.static_site.bucket_arn
-  release_kvs_arn   = module.static_site.key_value_store_arn
-  state_bucket_name = local.state_bucket_name
+  # The repository uses GitHub's immutable OIDC subjects (repo:<owner>@<id>/<repo>@<id>:…):
+  # gh api repos/mshirish/shirish-xp/actions/oidc/customization/sub
+  github_owner_id      = "104812313"
+  github_repository_id = "1475038679"
+  site_bucket_arn      = module.static_site.bucket_arn
+  release_kvs_arn      = module.static_site.key_value_store_arn
+  state_bucket_name    = local.state_bucket_name
 }
