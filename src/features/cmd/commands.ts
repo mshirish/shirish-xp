@@ -4,6 +4,7 @@ import { projects } from "../../data/projects"
 import { resumeVersions } from "../../data/resume"
 import { site } from "../../data/site"
 import { backgrounds } from "../../data/wallpapers"
+import { buildInfo, versionLine } from "./version"
 import { apps, appsById, isAppId, type AppArgs, type AppId } from "../../apps/registry"
 
 const copy = site.cmd
@@ -176,7 +177,7 @@ const commands: Command[] = [
   {
     name: "ver",
     description: descriptions.ver,
-    run: () => ok("", copy.banner[0] ?? ""),
+    run: () => ok("", versionLine(buildInfo)),
   },
   {
     name: "cls",

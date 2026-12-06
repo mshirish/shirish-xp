@@ -2,6 +2,8 @@
 dist/
 dist-ssr/
 dist-e2e/
+dist-e2e-release/
+dist-ssr-release/
 playwright-report/
 test-results/
 blob-report/
@@ -20,3 +22,4 @@ video-src/
 
 # Prose: hand-aligned tables and spec code blocks read better as written
 *.md
+.lighthouseci/

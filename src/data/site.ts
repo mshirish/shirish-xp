@@ -235,6 +235,8 @@ export const site = {
    */
   cmd: {
     banner: ["Shirish XP [Version 1.0.2026]", "(C) Shirish Maharjan. All rights reserved."],
+    /** `ver` in a release build; other builds print the banner's first line. */
+    releaseVersion: "Shirish XP [Version {date} ({sha})]",
     inputLabel: "Command",
     outputLabel: "Command Prompt output",
     notRecognized: [

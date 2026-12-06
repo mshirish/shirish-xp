@@ -107,7 +107,13 @@ test.describe("home screen", () => {
     }) => {
       await page.goto("/")
       // A classic scrollbar narrows the page: centring must follow the column, not the window.
-      if (scrollbar) await page.addStyleTag({ content: "html, html body { overflow-y: scroll !important }" })
+      // Through the CSSOM: the CSP (style-src 'self') blocks an injected <style> tag.
+      if (scrollbar) {
+        await page.evaluate(() => {
+          for (const el of [document.documentElement, document.body])
+            el.style.setProperty("overflow-y", "scroll", "important")
+        })
+      }
       await unlockWithKeyboard(page)
       await page.waitForTimeout(400)
       const gaps = await homeGaps(page)

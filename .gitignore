@@ -3,6 +3,8 @@ node_modules
 dist
 dist-ssr
 dist-e2e
+dist-e2e-release
+dist-ssr-release
 *.tsbuildinfo
 
 # Logs
@@ -20,6 +22,8 @@ dist-e2e
 *.tfstate.*
 *.tfvars
 !*.tfvars.example
+# Saved plans embed state values (and can hold secrets).
+*.tfplan
 crash.log
 
 # Python
@@ -58,3 +62,6 @@ public/resume/*.pdf
 .claude/settings.local.json
 .codex/
 AGENTS.md
+
+# Lighthouse CI reports
+.lighthouseci/

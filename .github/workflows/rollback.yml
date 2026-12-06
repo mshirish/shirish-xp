@@ -1,0 +1,94 @@
+name: Rollback
+
+# Points prod at an earlier release in seconds: no rebuild, no invalidation.
+# "previous" is the release prod served before the current one (the prod-previous key). Rolling
+# back also records the release it left as prod-previous, so running "previous" again rolls forward.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Release to serve: a full commit sha, or "previous"'
+        required: true
+        default: previous
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+  KVS_ARN: ${{ vars.KVS_ARN }}
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PROD_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.RELEASE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Choose the release
+        id: target
+        env:
+          INPUT: ${{ inputs.sha }}
+        run: |
+          current=$(bash scripts/release/pointer.sh get prod)
+          if [ "$INPUT" = "previous" ]; then
+            target=$(bash scripts/release/pointer.sh get prod-previous)
+          else
+            target="$INPUT"
+          fi
+          if ! [[ "$target" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Not a full commit sha: '$target' (prod-previous is empty until the second release)"
+            exit 1
+          fi
+          if [ "$target" = "$current" ]; then
+            echo "::error::prod already serves $target"
+            exit 1
+          fi
+          present=$(aws s3api list-objects-v2 --bucket "$SITE_BUCKET" --prefix "releases/$target/index.html" --query KeyCount --output text)
+          if [ "$present" = "0" ]; then
+            echo "::error::releases/$target isn't in the bucket (never released, or pruned)"
+            exit 1
+          fi
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "Rolling prod back from $current to $target" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Point prod at it
+        env:
+          TARGET: ${{ steps.target.outputs.target }}
+          CURRENT: ${{ steps.target.outputs.current }}
+        run: |
+          bash scripts/release/pointer.sh set prod "$TARGET"
+          if [[ "$CURRENT" =~ ^[0-9a-f]{40}$ ]]; then
+            bash scripts/release/pointer.sh set prod-previous "$CURRENT"
+          fi
+          bash scripts/release/wait-for-release.sh "${{ vars.PROD_URL }}" "$TARGET"
+
+      - name: Smoke test prod
+        env:
+          BASE_URL: ${{ vars.PROD_URL }}
+          EXPECTED_SHA: ${{ steps.target.outputs.target }}
+        run: npm run smoke

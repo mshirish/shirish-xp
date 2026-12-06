@@ -1,5 +1,8 @@
 name: CI
 
+# The app's checks, on pull requests and on main. A green run on a push to main starts
+# release.yml. Terraform checks live in infra.yml.
+
 on:
   pull_request:
   push:
@@ -33,18 +36,28 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Known vulnerabilities in what ships to visitors (dev tooling isn't audited here).
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
 
+      # Initial JS (entry + modulepreloads) against the 200 KB gzipped budget in CLAUDE.md.
+      - name: Bundle size
+        run: npm run size
+
       # Chromium for the desktop and Pixel 7 projects, WebKit for the iPhones and iPad.
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
 
-      # Builds its own e2e version first (npm run build:e2e: a production build whose contact API
-      # is a stand-in the tests answer), then runs every project against it.
+      # Builds its own e2e versions first (npm run build:e2e and build:e2e-release: production
+      # builds whose contact API is a stand-in the tests answer, one of them under a release
+      # base), then runs every project against them.
       - run: npm run e2e
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -53,3 +66,26 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # Lighthouse (desktop) on the built site served by vite preview, which sends the production
+  # security headers. Performance and accessibility must both score at least 90 (lighthouserc.json).
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lhci
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports/
+          retention-days: 14
