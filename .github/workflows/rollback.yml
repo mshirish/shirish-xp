@@ -67,10 +67,13 @@ jobs:
             echo "::error::prod already serves $target"
             exit 1
           fi
-          present=$(aws s3api list-objects-v2 --bucket "$SITE_BUCKET" --prefix "releases/$target/index.html" --query KeyCount --output text)
-          if [ "$present" = "0" ]; then
+          status=0
+          bash scripts/release/exists.sh "$target" || status=$?
+          if [ "$status" = "1" ]; then
             echo "::error::releases/$target isn't in the bucket (never released, or pruned)"
             exit 1
+          elif [ "$status" != "0" ]; then
+            exit 1 # exists.sh printed why
           fi
           echo "current=$current" >> "$GITHUB_OUTPUT"
           echo "target=$target" >> "$GITHUB_OUTPUT"

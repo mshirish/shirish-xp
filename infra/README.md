@@ -124,6 +124,7 @@ flowchart TD
 
 - **Build once, deploy many.** The artifact built for the commit is what staging and prod serve. Prod gets no rebuild, just a pointer move.
 - **Zero downtime.** A release is one `PutKey` in the KeyValueStore. Every release keeps its own paths, so the edge never mixes releases and nothing is invalidated. Tabs opened on the old release keep loading their own chunks.
+- **Upload, then verify, then point** (`scripts/release/upload.sh`, `exists.sh`, `pointer.sh`). The staging job uploads the artifact to `releases/<sha>/`: hashed assets with a year's cache, everything else revalidating, `version.json` last. A release counts as present only when its `version.json` is in the bucket. The upload is skipped only on a definite yes, and any other answer from the check fails the job. It also fails on an empty build or one for another sha, and when any local file is missing from the bucket afterwards. The staging pointer moves only after that verification. `pointer.sh set` also refuses any release whose `version.json` isn't there, so no stage or rollback can point at a missing release. `npm run test:release` runs these scripts against a fake `aws` CLI (CI runs it).
 - **Two releases never overlap** (concurrency group `release`, shared with Rollback).
 - **Smoke suite** (`npm run smoke`, `smoke/`, `BASE_URL=<url>`):
   - `/version.json` is the expected sha;

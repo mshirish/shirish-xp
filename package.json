@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:release": "bash scripts/release/release-scripts.test.sh",
     "e2e": "playwright test",
     "wallpapers": "node scripts/wallpapers.mjs",
     "avatar": "node scripts/avatar.mjs",
