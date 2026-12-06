@@ -550,7 +550,6 @@ export const projects: Project[] = [
         "Staff sign in with one shared admin login.",
       ],
     },
-    draft: true, // [CONFIRM] remove after checking "built" reflects your part
   },
   {
     slug: "carttweak",
