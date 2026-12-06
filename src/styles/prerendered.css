@@ -1,0 +1,18 @@
+/*
+ * #root holds the prerendered PlainSite for crawlers, no-JS visitors and small screens.
+ * With JS on a wide screen the OS replaces it, and on a phone the phone shell does, so keep it
+ * out of sight until then. public/no-flash.js sets data-js and data-phone before the body parses;
+ * this file is a render-blocking <link> in index.html, so nothing paints before both apply.
+ */
+@media (min-width: 900px) {
+  html[data-js] #root > [data-prerendered] {
+    visibility: hidden;
+  }
+}
+html[data-phone] #root > [data-prerendered] {
+  display: none;
+}
+html[data-phone],
+html[data-phone] body {
+  background: #000;
+}

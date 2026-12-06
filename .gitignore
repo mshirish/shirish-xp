@@ -20,6 +20,8 @@ dist-e2e
 *.tfstate.*
 *.tfvars
 !*.tfvars.example
+# Saved plans embed state values (and can hold secrets).
+*.tfplan
 crash.log
 
 # Python

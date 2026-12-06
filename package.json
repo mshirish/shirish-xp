@@ -20,7 +20,8 @@
     "wallpapers": "node scripts/wallpapers.mjs",
     "avatar": "node scripts/avatar.mjs",
     "videos": "node scripts/videos.mjs",
-    "check:links": "node scripts/check-glossary-links.mjs"
+    "check:links": "node scripts/check-glossary-links.mjs",
+    "cf-function": "node infra/modules/static-site/function/build.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",

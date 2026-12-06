@@ -1,10 +1,12 @@
 import type { Page } from "@playwright/test"
 
 /**
- * The contact API in the e2e build (`npm run build:e2e`, vite.config.ts → mode "e2e"): a stand-in
- * on the reserved .invalid domain, which can never resolve. Tests answer it themselves.
+ * The contact API in the e2e build (`npm run build:e2e`, vite.config.ts → mode "e2e"): the same
+ * relative path production uses (CloudFront sends /api/* to the API), so the Content-Security-Policy
+ * the preview server sends (connect-src 'self') applies to it as it will live. Tests answer it
+ * themselves; Playwright resolves the path against baseURL.
  */
-export const E2E_CONTACT_API = "https://contact-api.e2e.invalid/send"
+export const E2E_CONTACT_API = "/api/contact"
 
 /** The site URL in the e2e build (VITE_SITE_URL), so the QR code and share links exist. */
 export const E2E_SITE_URL = "https://shirish-xp.e2e.invalid"
