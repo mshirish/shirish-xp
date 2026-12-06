@@ -65,7 +65,7 @@ src/
   boundaries.test.ts      the import rule: phone/ never reaches desktop code, and the reverse
 scripts/                  wallpapers, avatar, videos, prerender, check-glossary-links
 e2e/                      Playwright tests: desktop, and phone*.spec.ts on four phone devices (WebKit iPhones/iPad, Chromium Pixel); run on npm run build:e2e
-infra/                    planned, not built yet: Terraform (S3, CloudFront, OIDC, contact API)
+infra/                    Terraform: bootstrap/ (state bucket, local state), envs/prod/, modules/{budgets,static-site,contact-api,github-oidc}; see infra/README.md
 services/contact/         planned, not built yet: Lambda handler (Python 3.12) + tests
 docs/reference/           inspiration screenshots (read-only)
 docs/process/             build playbook (claude-code-prompts.md), progress.md, approved copy, video recipes
@@ -228,7 +228,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 
 ## Infrastructure and deploy
 
-**Planned, not built yet** (Prompts 10 and 11). `infra/` and `services/contact/` are empty placeholders; CI runs checks only, with no deploy job.
+**In progress**, following `docs/process/infra-prompts.md` (replaces Prompts 10 and 11). Done: Prompt A, the foundation: the state bucket (`infra/bootstrap`), `envs/prod` (S3 backend with `use_lockfile`, AWS provider `~> 6.0`, default_tags `project`/`env`/`managed-by`) and the budgets module ($1 actual, $5 forecast). CI's `infra` job (only when `infra/**` changes) runs fmt, validate, tflint and trivy (HIGH/CRITICAL fail; every `#trivy:ignore` has its reason above it). Never run `terraform apply` or AWS commands that change resources; give Shirish the commands. `services/contact/` is still a placeholder, and there's no deploy job yet.
 
 - Static site on **S3 (private) + CloudFront with Origin Access Control**, default root `index.html`, long cache for hashed assets, no-cache for `index.html`.
 - Infra in Terraform under `infra/`, remote state in S3. Every resource tagged `project = shirish-xp`. An AWS Budgets alert at $1/month.

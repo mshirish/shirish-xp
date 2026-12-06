@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (git-ignored) and adjust.
+aws_region   = "us-east-1"
+aws_profile  = "shirish-xp"
+alert_emails = ["mshirish2002@gmail.com"]
