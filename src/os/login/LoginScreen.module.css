@@ -109,6 +109,13 @@
   box-shadow: 1px 1px 3px rgb(0 0 0 / 0.35);
 }
 
+.photo {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
 .tile:hover .avatar,
 .tile:focus-visible .avatar {
   border-color: #ffd36a;

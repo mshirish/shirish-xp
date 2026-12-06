@@ -8,6 +8,7 @@ import styles from "./PhoneRoot.module.css"
 import { formatTime } from "./shell/clock"
 import { HomeScreen } from "./shell/HomeScreen"
 import { LockScreen } from "./shell/LockScreen"
+import { PromoBanner } from "./shell/PromoBanner"
 import { useNow } from "./shell/useNow"
 import { Wallpaper } from "./shell/Wallpaper"
 import { usePhoneStore, type Origin } from "./store/phone"
@@ -26,6 +27,9 @@ interface Layer {
  * 100dvh tall, centred on black on wider screens. Lock screen → home screen → apps.
  */
 export default function PhoneRoot() {
+  // Every visit to the phone starts at the lock screen, with the current hash as the deep link
+  // (also after a switch from the desktop mid-visit). Runs before anything reads the store.
+  useState(() => usePhoneStore.getState().restart(window.location.hash))
   const [device, setDevice] = useState<HTMLElement | null>(null)
   const locked = usePhoneStore((s) => s.locked)
   const app = usePhoneStore((s) => s.app)
@@ -86,6 +90,8 @@ export default function PhoneRoot() {
               </>
             )}
           </div>
+          {/* Promotes the desktop version once per session, ~1.5s after unlocking. */}
+          {!locked && <PromoBanner />}
         </DeviceContext.Provider>
       </main>
     </div>

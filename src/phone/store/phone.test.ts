@@ -95,6 +95,19 @@ describe("phone store", () => {
     expect(currentRoute(state())).toEqual({ app: "projects" })
   })
 
+  it("restart goes back to the lock screen, with the hash as the deep link", () => {
+    state().unlock()
+    state().openRoute({ app: "projects", slug: "devpilot" })
+    state().restart("#/glossary/terraform")
+    expect(state()).toMatchObject({ locked: true, app: null, lastApp: null, stacks: {} })
+    expect(state().pending).toEqual({ app: "glossary", slug: "terraform" })
+    state().unlock()
+    expect(currentRoute(state())).toEqual({ app: "glossary", slug: "terraform" })
+
+    state().restart("")
+    expect(state().pending).toBeNull()
+  })
+
   it("leaves slugs out of the hash for apps that don't take one", () => {
     state().unlock()
     state().openRoute({ app: "pictures" })

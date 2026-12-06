@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { pickVersion, versionOverride, type VersionEnv } from "./version"
+import { pickVersion, switchVersion, versionOverride, type VersionEnv } from "./version"
 
 const env = (over: Partial<VersionEnv>): VersionEnv => ({
   search: "",
@@ -37,6 +37,25 @@ describe("pickVersion", () => {
     expect(pickVersion(env({ search: "?view=phone" }))).toBe("phone")
     expect(pickVersion(env({ ...phone, search: "?view=desktop" }))).toBe("desktop")
     expect(pickVersion(env({ search: "?a=1&view=plain" }))).toBe("plain")
+  })
+})
+
+describe("switchVersion", () => {
+  it("switches between the phone and the desktop or PlainSite", () => {
+    expect(switchVersion("desktop", "phone")).toBe("phone")
+    expect(switchVersion("plain", "phone")).toBe("phone")
+    expect(switchVersion("phone", "desktop")).toBe("desktop")
+    expect(switchVersion("phone", "plain")).toBe("plain")
+  })
+
+  it("doesn't switch between the desktop and PlainSite (Root follows the width itself)", () => {
+    expect(switchVersion("desktop", "plain")).toBe("desktop")
+    expect(switchVersion("plain", "desktop")).toBe("plain")
+  })
+
+  it("keeps the version when nothing changed", () => {
+    expect(switchVersion("phone", "phone")).toBe("phone")
+    expect(switchVersion("desktop", "desktop")).toBe("desktop")
   })
 })
 

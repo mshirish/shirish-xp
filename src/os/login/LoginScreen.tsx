@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { preload } from "react-dom"
-import { AvatarPlaceholder } from "../../assets/icons/AvatarPlaceholder"
+import { avatarImage } from "../../data/avatar"
 import { site } from "../../data/site"
 import { findWallpaper, wallpaperSrcSet } from "../../data/wallpapers"
 import { useOsStore } from "../../store/os"
@@ -56,7 +56,7 @@ export function LoginScreen() {
                 }}
               >
                 <span className={styles.avatar}>
-                  <AvatarPlaceholder size={56} />
+                  <img {...avatarImage(56)} alt="" className={styles.photo} />
                 </span>
                 <span className={styles.who}>
                   <span className={styles.name}>{site.name}</span>

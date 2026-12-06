@@ -42,6 +42,7 @@ src/assets/wallpaper/*.png
 
 # Project video sources (npm run videos encodes them into src/assets/projects/<slug>/video.mp4)
 video-src/
+avatar-src/
 
 # Resume PDFs
 # temporary: re-export without phone number, then remove this line.

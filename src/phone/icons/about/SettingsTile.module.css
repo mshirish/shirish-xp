@@ -1,0 +1,35 @@
+/* A 29px glossy rounded square, as in a classic settings list. */
+.tile {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tile-to) 75%, #000);
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--tile-from) 0%, var(--tile-to) 100%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.tile > svg {
+  position: relative;
+  max-width: none;
+}
+
+/* The gloss: a soft highlight across the top half. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 50%;
+  border-radius: 6px 6px 50% 50% / 6px 6px 14% 14%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 100%);
+  pointer-events: none;
+}

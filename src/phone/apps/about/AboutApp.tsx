@@ -4,27 +4,64 @@ import { certifications } from "../../../data/certifications"
 import { education } from "../../../data/education"
 import { experience } from "../../../data/experience"
 import type { GlossaryTerm } from "../../../data/glossary"
+import { links } from "../../../data/links"
 import { site } from "../../../data/site"
 import { skillGroups } from "../../../data/skills"
 import { findTerm } from "../../../features/glossary/match"
 import { RichText } from "../../content/RichText"
 import { TermPopover } from "../../content/Term"
+import { AboutIcon, SettingsTile } from "../../icons/about/SettingsTile"
 import { NavStack } from "../../nav/NavStack"
 import { Screen } from "../../nav/Screen"
+import { usePhoneStore } from "../../store/phone"
 import { Avatar } from "../../ui/Avatar"
+import { GlossyButton, GlossyLink } from "../../ui/GlossyButton"
 import { Cell, GroupedList } from "../../ui/GroupedList"
 import type { PhoneAppProps } from "../index"
 import styles from "./AboutApp.module.css"
+import { initialsOf, monogramColours } from "./monogram"
 
 const copy = site.about
+const linkedin = links.find((l) => l.id === "linkedin")
 
 /** Data still marked "[CONFIRM]"-style (e.g. "[PASTE URL]") isn't shown as a link or a date. */
 const isFilledIn = (value: string | undefined): value is string => !!value && !value.startsWith("[")
 const isWebLink = (value: string) => /^https:\/\//.test(value)
 
-/** About Me on the phone (docs/phone.md → Apps): one screen of grouped boxes. */
+/** Each company and school gets its own monogram colour, in the order they appear. */
+const placeColours = monogramColours([...experience.map((job) => job.company), ...education.map((ed) => ed.school)])
+
+/** Skills sit on a white tile, so each brand icon keeps its own colour. */
+const WHITE_TILE = { from: "#FFFFFF", to: "#E4E4E4" }
+
+/** About Me on the phone (docs/phone.md → Apps): a contact card, then settings-style sections. */
 export default function AboutApp({ app }: PhoneAppProps) {
   return <NavStack app={app} renderScreen={() => <AboutScreen />} />
+}
+
+function Monogram({ place }: { place: string }) {
+  return <SettingsTile colours={placeColours.get(place) ?? WHITE_TILE}>{initialsOf(place)}</SettingsTile>
+}
+
+/** Avatar, name and role, with buttons to Mail, the LinkedIn profile and the Résumé. */
+function ContactCard() {
+  const openRoute = usePhoneStore((s) => s.openRoute)
+  return (
+    <section className={styles.card} aria-label={site.name}>
+      <div className={styles.cardTop}>
+        <Avatar size={64} />
+        <div>
+          <p className={styles.name}>{site.name}</p>
+          <p className={styles.role}>{site.role}</p>
+        </div>
+      </div>
+      <div className={styles.actions}>
+        <GlossyButton onClick={() => openRoute({ app: "contact" })}>{phoneAppsById.contact.label}</GlossyButton>
+        {linkedin && <GlossyLink href={linkedin.href}>{linkedin.label}</GlossyLink>}
+        <GlossyButton onClick={() => openRoute({ app: "resume" })}>{phoneAppsById.resume.label}</GlossyButton>
+      </div>
+    </section>
+  )
 }
 
 function AboutScreen() {
@@ -33,37 +70,48 @@ function AboutScreen() {
 
   return (
     <Screen title={phoneAppsById.about.label}>
-      <GroupedList>
-        <Cell title={site.name} subtitle={site.role} leading={<Avatar size={56} />} />
-      </GroupedList>
+      <ContactCard />
 
-      <GroupedList>
-        {copy.paragraphs.map((p) => (
-          <Cell key={p.illustration}>
-            <span className={styles.paragraph}>
-              <RichText text={p.text} />
+      {/* Each paragraph is its own section: a glossy icon and a title, then the text in a box. */}
+      {copy.paragraphs.map((p) => (
+        <GroupedList
+          key={p.icon}
+          header={
+            <span className={styles.sectionTitle}>
+              <AboutIcon id={p.icon} />
+              {p.title}
             </span>
-          </Cell>
-        ))}
-      </GroupedList>
+          }
+        >
+          <li className={styles.box}>
+            <RichText text={p.text} />
+          </li>
+        </GroupedList>
+      ))}
 
       <GroupedList header={copy.sections.experience}>
         {experience.flatMap((job) =>
           job.roles.map((role) => (
-            <Cell key={`${job.company}-${role.title}`} title={role.title} subtitle={`${job.company}, ${job.location}`}>
-              <span className={styles.dates}>
-                {role.start} – {role.end}
-              </span>
-            </Cell>
+            <Cell
+              key={`${job.company}-${role.title}`}
+              leading={<Monogram place={job.company} />}
+              title={role.title}
+              subtitle={`${job.company}, ${job.location}`}
+              detail={`${role.start} – ${role.end}`}
+            />
           )),
         )}
       </GroupedList>
 
       <GroupedList header={copy.sections.education}>
         {education.map((ed) => (
-          <Cell key={ed.degree} title={ed.degree} subtitle={ed.school}>
-            <span className={styles.dates}>{ed.date}</span>
-          </Cell>
+          <Cell
+            key={ed.degree}
+            leading={<Monogram place={ed.school} />}
+            title={ed.degree}
+            subtitle={ed.school}
+            detail={ed.date}
+          />
         ))}
       </GroupedList>
 
@@ -72,10 +120,11 @@ function AboutScreen() {
           const props = {
             title: cert.name,
             subtitle: isFilledIn(cert.date) ? `${cert.issuer} · ${cert.date}` : cert.issuer,
+            // The badge at 29px; without a badge image, the gold trophy tile.
             leading: cert.badge ? (
-              <img src={cert.badge} alt="" width={40} height={40} className={styles.badge} />
+              <img src={cert.badge} alt="" width={29} height={29} className={styles.badge} />
             ) : (
-              <BadgeGlyph />
+              <AboutIcon id="trophy" />
             ),
           }
           return isWebLink(cert.credentialUrl) ? (
@@ -91,7 +140,11 @@ function AboutScreen() {
           {group.items.map((skill) => {
             const Icon = skill.icon
             const term = findTerm(skill.name)
-            const leading = <Icon size={22} color={skill.colorOnLight ?? skill.color} />
+            const leading = (
+              <SettingsTile colours={WHITE_TILE}>
+                <Icon size={19} color={skill.colorOnLight ?? skill.color} />
+              </SettingsTile>
+            )
             if (!term) return <Cell key={skill.name} title={skill.name} leading={leading} />
             return (
               <Cell
@@ -115,16 +168,5 @@ function AboutScreen() {
 
       {open && <TermPopover term={open.term} anchor={open.anchor} onClose={() => setOpen(null)} />}
     </Screen>
-  )
-}
-
-/** A rosette for certificates without a badge image. */
-function BadgeGlyph() {
-  return (
-    <svg width="40" height="40" viewBox="0 0 40 40">
-      <path d="M13 24 9 37l6-3 4 5 3-12M27 24l4 13-6-3-4 5-3-12" fill="#4c7fd6" />
-      <circle cx="20" cy="17" r="13" fill="#f2c230" stroke="#c99a12" strokeWidth="1.5" />
-      <circle cx="20" cy="17" r="8" fill="none" stroke="#fff" strokeWidth="1.5" opacity="0.8" />
-    </svg>
   )
 }

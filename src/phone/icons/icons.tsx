@@ -1,3 +1,4 @@
+import { avatarImage } from "../../data/avatar"
 import { AppIcon } from "./AppIcon"
 
 /*
@@ -15,13 +16,9 @@ export function ProjectsIcon() {
   )
 }
 
+/** About Me is Shirish's photo, with the same radius and gloss as every other icon. */
 export function AboutIcon() {
-  return (
-    <AppIcon background="linear-gradient(180deg,#bdeccf 0%,#5cc08a 45%,#2e8d5c 100%)">
-      <circle cx="31" cy="24" r="9.5" fill="#fff" />
-      <path d="M13 62c1-13 8.5-21 18-21s17 8 18 21z" fill="#fff" />
-    </AppIcon>
-  )
+  return <AppIcon background="linear-gradient(180deg,#bdeccf 0%,#5cc08a 45%,#2e8d5c 100%)" image={avatarImage(62)} />
 }
 
 export function ResumeIcon() {

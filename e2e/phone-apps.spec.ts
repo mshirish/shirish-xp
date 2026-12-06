@@ -80,6 +80,27 @@ test.describe("About Me", () => {
     await expect(navTitle(page, "CartTweak")).toBeVisible()
     await expect(page).toHaveURL(/#\/projects\/carttweak$/)
   })
+
+  test("each paragraph is a section with a titled heading, in order", async ({ page }) => {
+    await openApp(page, "about", "About Me")
+    // "Education" is both a paragraph's title and the rows' section, so check the order, not uniqueness.
+    const headings = await page.getByRole("heading", { level: 2 }).allTextContents()
+    const titles = ["About", "How I got here", "Education", "Hackathons", "What I'm looking for"]
+    expect(headings.slice(0, titles.length)).toEqual(titles)
+  })
+
+  test("the contact card opens Mail, Résumé and the LinkedIn profile", async ({ page }) => {
+    await openApp(page, "about", "About Me")
+    const card = page.getByRole("region", { name: "Shirish Maharjan" })
+    await expect(card.getByRole("link", { name: /^LinkedIn/ })).toHaveAttribute("href", /linkedin\.com/)
+    await card.getByRole("button", { name: "Mail", exact: true }).click()
+    await expect(navTitle(page, "New Message")).toBeFocused()
+
+    // A fresh load (the query forces one; a hash-only change would keep the page unlocked).
+    await openApp(page, "about", "About Me", "?again#/about")
+    await page.getByRole("region", { name: "Shirish Maharjan" }).getByRole("button", { name: "Résumé" }).click()
+    await expect(navTitle(page, "Résumé")).toBeFocused()
+  })
 })
 
 test.describe("Résumé", () => {

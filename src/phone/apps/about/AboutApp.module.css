@@ -1,16 +1,64 @@
-.paragraph {
-  display: block;
+/* ---- Contact card ---- */
+
+.card {
+  margin: 0 10px 20px;
+  padding: 14px 12px 12px;
+  border: 1px solid var(--ph-cell-border);
+  border-radius: var(--ph-cell-radius);
+  background: var(--ph-cell-bg);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.role {
+  margin-top: 2px;
+  color: var(--ph-text-muted);
+  font-size: 15px;
+}
+
+/* Mail, LinkedIn, Résumé: three equal grey buttons in one row. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.actions > * {
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 15px;
+}
+
+/* ---- Sections ---- */
+
+/* The section heading: its glossy icon, then the title (the heading keeps --ph-group-header). */
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A paragraph in its white box. */
+.box {
+  padding: 12px;
   font-size: 16px;
   line-height: 1.45;
 }
 
-.dates {
-  color: var(--ph-text-muted);
-  font-size: 14px;
-}
-
 .badge {
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .simple {

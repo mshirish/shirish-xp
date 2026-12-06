@@ -24,6 +24,18 @@ export const site = {
     body: "This portfolio works like a desktop: double-click an icon or open the Start menu.",
     linkPrefix: "Get started:",
     linkLabel: "About Me",
+    /** Cross-promotion of the phone version, once per browser session. */
+    phone: {
+      text: "On your phone? This site turns into a completely different OS.",
+      scanQr: "Scan QR code",
+      preview: "Preview here",
+    },
+  },
+  /** The "Scan QR code" dialog from the balloon. */
+  qrDialog: {
+    title: "Try it on your phone",
+    qrLabel: "QR code for {url}",
+    ok: "OK",
   },
   /** About Me window. */
   about: {
@@ -41,30 +53,42 @@ export const site = {
       education: "Education",
     },
     /**
-     * Each paragraph gets a small illustration beside it (see AboutIllustration).
+     * Each paragraph gets a small illustration beside it on the desktop (see AboutIllustration).
+     * On the phone each one is its own section: `title` is its heading and `icon` picks the phone's
+     * own glossy icon (src/phone/icons/about/).
      * Inline links: `[label](project:<slug>)` opens a project page, `[label](app:<id>)` opens an app.
      * `intro` paragraphs repeat the bio, so PlainSite (which shows the bio) skips them.
      */
     paragraphs: [
       {
         illustration: "cloud",
+        title: "About",
+        icon: "cloud",
         intro: true,
         text: "I'm Shirish, a Cloud & Backend Engineer. I can build [APIs](term:api), design databases, and deploy applications on [AWS](term:aws) with [Terraform](term:terraform). I hold certificates from AWS and HashiCorp.",
       },
       {
         illustration: "server",
+        title: "How I got here",
+        icon: "gear",
         text: "My first experience with DevOps was an internship at Clover Tech Nepal, where I helped [containerize](term:container) [.NET Core](term:aspnet-core) services and move their releases into a [GitHub Actions](term:github-actions) pipeline, taking deployments from about an hour to 15 minutes. At AMNIL Technologies, I focused on backend development: building ASP.NET Core APIs for a healthcare platform, delivering a biometric verification system for a bank, and adding features to a .NET mobile app with 2,000+ active users. I find it most rewarding to take something slow, manual, or brittle and make it fast, automatic, and reliable.",
       },
       {
         illustration: "graduation",
+        title: "Education",
+        icon: "graduation",
         text: "I graduated with a Bachelor of Information Technology from Islington College (affiliated with London Metropolitan University) in Kathmandu. I'm currently pursuing an MS in Computer Science at Clark University (graduating December 2026). Throughout my studies, I've built depth in backend, DevOps, cloud, and automation.",
       },
       {
         illustration: "trophy",
+        title: "Hackathons",
+        icon: "trophy",
         text: "Outside of school, you can find me at hackathons, where I placed 1st of 15 teams at Hack4Good with [CartTweak](project:carttweak) and 2nd of 15 at the Clark IEEE Hackathon with [CityFix AI](project:cityfix-ai).",
       },
       {
         illustration: "rocket",
+        title: "What I'm looking for",
+        icon: "briefcase",
         text: "I would love to work on cloud, DevOps, or backend engineering, owning a service from its API down to the infrastructure it is deployed on. I like small, reviewable changes, [infrastructure as code](term:iac), and documentation detailed enough that the next person doesn't have to ask. Open [My Projects](app:projects) to see what I've built, or [Contact Me](app:contact) to reach out.",
       },
     ],
@@ -378,6 +402,16 @@ export const site = {
     /** Small tag on the lock screen widget. */
     widgetTag: "Portfolio",
     slideToUnlock: "slide to unlock",
+    /** Cross-promotion of the desktop version: a banner on the home screen, once per session. */
+    promo: {
+      time: "now",
+      text: "Open this site on a computer to try the XP-style desktop version.",
+      dismiss: "Dismiss notification",
+      alertTitle: "Desktop version",
+      copyLink: "Copy Link",
+      linkCopied: "Link copied",
+      ok: "OK",
+    },
     unlock: "Unlock",
     simpleView: "Simple view",
     homeHeading: "Home screen",

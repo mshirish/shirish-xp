@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { phoneApps } from "../src/apps/appData.ts"
+import { homeGaps } from "./homeLayout.ts"
 
 // Runs on the phone device projects only (playwright.config.ts → PHONE_SPECS).
 
@@ -99,6 +100,22 @@ test.describe("home screen", () => {
     expect(box.width).toBe(Math.min(width, 430))
     expect(Math.abs(box.x - (width - box.width) / 2)).toBeLessThanOrEqual(1)
   })
+
+  for (const scrollbar of [false, true]) {
+    test(`the dock and the grid are centred in the column${scrollbar ? ", with a scrollbar" : ""}`, async ({
+      page,
+    }) => {
+      await page.goto("/")
+      // A classic scrollbar narrows the page: centring must follow the column, not the window.
+      if (scrollbar) await page.addStyleTag({ content: "html, html body { overflow-y: scroll !important }" })
+      await unlockWithKeyboard(page)
+      await page.waitForTimeout(400)
+      const gaps = await homeGaps(page)
+      expect(Math.abs(gaps.dock.left - gaps.dock.right), `dock ${JSON.stringify(gaps.dock)}`).toBeLessThanOrEqual(2)
+      expect(Math.abs(gaps.grid.left - gaps.grid.right), `grid ${JSON.stringify(gaps.grid)}`).toBeLessThanOrEqual(2)
+      expect(Math.abs(gaps.shelf.left - gaps.shelf.right), `shelf ${JSON.stringify(gaps.shelf)}`).toBeLessThanOrEqual(1)
+    })
+  }
 })
 
 test.describe("deep links", () => {

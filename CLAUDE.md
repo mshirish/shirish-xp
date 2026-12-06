@@ -26,7 +26,8 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 - **react-rnd** for window drag and resize.
 - No router: **hash deep links** (`#/projects/devpilot`) open windows. Hash routing also means S3 needs no SPA rewrites.
 - Vitest (unit tests for logic, in node), Playwright (e2e; the only UI test layer, no component-test library), oxlint (with `react/exhaustive-deps`), knip (`npx knip`, config in `knip.json`).
-- `sharp` (dev only) for `npm run wallpapers` (`scripts/wallpapers.mjs`, which also generates `src/data/wallpapers.ts`).
+- `sharp` (dev only) for `npm run wallpapers` (`scripts/wallpapers.mjs`, which also generates `src/data/wallpapers.ts`) and `npm run avatar` (`scripts/avatar.mjs`).
+- `qrcode` (dev only, approved 2026-12-05): `vite.config.ts` turns VITE_SITE_URL into the `virtual:site-qr` SVG at build time; no runtime dependency. Its types are in `types/qrcode.d.ts`.
 - react-icons, only for tech and social brand icons referenced from `src/data` (as in the old site's `skills.ts`). OS icons are always our own SVGs.
 - Fonts: UI uses the system stack `Tahoma, Verdana, "Segoe UI", sans-serif` (Tahoma ships on Windows and macOS). Wordmark uses **Libre Franklin 900 italic**, self-hosted via `@fontsource/libre-franklin`. Terminal uses `"Lucida Console", Consolas, "Courier New", monospace`. Project banners use each project's own fonts via `@fontsource` (Fraunces 700, DM Sans 400, Geist 400/600, Inter 400/700; latin only), imported only in `apps/projects/banner/fonts.ts`.
 
@@ -35,7 +36,7 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 ```
 src/
   main.tsx
-  Root.tsx                picks the version (hooks/version.ts): phone on touch screens under 1024px, desktop at ≥ 900px, else PlainSite; ?view= overrides
+  Root.tsx                picks the version (hooks/version.ts), live: phone on touch screens under 1024px, desktop at ≥ 900px, else PlainSite; ?view= overrides
   App.tsx                 the desktop shell (lazy): phase machine boot → login → desktop → shutdown
   os/                     the shell; imports apps only through apps/registry.ts
     boot/ login/ shutdown/
@@ -58,11 +59,11 @@ src/
   phone/                  the phone version, Shirish OS (lazy): shell, nav, ui kit, apps; see docs/phone.md
   store/                  windows.ts, os.ts
   data/                   site, projects, experience, education, certifications, skills, links, resume, wallpapers (generated), glossary; format.ts fills `{placeholders}`
-  assets/                 icons/ (SVG components), wallpaper/, sounds/, projects/, certifications/
+  assets/                 icons/ (SVG components), wallpaper/, avatar/, sounds/, projects/, certifications/
   hooks/                  useHashRoute + hashRoute, useReducedMotion, useViewport, version (which version)
   styles/                 base.css (shared reset), tokens.css + global.css (desktop only)
   boundaries.test.ts      the import rule: phone/ never reaches desktop code, and the reverse
-scripts/                  wallpapers, videos, prerender, check-glossary-links
+scripts/                  wallpapers, avatar, videos, prerender, check-glossary-links
 e2e/                      Playwright tests: desktop, and phone*.spec.ts on four phone devices (WebKit iPhones/iPad, Chromium Pixel); run on npm run build:e2e
 infra/                    planned, not built yet: Terraform (S3, CloudFront, OIDC, contact API)
 services/contact/         planned, not built yet: Lambda handler (Python 3.12) + tests
@@ -122,7 +123,7 @@ State per window: `id, appId, args, x, y, w, h, z, minimized, maximized, restore
 1. **Boot** (~1.5s): black screen, BrandMark + Wordmark centred, marquee progress bar (three blue blocks sliding in a rounded track). Click or any key skips. `prefers-reduced-motion` skips it.
 2. **Login** (every load): Luna login layout from the reference. Left: BrandMark, Wordmark, "To begin, click on Shirish Maharjan to log in". Right: user tile (avatar, name, role). A vertical divider between, dark blue bars top and bottom, footer hint text. Clicking the tile shows "Welcome" for ~600ms, then the desktop.
 3. **Desktop**: wallpaper, icons in a left column (About Me, My Projects, My Resume, My Pictures, Contact Me, Command Prompt, Glossary). Mouse: single click selects, double click opens. Touch or keyboard: Enter or one tap opens. Clicking empty desktop clears the selection.
-4. **Welcome balloon** from the tray, once per session, 2s after the desktop appears: "Welcome to Shirish XP" + a link that opens About Me. Auto-hides after 10s, closable.
+4. **Welcome balloon** from the tray, once per session, 2s after the desktop appears: "Welcome to Shirish XP" + a link that opens About Me. Auto-hides after 10s, closable. Once per **browser session** (sessionStorage via `features/crosspromo/once.ts`, never with `?view=`) it adds "On your phone? This site turns into a completely different OS." with **Scan QR code** (an XP dialog, `taskbar/QrDialog`: the build-time QR code, the site URL, OK; hidden when VITE_SITE_URL is empty) and **Preview here** (`?view=phone` in a new tab). The phone promotes the desktop back (docs/phone.md → Home screen). Copy says "XP-style", never "Windows".
 5. **Start menu**. Header: avatar + name. Left column: pinned (My Projects, Contact Me), separator, recent (About Me, Command Prompt, My Resume), "All Programs ▸" flyout listing every Start menu app (not Image Viewer) plus GitHub, LinkedIn, Email. Right column (light blue): GitHub, LinkedIn, Email, separator, My Pictures, About Me, My Resume, Glossary. Footer: **Log Off** (back to login) and **Shut Down** (shutdown screen: "It is now safe to close this tab." + Restart). Esc or an outside click closes it.
 6. **Deep links**: `#/about`, `#/projects`, `#/projects/<slug>`, `#/resume`, `#/pictures`, `#/contact`, `#/cmd`, `#/glossary`, `#/glossary/<term id>`. A deep link still shows login but skips boot, then opens that window on the desktop. Opening or focusing a window updates the hash; closing the last window clears it.
 
@@ -212,6 +213,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
   - `npm run wallpapers` rotates each photo by its EXIF orientation, strips **all** metadata (EXIF, GPS, camera, XMP, ICC) and reads every output back to prove it, then writes `<id>-1920.webp` (≤ 350KB), `<id>-2560.webp` (≤ 600KB) and `<id>-thumb.webp` (≤ 30KB), all by long edge and never upscaled (a photo too detailed for a budget is shrunk 10% at a time). It deletes outputs no photo produces and generates `src/data/wallpapers.ts` (title, width, height, orientation). Commit only the `.webp` outputs and the generated data; it prints each photo's size and the total.
   - The desktop uses CSS `image-set()` (1920 at 1x, 2560 at 2x), `background-size: cover`, centred, and crossfades 300ms on change (instant under reduced motion).
   - Only the current wallpaper loads (preloaded on the login screen); others load on demand (thumbnails in My Pictures, full size in Image Viewer).
+- **Profile photo:** source `avatar-src/avatar.jpg` (git-ignored, square). `npm run avatar` strips all metadata (read back to prove it) and writes `src/assets/avatar/avatar-{64,128,256,512}.webp` (≤ 40 KB each, imported `?no-inline` so none becomes base64). Use it only through `avatarImage(size)` in `src/data/avatar.ts` (src, srcset, sizes, width, height). Desktop: the login tile (56px) and the Start menu header (48px) inside their white XP frames; PlainSite: 128px round beside the name. `alt=""` wherever the name is beside it, `alt="Shirish Maharjan"` when it stands alone.
   - The choice is saved in localStorage (`shirish-xp:wallpaper`) inside try/catch; an unknown or missing id falls back to the default.
 - Lighthouse (desktop) ≥ 90 for performance and accessibility on the deployed site.
 

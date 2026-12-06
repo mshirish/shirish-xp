@@ -9,6 +9,8 @@
 .dockRow {
   list-style: none;
   margin: 0;
+  /* Lists get a 40px left padding from the browser: without this the dock sat ~20px right of centre. */
+  padding: 0;
   display: grid;
   /* 4 columns on any phone; fewer when there isn't room for a 62px icon each (200% zoom). */
   grid-template-columns: repeat(auto-fill, minmax(max(72px, 25% - 1px), 1fr));

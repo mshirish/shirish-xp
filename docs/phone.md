@@ -20,6 +20,13 @@ Mockups: `docs/reference/phone-*.png` (lock, home, projects, project page, mail)
 
 Desktop and Phone are each `React.lazy`, so a visitor downloads only one shell (this closes code-review D9). Budget: each path ≤ 150 KB gzipped initial JS.
 
+**It stays live** (`useVersion` in `src/hooks/version.ts`). When `(pointer: coarse)` or the viewport size changes (Chrome DevTools device mode, resizing the window, a tablet joining a keyboard), the rule runs again 250 ms after the last change and switches only if the result is another shell: phone ↔ desktop or PlainSite. Desktop ↔ PlainSite is not a switch: `DesktopOrPlain` already follows the width and keeps the desktop session mounted. On a switch:
+- the hash route showing at that moment is carried across (Root puts it back after the old shell unmounts, since the desktop clears the hash as it closes its windows);
+- the new version starts at its own lock or login screen (the phone always restarts its store; the desktop, switched in mid-visit, starts at login with no windows, not at boot), then opens that route after unlocking or logging in;
+- the other shell's chunk loads only then.
+
+`?view=` forces a version and turns switching off.
+
 **Size:** the phone UI is a portrait column, max 430px wide, height 100dvh. On wider screens (tablets, phones held sideways) it's centred on a black background. Nothing rotates or reflows for landscape.
 
 ## Structure
@@ -75,7 +82,8 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
 **Lock screen** (shown on every load, like the desktop login):
 - Status bar: signal bars + "Shirish OS", lock icon, battery.
 - Clock band: live local time, ~78px light, and the date.
-- Lock widget: avatar, "Shirish Maharjan", role from `site.ts`, "Portfolio".
+- Lock widget: the profile photo (`ui/Avatar`, 44px), "Shirish Maharjan", role from `site.ts`, "Portfolio".
+- `ui/Avatar` is the photo from `src/data/avatar.ts` in a rounded square (radius 12% of its size), a 1px dark edge and a gloss over the top half; `alt=""` because the name is always beside it.
 - A small "Simple view" link (→ `?view=plain`).
 - Slide to unlock: drag the knob to the end → unlock; released early → springs back. The text shimmers (static under reduced motion). Keyboard and screen readers get a real "Unlock" button (Enter/Space).
 - Deep links (`#/projects/devpilot`) still show the lock screen, then open that screen after unlocking.
@@ -83,8 +91,9 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
 **Home screen:**
 - The wallpaper (see Photos).
 - Grid, 4 columns: Glossary, Photos, Calculator, GitHub, LinkedIn.
-- Glass dock: Projects, About Me, Résumé, Mail.
+- Glass dock: Projects, About Me, Résumé, Mail. The About Me icon is the profile photo (`AppIcon` with `image`) under the standard radius and gloss; its label stays "About Me".
 - Labels 12px white with a shadow. One page, no page dots.
+- **Desktop promo banner** (`shell/PromoBanner`): ~1.5s after unlocking, once per browser session (sessionStorage, `features/crosspromo/once.ts`; never with `?view=`), a dark glossy notification slides down under the status bar: a small Shirish OS icon, bold "Shirish OS", grey "now", "Open this site on a computer to try the XP-style desktop version." Hides after 6s, on ✕ ("Dismiss notification") or a swipe up. A tap opens an AlertView "Desktop version" with the site URL (VITE_SITE_URL, else this origin), **Copy Link** (clipboard API → "Link copied") and **OK**. `aria-live="polite"`; reduced motion fades it in and hides it at once.
 - The status bar shows the time.
 
 **Navigation:**
@@ -100,8 +109,13 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
   - **List:** nav "Home · Projects · Filter". Filter opens an action sheet: All, Cloud, Backend, Frontend, AI, Hackathon, Cancel. Search bar. One grouped list with rows of mini banner, name, categories (and placing, if any), chevron. Footer: count.
   - **Project page:** back "Projects". The video sits in the banner frame with a play button and its duration. It **does not autoplay on phones** (saves data): tap to play inline, with controls. Then title and subtitle; buttons Live demo (blue) and View code (grey), hidden if there's no link; then the same sections and order as the desktop, as grouped boxes. Tech is a cell of small grey pills. The architecture diagram is in a horizontal scroll box with its caption. Screenshots are a horizontal swipe gallery.
 - **About Me:**
-  - **Header cell:** avatar, name, role.
-  - **Content:** the about paragraphs as grouped boxes; Experience and Education as grouped rows (title, place, dates); Certifications as rows with the badge, opening the credential; Skills as rows.
+  - In the style of a classic settings list. Icons are decorative (`aria-hidden`); the row or heading beside each carries the words.
+  - **Contact card:** the 64px profile photo, the name bold 20px, the role grey; under it three grey GlossyButtons in one row: Mail (opens Mail), LinkedIn (opens the profile in a new tab), Résumé (opens Résumé).
+  - **Paragraphs:** each about paragraph is its own grouped section. Its heading (an `h2`, bold 16px in the group-header style) shows a 29px glossy icon and the paragraph's `title`; the text sits in a white rounded box below, with its term underlines and popovers. Titles and icon ids live in `site.ts` (`about.paragraphs[].title` / `.icon`, shared data); the desktop keeps its own illustrations.
+  - **The section icons** (`src/phone/icons/about/SettingsTile.tsx`, original SVG): 29×29 rounded squares, radius 7, a gloss on the top half, a white glyph, a 1px darker edge. About: cloud, blue #5AA0F0 → #2A6AD4. How I got here: gear, grey #A8ADB5 → #6B7078. Education: graduation cap, purple #A57BE8 → #6E43C2. Hackathons: trophy, gold #F7C948 → #D99A0B. What I'm looking for: briefcase, green #5FCB72 → #2E9A45.
+  - **Experience and Education:** rows with a 29px glossy initials tile (the company's or school's first two initials, brackets ignored; each place gets the next colour of a fixed six-colour palette in order of appearance, so one company's roles share a colour; every colour keeps white text at ≥ 4.5:1), the title bold, the place grey on a second line, the dates right-aligned in grey.
+  - **Certifications:** rows with the badge at 29px (the gold trophy tile when there's no badge image), opening the credential when it has a real URL.
+  - **Skills:** rows with a 29px white glossy tile holding the skill's icon in its own colour; a known glossary term opens its popover.
   - A "Simple view" link at the bottom.
 - **Résumé:** grouped rows for each version (Software Engineer first). Tapping one opens the PDF in a new tab (phones show PDFs natively; no embedding). Each version also has a Download row.
 - **Mail:**
