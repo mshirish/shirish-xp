@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { defineConfig } from "vitest/config"
 import { loadEnv, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
@@ -70,6 +71,52 @@ function siteQr(siteUrl: string): Plugin {
   }
 }
 
+/** The security headers CloudFront sends (infra/modules/static-site/security-headers.json). */
+interface SecurityHeaders {
+  contentSecurityPolicy: Record<string, string>
+  frameOptions: string
+  framedPathPattern: string
+  framedFrameAncestors: string
+  framedFrameOptions: string
+  referrerPolicy: string
+  permissionsPolicy: string
+}
+
+/**
+ * `vite preview` (and so every e2e test) sends the same security headers as CloudFront, so a
+ * change that breaks the Content-Security-Policy fails e2e instead of production. Not in dev:
+ * the dev server injects CSS through <style> tags, which style-src 'self' blocks. HSTS is left
+ * out (it means nothing on http://localhost).
+ */
+function previewSecurityHeaders(): Plugin {
+  const headers = JSON.parse(
+    readFileSync(new URL("./infra/modules/static-site/security-headers.json", import.meta.url), "utf8"),
+  ) as SecurityHeaders
+  const csp = (directives: Record<string, string>) =>
+    Object.entries(directives)
+      .map(([name, value]) => `${name} ${value}`)
+      .join("; ")
+  const framedPrefix = headers.framedPathPattern.replace(/\*$/, "")
+  return {
+    name: "preview-security-headers",
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        // The resume PDFs are framed by the Resume window, so only they may be framed by 'self'.
+        const framed = decodeURI(req.url ?? "").startsWith(framedPrefix)
+        const directives = framed
+          ? { ...headers.contentSecurityPolicy, "frame-ancestors": headers.framedFrameAncestors }
+          : headers.contentSecurityPolicy
+        res.setHeader("Content-Security-Policy", csp(directives))
+        res.setHeader("X-Frame-Options", framed ? headers.framedFrameOptions : headers.frameOptions)
+        res.setHeader("X-Content-Type-Options", "nosniff")
+        res.setHeader("Referrer-Policy", headers.referrerPolicy)
+        res.setHeader("Permissions-Policy", headers.permissionsPolicy)
+        next()
+      })
+    },
+  }
+}
+
 /*
  * `vite build --mode e2e` (npm run build:e2e) is a production build for Playwright: the contact
  * mock is off, as in production, and the contact API is a stand-in address the e2e tests answer.
@@ -86,12 +133,12 @@ export default defineConfig(({ mode }) => {
           "import.meta.env.VITE_SITE_URL": JSON.stringify(E2E_SITE_URL),
         }
       : {},
-    plugins: [react(), siteMeta(siteUrl), siteQr(siteUrl)],
+    plugins: [react(), siteMeta(siteUrl), siteQr(siteUrl), previewSecurityHeaders()],
     css: {
       modules: { localsConvention: "camelCaseOnly" },
     },
     test: {
-      include: ["src/**/*.test.{ts,tsx}"],
+      include: ["src/**/*.test.{ts,tsx}", "infra/**/*.test.ts"],
       environment: "node",
     },
   }

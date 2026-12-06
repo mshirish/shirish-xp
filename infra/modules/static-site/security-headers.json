@@ -1,0 +1,21 @@
+{
+  "contentSecurityPolicy": {
+    "default-src": "'self'",
+    "img-src": "'self' data:",
+    "media-src": "'self'",
+    "font-src": "'self'",
+    "style-src": "'self'",
+    "script-src": "'self'",
+    "connect-src": "'self' https://dev-pilot-blush.vercel.app",
+    "frame-ancestors": "'none'",
+    "base-uri": "'self'",
+    "form-action": "'self'"
+  },
+  "frameOptions": "DENY",
+  "framedPathPattern": "/resume/*",
+  "framedFrameAncestors": "'self'",
+  "framedFrameOptions": "SAMEORIGIN",
+  "referrerPolicy": "strict-origin-when-cross-origin",
+  "permissionsPolicy": "camera=(), microphone=(), geolocation=()",
+  "hstsMaxAgeSeconds": 31536000
+}

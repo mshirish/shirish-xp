@@ -2,3 +2,33 @@ output "budget_name" {
   description = "The monthly cost budget (Billing → Budgets)."
   value       = module.budgets.budget_name
 }
+
+output "site_bucket" {
+  description = "Site bucket; releases go to s3://<bucket>/releases/<sha>/ (GitHub variable SITE_BUCKET)."
+  value       = module.static_site.bucket_name
+}
+
+output "release_kvs_arn" {
+  description = "Release KeyValueStore ARN (GitHub variable KVS_ARN)."
+  value       = module.static_site.key_value_store_arn
+}
+
+output "prod_distribution_id" {
+  description = "CloudFront distribution id, prod."
+  value       = module.static_site.distributions["prod"].id
+}
+
+output "prod_url" {
+  description = "The prod site (GitHub variable PROD_URL)."
+  value       = "https://${module.static_site.distributions["prod"].domain}"
+}
+
+output "staging_distribution_id" {
+  description = "CloudFront distribution id, staging."
+  value       = module.static_site.distributions["staging"].id
+}
+
+output "staging_url" {
+  description = "The staging site (GitHub variable STAGING_URL)."
+  value       = "https://${module.static_site.distributions["staging"].domain}"
+}

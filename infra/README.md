@@ -3,8 +3,8 @@
 Terraform for the portfolio's AWS stack, in `us-east-1`. Built prompt by prompt from
 [`docs/process/infra-prompts.md`](../docs/process/infra-prompts.md); this README grows with it.
 
-> **Status:** Prompt A (foundation). The state bucket (`bootstrap/`) and the cost budget (`envs/prod`) exist as code.
-> `static-site`, `github-oidc` and `contact-api` are placeholders.
+> **Status:** Prompts A and B. The state bucket (`bootstrap/`), the cost budget and the static site (`envs/prod`) exist as code.
+> `github-oidc` and `contact-api` are placeholders.
 
 ## Architecture (target)
 
@@ -38,9 +38,9 @@ flowchart LR
 | Path | What | State |
 |---|---|---|
 | `bootstrap/` | The S3 bucket that holds Terraform state: versioned, SSE-S3, public access blocked, TLS only, old versions expire after 30 days, `prevent_destroy`. | Local (`bootstrap/terraform.tfstate`, git-ignored; keep a backup) |
-| `envs/prod/` | Production. Today: the budgets module. | S3 backend `prod/terraform.tfstate`, `use_lockfile = true` |
+| `envs/prod/` | Production: the budgets and static-site modules. | S3 backend `prod/terraform.tfstate`, `use_lockfile = true` |
 | `modules/budgets/` | Monthly cost budget; emails at $1 actual and $5 forecast. | — |
-| `modules/static-site/` | Site bucket, CloudFront ×2, KeyValueStore, function (Prompt B). | — |
+| `modules/static-site/` | Site bucket, CloudFront ×2 (prod, staging), release KeyValueStore and viewer-request function, security headers. See [its README](modules/static-site/README.md). | — |
 | `modules/github-oidc/` | OIDC provider and the release, plan and apply roles (Prompt C). | — |
 | `modules/contact-api/` | Contact Lambda, HTTP API, SES, alarm (Prompt D). | — |
 
@@ -83,7 +83,10 @@ cp terraform.tfvars.example terraform.tfvars        # git-ignored; set alert_ema
 terraform init -backend-config="bucket=shirish-xp-tfstate-<account id>" -backend-config="profile=shirish-xp"
 terraform plan -out=prod.tfplan
 terraform apply prod.tfplan
+terraform output   # site_bucket, release_kvs_arn, prod_url, staging_url, distribution ids
 ```
+
+Until the first release, both URLs serve the "deploying soon" placeholder.
 
 ## Checks (CI runs these when `infra/**` changes)
 
@@ -95,4 +98,9 @@ tflint --init --config "$PWD/.tflint.hcl" && tflint --recursive --config "$PWD/.
 trivy config --severity HIGH,CRITICAL --exit-code 1 .
 ```
 
-Trivy ignores are inline `#trivy:ignore:<id>` comments, each with the reason on the line above. Today there's one: SSE-S3 instead of a customer-managed KMS key on the state bucket (AWS-0132). A KMS key costs $1/month, the whole budget, for no gain on a single-owner bucket.
+Trivy ignores are inline `#trivy:ignore:<id>` comments, each with the reason on the line above:
+
+- AWS-0132, state and site buckets: SSE-S3 instead of a customer-managed KMS key. A KMS key costs $1/month, the whole budget, for no gain.
+- AWS-0011, distributions: no WAF yet ($5/month and up). Prompt D adds an optional one for the flat-rate plan.
+
+The CloudFront function is generated: after changing `modules/static-site/function/handler.js` or `releaseUri.js`, run `npm run cf-function` (npm test fails until you do).
