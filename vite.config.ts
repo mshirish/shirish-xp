@@ -4,6 +4,7 @@ import { loadEnv, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import QRCode from "qrcode"
 import { releaseUri } from "./infra/modules/static-site/function/releaseUri.js"
+import { buildInfo } from "./scripts/release/env.mjs"
 import { E2E_CONTACT_API, E2E_SITE_URL } from "./e2e/contactApi.ts"
 import { site } from "./src/data/site.ts"
 
@@ -178,28 +179,24 @@ export default defineConfig(({ mode }) => {
   const e2e = mode === "e2e"
   const env = loadEnv(mode, process.cwd(), "VITE_")
   const siteUrl = e2e ? E2E_SITE_URL : (env.VITE_SITE_URL ?? "").replace(/\/+$/, "")
-  const sha = env.VITE_BUILD_SHA || undefined
-  if (sha && !/^[0-9a-f]{7,40}$/.test(sha)) throw new Error(`VITE_BUILD_SHA must be a git sha, got "${sha}"`)
+  // A release (VITE_BUILD_SHA set) gets base /releases/<sha>/ and must have a date and the contact API.
+  const build = buildInfo(env)
   return {
-    base: sha ? `/releases/${sha}/` : "/",
+    base: build.base,
+    // No SPA fallback: the site routes by #hash, and like CloudFront a missing file is a real 404.
+    appType: "mpa",
     define: e2e
       ? {
           "import.meta.env.VITE_CONTACT_API_URL": JSON.stringify(E2E_CONTACT_API),
           "import.meta.env.VITE_SITE_URL": JSON.stringify(E2E_SITE_URL),
         }
       : {},
-    plugins: [
-      react(),
-      siteMeta(siteUrl),
-      siteQr(siteUrl),
-      previewLikeCloudFront(),
-      versionFile({ sha, date: env.VITE_BUILD_DATE || undefined }),
-    ],
+    plugins: [react(), siteMeta(siteUrl), siteQr(siteUrl), previewLikeCloudFront(), versionFile(build)],
     css: {
       modules: { localsConvention: "camelCaseOnly" },
     },
     test: {
-      include: ["src/**/*.test.{ts,tsx}", "infra/**/*.test.ts"],
+      include: ["src/**/*.test.{ts,tsx}", "infra/**/*.test.ts", "scripts/**/*.test.ts"],
       environment: "node",
     },
   }

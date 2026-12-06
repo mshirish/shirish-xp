@@ -3,8 +3,8 @@
 Terraform for the portfolio's AWS stack, in `us-east-1`. Built prompt by prompt from
 [`docs/process/infra-prompts.md`](../docs/process/infra-prompts.md); this README grows with it.
 
-> **Status:** Prompts A, B and C (checkpoint 1). The state bucket (`bootstrap/`), the cost budget, the static site and
-> GitHub's OIDC roles (`envs/prod`) exist as code. The workflows (Prompt C, checkpoint 2) and `contact-api` are next.
+> **Status:** Prompts A, B and C. The state bucket (`bootstrap/`), the cost budget, the static site and GitHub's OIDC
+> roles (`envs/prod`) exist as code, with the release, rollback and infra workflows. `contact-api` (Prompt D) is next.
 
 ## Architecture (target)
 
@@ -88,7 +88,7 @@ terraform output   # site_bucket, release_kvs_arn, prod_url, staging_url, distri
 
 Until the first release, both URLs serve the "deploying soon" placeholder.
 
-## Checks (CI runs these when `infra/**` changes)
+## Checks (infra.yml runs these when `infra/**` changes)
 
 ```sh
 cd infra
@@ -105,3 +105,77 @@ Trivy ignores are inline `#trivy:ignore:<id>` comments, each with the reason on 
 - AWS-0057, IAM wildcards: the boundary (a ceiling, narrowed by its denies), the plan role (read actions without resource-level scoping), the apply role (Terraform's write actions; capped by the boundary).
 
 The CloudFront function is generated: after changing `modules/static-site/function/handler.js` or `releaseUri.js`, run `npm run cf-function` (npm test fails until you do).
+
+## Release pipeline
+
+```mermaid
+flowchart TD
+  push([push to main]) --> ci["CI (ci.yml)<br/>lint · format · types · unit · build · bundle size<br/>npm audit · e2e (incl. release-base build) · Lighthouse ≥ 90"]
+  ci -- green --> build["build<br/>VITE_BUILD_SHA=&lt;sha&gt; → base /releases/&lt;sha&gt;/<br/>artifact: site"]
+  build --> stg["staging (environment staging)<br/>upload releases/&lt;sha&gt;/ once · KVS staging=&lt;sha&gt;<br/>wait for /version.json · smoke"]
+  stg --> approve{{"your approval<br/>(environment production)"}}
+  approve --> prod["production<br/>record prod · KVS prod=&lt;sha&gt; · wait · smoke"]
+  prod -- smoke fails --> back["KVS prod=previous · fail · open issue"]
+  prod -- passes --> done["prod-previous=old · release note (GitHub release prod-&lt;short&gt;)<br/>prune to last 10 + pointed-at"]
+
+  pr([pull request touching infra/]) --> checks["Infra checks<br/>fmt · validate · tflint · trivy"] --> plan["Terraform plan<br/>(plan role, -lock=false) → one PR comment"]
+  main([push to main touching infra/]) --> checks2[Infra checks] --> plan2["Terraform plan → artifact"] -- changes --> apply{{"your approval<br/>(environment infrastructure)"}} --> applied["Terraform apply of that plan<br/>(apply role)"]
+```
+
+- **Build once, deploy many.** The artifact built for the commit is what staging and prod serve. Prod gets no rebuild, just a pointer move.
+- **Zero downtime.** A release is one `PutKey` in the KeyValueStore. Every release keeps its own paths, so the edge never mixes releases and nothing is invalidated. Tabs opened on the old release keep loading their own chunks.
+- **Two releases never overlap** (concurrency group `release`, shared with Rollback).
+- **Smoke suite** (`npm run smoke`, `smoke/`, `BASE_URL=<url>`):
+  - `/version.json` is the expected sha;
+  - the security headers are present;
+  - a missing file is a 404;
+  - login and My Projects open with no CSP violation.
+- **Infra and app ship separately.** If one commit changes both, the release may run before the apply. Land infra changes the app depends on first.
+
+## GitHub settings
+
+**Environments** (Settings → Environments):
+
+| Environment | Protection | Used by |
+|---|---|---|
+| `staging` | none | release.yml `staging` (release role) |
+| `production` | required reviewer: you | release.yml `production`, rollback.yml (release role) |
+| `infrastructure` | required reviewer: you; deployment branches: `main` only | infra.yml `apply` (apply role) |
+
+**Repository variables** (Settings → Secrets and variables → Actions → Variables). None of them are secret, and there are no secrets at all:
+
+| Variable | Value (from `terraform output` in `envs/prod`) |
+|---|---|
+| `AWS_REGION` | `us-east-1` |
+| `RELEASE_ROLE_ARN` | `release_role_arn` |
+| `PLAN_ROLE_ARN` | `plan_role_arn` |
+| `APPLY_ROLE_ARN` | `apply_role_arn` |
+| `SITE_BUCKET` | `site_bucket` |
+| `KVS_ARN` | `release_kvs_arn` |
+| `STAGING_URL` | `staging_url` (no trailing slash) |
+| `PROD_URL` | `prod_url` (no trailing slash); also the site URL baked into the build (QR code, canonical) |
+| `CONTACT_FUNCTION` | `shirish-xp-contact` (used from Prompt D) |
+| `STATE_BUCKET` | the bootstrap bucket, e.g. `shirish-xp-tfstate-<account id>` |
+| `ALERT_EMAILS` | JSON list for Terraform, e.g. `["mshirish2002@gmail.com"]` |
+
+**Branch protection for `main`.** Require a pull request, and these status checks: `check`, `lighthouse` (CI), `Infra checks`, `Terraform plan` (Infra). Infra jobs that skip because `infra/` didn't change count as passed.
+
+## Roles
+
+Summary; reasons in [modules/github-oidc/README.md](modules/github-oidc/README.md).
+
+- **release** (`staging`, `production` environments): upload and prune `releases/*`, move the KeyValueStore pointers, release the contact Lambda's alias. Nothing else.
+- **plan** (pull requests, main): read-only, plus reading the state.
+- **apply** (`infrastructure` environment): what Terraform manages, capped by the `shirish-xp-boundary` permission boundary. IAM writes only on `shirish-xp-*` roles and policies, which must keep the boundary. The state bucket's policy is off limits.
+
+## Rolling back
+
+- **Actions → Rollback → Run workflow**, sha `previous` (the default) or a full commit sha that's still in `releases/` (the last 10 are kept). It needs your approval (environment `production`). Then it points prod at that release, records the one it left as `prod-previous`, waits and runs the smoke test. Running `previous` again rolls forward.
+- **Automatic:** a release whose prod smoke test fails points prod back at once and opens an issue with the logs link.
+- **By hand, without GitHub** (admin session):
+
+  ```sh
+  export KVS_ARN=$(terraform -chdir=infra/envs/prod output -raw release_kvs_arn)
+  bash scripts/release/pointer.sh get prod-previous
+  bash scripts/release/pointer.sh set prod <sha>
+  ```

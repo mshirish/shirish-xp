@@ -62,3 +62,6 @@ public/resume/*.pdf
 .claude/settings.local.json
 .codex/
 AGENTS.md
+
+# Lighthouse CI reports
+.lighthouseci/

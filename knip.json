@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": ["src/plain/prerender.tsx", "scripts/*.mjs", "public/no-flash.js"],
+  "ignore": ["infra/modules/static-site/function/handler.js", "infra/modules/static-site/function/viewer-request.js"],
   "ignoreBinaries": ["ffmpeg", "ffprobe"]
 }

@@ -1,0 +1,221 @@
+name: Release
+
+# Ships main after CI passes on it (infra/README.md → Release pipeline):
+#   build    → the site, once, for this commit (artifact)
+#   staging  → upload to releases/<sha>/ (once, immutable), point "staging" at it, wait, smoke test
+#   production (your approval) → point "prod" at it, wait, smoke test; on failure point "prod"
+#              back, fail and open an issue; on success write the release note and prune.
+# A release is a pointer move in the CloudFront KeyValueStore: atomic, no invalidation.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# Two releases (or a release and a rollback) never overlap; later ones wait.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SHA: ${{ github.event.workflow_run.head_sha }}
+  SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+  KVS_ARN: ${{ vars.KVS_ARN }}
+
+jobs:
+  build:
+    # Only a green CI run for a push to main (not a manual or PR run).
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # VITE_BUILD_SHA makes the base /releases/<sha>/ and fills /version.json and `ver`;
+      # the build fails without the contact API (scripts/release/env.mjs).
+      - name: Build the release
+        env:
+          VITE_BUILD_SHA: ${{ env.SHA }}
+          VITE_CONTACT_API_URL: /api/contact
+          VITE_SITE_URL: ${{ vars.PROD_URL }}
+        run: VITE_BUILD_DATE="$(date -u +%F)" npm run build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          retention-days: 30
+
+  staging:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.RELEASE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload releases/${{ env.SHA }}
+        run: bash scripts/release/upload.sh dist "$SHA"
+
+      - name: Point staging at it
+        run: bash scripts/release/pointer.sh set staging "$SHA"
+
+      - name: Wait for staging to serve it
+        run: bash scripts/release/wait-for-release.sh "${{ vars.STAGING_URL }}" "$SHA"
+
+      - name: Smoke test staging
+        env:
+          BASE_URL: ${{ vars.STAGING_URL }}
+          EXPECTED_SHA: ${{ env.SHA }}
+        run: npm run smoke
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: smoke-staging
+          path: test-results/
+          retention-days: 7
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PROD_URL }}
+    permissions:
+      contents: write # the GitHub release (release note)
+      id-token: write
+      issues: write # the failure issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0 # the release note's git log
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.RELEASE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Record what prod serves now
+        id: current
+        run: echo "previous=$(bash scripts/release/pointer.sh get prod)" >> "$GITHUB_OUTPUT"
+
+      - name: Point prod at it
+        id: switch
+        run: |
+          bash scripts/release/pointer.sh set prod "$SHA"
+          bash scripts/release/wait-for-release.sh "${{ vars.PROD_URL }}" "$SHA"
+
+      - name: Smoke test prod
+        env:
+          BASE_URL: ${{ vars.PROD_URL }}
+          EXPECTED_SHA: ${{ env.SHA }}
+        run: npm run smoke
+
+      # --- on failure: put prod back, fail, tell me --------------------------------------------
+      - name: Roll prod back
+        if: failure() && steps.switch.outcome != 'skipped' && steps.current.outputs.previous != '' && steps.current.outputs.previous != env.SHA
+        env:
+          PREVIOUS: ${{ steps.current.outputs.previous }}
+        run: |
+          bash scripts/release/pointer.sh set prod "$PREVIOUS"
+          # The placeholder has no version.json; anything else must be serving again.
+          if [ "$PREVIOUS" != "placeholder" ]; then
+            bash scripts/release/wait-for-release.sh "${{ vars.PROD_URL }}" "$PREVIOUS"
+          fi
+
+      - name: Open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ steps.current.outputs.previous }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Production release ${SHA::7} failed; prod rolled back to ${PREVIOUS::7}" \
+            --body "The production smoke test (or the pointer switch) failed for \`$SHA\`, so prod was pointed back at \`${PREVIOUS:-nothing}\`.
+
+          Logs: $RUN_URL
+
+          Staging still serves \`$SHA\`. Fix forward with a new commit, or roll back by hand with the Rollback workflow."
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: smoke-production
+          path: test-results/
+          retention-days: 7
+
+      # --- on success: remember the rollback target, write the release note, prune --------------
+      - name: Remember the previous release for rollback
+        if: steps.current.outputs.previous != '' && steps.current.outputs.previous != env.SHA
+        run: bash scripts/release/pointer.sh set prod-previous "${{ steps.current.outputs.previous }}"
+
+      - name: Release note
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ steps.current.outputs.previous }}
+        run: |
+          short="${SHA::7}"
+          {
+            echo "Live on ${{ vars.PROD_URL }} since $(date -u '+%Y-%m-%d %H:%M UTC')."
+            echo
+            if git cat-file -e "${PREVIOUS}^{commit}" 2>/dev/null; then
+              echo "Changes since ${PREVIOUS::7}:"
+              echo
+              git log --no-merges --format='- %s (%h)' "$PREVIOUS..$SHA"
+            else
+              echo "First release."
+            fi
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+          gh release create "prod-$short" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "Production $(date -u +%F) ($short)" --notes-file notes.md
+
+      - name: Prune old releases
+        run: bash scripts/release/prune.sh
