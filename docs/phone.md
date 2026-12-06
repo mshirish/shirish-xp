@@ -93,6 +93,7 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
 - Grid, 4 columns: Glossary, Photos, Calculator, GitHub, LinkedIn.
 - Glass dock: Projects, About Me, Résumé, Mail. The About Me icon is the profile photo (`AppIcon` with `image`) under the standard radius and gloss; its label stays "About Me".
 - Labels 12px white with a shadow. One page, no page dots.
+- **Desktop promo banner** (`shell/PromoBanner`): ~1.5s after unlocking, once per browser session (sessionStorage, `features/crosspromo/once.ts`; never with `?view=`), a dark glossy notification slides down under the status bar: a small Shirish OS icon, bold "Shirish OS", grey "now", "Open this site on a computer to try the XP-style desktop version." Hides after 6s, on ✕ ("Dismiss notification") or a swipe up. A tap opens an AlertView "Desktop version" with the site URL (VITE_SITE_URL, else this origin), **Copy Link** (clipboard API → "Link copied") and **OK**. `aria-live="polite"`; reduced motion fades it in and hides it at once.
 - The status bar shows the time.
 
 **Navigation:**

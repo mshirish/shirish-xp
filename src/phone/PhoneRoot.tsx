@@ -8,6 +8,7 @@ import styles from "./PhoneRoot.module.css"
 import { formatTime } from "./shell/clock"
 import { HomeScreen } from "./shell/HomeScreen"
 import { LockScreen } from "./shell/LockScreen"
+import { PromoBanner } from "./shell/PromoBanner"
 import { useNow } from "./shell/useNow"
 import { Wallpaper } from "./shell/Wallpaper"
 import { usePhoneStore, type Origin } from "./store/phone"
@@ -89,6 +90,8 @@ export default function PhoneRoot() {
               </>
             )}
           </div>
+          {/* Promotes the desktop version once per session, ~1.5s after unlocking. */}
+          {!locked && <PromoBanner />}
         </DeviceContext.Provider>
       </main>
     </div>

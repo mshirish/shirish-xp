@@ -4,6 +4,8 @@ import styles from "./Dialog.module.css"
 import { useModalDialog } from "./useModalDialog"
 
 interface AlertButton {
+  /** A stable key when the label changes ("Copy Link" → "Link copied"), so focus stays on it. */
+  id?: string
   label: string
   onPress: () => void
   /** The bolder, default button. */
@@ -45,7 +47,7 @@ export function AlertView({ title, message, buttons, onClose }: AlertViewProps) 
         <div className={cx(styles.alertButtons, buttons.length > 2 && styles.stacked)}>
           {buttons.map((button) => (
             <button
-              key={button.label}
+              key={button.id ?? button.label}
               type="button"
               className={cx(styles.alertButton, button.primary && styles.primary)}
               onClick={button.onPress}

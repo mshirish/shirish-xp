@@ -6,6 +6,9 @@ import type { Page } from "@playwright/test"
  */
 export const E2E_CONTACT_API = "https://contact-api.e2e.invalid/send"
 
+/** The site URL in the e2e build (VITE_SITE_URL), so the QR code and share links exist. */
+export const E2E_SITE_URL = "https://shirish-xp.e2e.invalid"
+
 /**
  * Answers the contact API with `status` after a short delay (so "Sending…" is visible) and
  * returns what it received: the number of requests and their JSON bodies.

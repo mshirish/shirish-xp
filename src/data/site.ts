@@ -24,6 +24,18 @@ export const site = {
     body: "This portfolio works like a desktop: double-click an icon or open the Start menu.",
     linkPrefix: "Get started:",
     linkLabel: "About Me",
+    /** Cross-promotion of the phone version, once per browser session. */
+    phone: {
+      text: "On your phone? This site turns into a completely different OS.",
+      scanQr: "Scan QR code",
+      preview: "Preview here",
+    },
+  },
+  /** The "Scan QR code" dialog from the balloon. */
+  qrDialog: {
+    title: "Try it on your phone",
+    qrLabel: "QR code for {url}",
+    ok: "OK",
   },
   /** About Me window. */
   about: {
@@ -390,6 +402,16 @@ export const site = {
     /** Small tag on the lock screen widget. */
     widgetTag: "Portfolio",
     slideToUnlock: "slide to unlock",
+    /** Cross-promotion of the desktop version: a banner on the home screen, once per session. */
+    promo: {
+      time: "now",
+      text: "Open this site on a computer to try the XP-style desktop version.",
+      dismiss: "Dismiss notification",
+      alertTitle: "Desktop version",
+      copyLink: "Copy Link",
+      linkCopied: "Link copied",
+      ok: "OK",
+    },
     unlock: "Unlock",
     simpleView: "Simple view",
     homeHeading: "Home screen",

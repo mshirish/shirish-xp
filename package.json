@@ -42,6 +42,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.95.0",
     "prettier": "3.10.2",
+    "qrcode": "^1.5.4",
     "sharp": "^0.35.6",
     "typescript": "~6.0.2",
     "vite": "^8.4.0",

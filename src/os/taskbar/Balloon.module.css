@@ -69,6 +69,19 @@
   margin-top: 6px;
 }
 
+/* The phone cross-promotion under "Get started", set off by a thin rule. */
+.balloon .promo {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #e3dca8;
+}
+
+.promoLinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
 .link {
   color: var(--link);
   text-decoration: underline;
