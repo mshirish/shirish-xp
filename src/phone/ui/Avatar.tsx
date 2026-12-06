@@ -1,19 +1,15 @@
 import type { CSSProperties } from "react"
-import { site } from "../../data/site"
+import { avatarImage } from "../../data/avatar"
 import styles from "./Avatar.module.css"
 
-const initials = site.name
-  .split(/\s+/)
-  .map((word) => word[0])
-  .join("")
-  .slice(0, 2)
-  .toUpperCase()
-
-/** Shirish's initials on a glossy blue tile, until a photo lands. Decorative. */
+/**
+ * Shirish's photo in a rounded square (radius 12%), with a 1px dark edge and a gloss over the
+ * top half. Decorative (alt=""): everywhere it appears, his name is right beside it.
+ */
 export function Avatar({ size = 44 }: { size?: number }) {
   return (
-    <span className={styles.avatar} style={{ "--ph-avatar": `${size}px` } as CSSProperties} aria-hidden="true">
-      {initials}
+    <span className={styles.avatar} style={{ "--ph-avatar": `${size}px` } as CSSProperties}>
+      <img {...avatarImage(size)} alt="" className={styles.photo} />
     </span>
   )
 }

@@ -18,6 +18,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "wallpapers": "node scripts/wallpapers.mjs",
+    "avatar": "node scripts/avatar.mjs",
     "videos": "node scripts/videos.mjs",
     "check:links": "node scripts/check-glossary-links.mjs"
   },

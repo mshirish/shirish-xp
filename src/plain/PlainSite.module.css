@@ -81,6 +81,21 @@
   margin-bottom: 16px;
 }
 
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+}
+
+.photo {
+  flex: none;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .name {
   font-size: 2rem;
   line-height: 1.2;

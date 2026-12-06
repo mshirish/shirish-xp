@@ -82,7 +82,8 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
 **Lock screen** (shown on every load, like the desktop login):
 - Status bar: signal bars + "Shirish OS", lock icon, battery.
 - Clock band: live local time, ~78px light, and the date.
-- Lock widget: avatar, "Shirish Maharjan", role from `site.ts`, "Portfolio".
+- Lock widget: the profile photo (`ui/Avatar`, 44px), "Shirish Maharjan", role from `site.ts`, "Portfolio".
+- `ui/Avatar` is the photo from `src/data/avatar.ts` in a rounded square (radius 12% of its size), a 1px dark edge and a gloss over the top half; `alt=""` because the name is always beside it.
 - A small "Simple view" link (→ `?view=plain`).
 - Slide to unlock: drag the knob to the end → unlock; released early → springs back. The text shimmers (static under reduced motion). Keyboard and screen readers get a real "Unlock" button (Enter/Space).
 - Deep links (`#/projects/devpilot`) still show the lock screen, then open that screen after unlocking.
@@ -90,7 +91,7 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
 **Home screen:**
 - The wallpaper (see Photos).
 - Grid, 4 columns: Glossary, Photos, Calculator, GitHub, LinkedIn.
-- Glass dock: Projects, About Me, Résumé, Mail.
+- Glass dock: Projects, About Me, Résumé, Mail. The About Me icon is the profile photo (`AppIcon` with `image`) under the standard radius and gloss; its label stays "About Me".
 - Labels 12px white with a shadow. One page, no page dots.
 - The status bar shows the time.
 
@@ -108,7 +109,7 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
   - **Project page:** back "Projects". The video sits in the banner frame with a play button and its duration. It **does not autoplay on phones** (saves data): tap to play inline, with controls. Then title and subtitle; buttons Live demo (blue) and View code (grey), hidden if there's no link; then the same sections and order as the desktop, as grouped boxes. Tech is a cell of small grey pills. The architecture diagram is in a horizontal scroll box with its caption. Screenshots are a horizontal swipe gallery.
 - **About Me:**
   - In the style of a classic settings list. Icons are decorative (`aria-hidden`); the row or heading beside each carries the words.
-  - **Contact card:** a 64px glossy avatar tile (rounded 12px, border, gloss), the name bold 20px, the role grey; under it three grey GlossyButtons in one row: Mail (opens Mail), LinkedIn (opens the profile in a new tab), Résumé (opens Résumé).
+  - **Contact card:** the 64px profile photo, the name bold 20px, the role grey; under it three grey GlossyButtons in one row: Mail (opens Mail), LinkedIn (opens the profile in a new tab), Résumé (opens Résumé).
   - **Paragraphs:** each about paragraph is its own grouped section. Its heading (an `h2`, bold 16px in the group-header style) shows a 29px glossy icon and the paragraph's `title`; the text sits in a white rounded box below, with its term underlines and popovers. Titles and icon ids live in `site.ts` (`about.paragraphs[].title` / `.icon`, shared data); the desktop keeps its own illustrations.
   - **The section icons** (`src/phone/icons/about/SettingsTile.tsx`, original SVG): 29×29 rounded squares, radius 7, a gloss on the top half, a white glyph, a 1px darker edge. About: cloud, blue #5AA0F0 → #2A6AD4. How I got here: gear, grey #A8ADB5 → #6B7078. Education: graduation cap, purple #A57BE8 → #6E43C2. Hackathons: trophy, gold #F7C948 → #D99A0B. What I'm looking for: briefcase, green #5FCB72 → #2E9A45.
   - **Experience and Education:** rows with a 29px glossy initials tile (the company's or school's first two initials, brackets ignored; each place gets the next colour of a fixed six-colour palette in order of appearance, so one company's roles share a colour; every colour keeps white text at ≥ 4.5:1), the title bold, the place grey on a second line, the dates right-aligned in grey.

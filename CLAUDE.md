@@ -26,7 +26,7 @@ Reference screenshots of the experience we are matching live in `docs/reference/
 - **react-rnd** for window drag and resize.
 - No router: **hash deep links** (`#/projects/devpilot`) open windows. Hash routing also means S3 needs no SPA rewrites.
 - Vitest (unit tests for logic, in node), Playwright (e2e; the only UI test layer, no component-test library), oxlint (with `react/exhaustive-deps`), knip (`npx knip`, config in `knip.json`).
-- `sharp` (dev only) for `npm run wallpapers` (`scripts/wallpapers.mjs`, which also generates `src/data/wallpapers.ts`).
+- `sharp` (dev only) for `npm run wallpapers` (`scripts/wallpapers.mjs`, which also generates `src/data/wallpapers.ts`) and `npm run avatar` (`scripts/avatar.mjs`).
 - react-icons, only for tech and social brand icons referenced from `src/data` (as in the old site's `skills.ts`). OS icons are always our own SVGs.
 - Fonts: UI uses the system stack `Tahoma, Verdana, "Segoe UI", sans-serif` (Tahoma ships on Windows and macOS). Wordmark uses **Libre Franklin 900 italic**, self-hosted via `@fontsource/libre-franklin`. Terminal uses `"Lucida Console", Consolas, "Courier New", monospace`. Project banners use each project's own fonts via `@fontsource` (Fraunces 700, DM Sans 400, Geist 400/600, Inter 400/700; latin only), imported only in `apps/projects/banner/fonts.ts`.
 
@@ -58,11 +58,11 @@ src/
   phone/                  the phone version, Shirish OS (lazy): shell, nav, ui kit, apps; see docs/phone.md
   store/                  windows.ts, os.ts
   data/                   site, projects, experience, education, certifications, skills, links, resume, wallpapers (generated), glossary; format.ts fills `{placeholders}`
-  assets/                 icons/ (SVG components), wallpaper/, sounds/, projects/, certifications/
+  assets/                 icons/ (SVG components), wallpaper/, avatar/, sounds/, projects/, certifications/
   hooks/                  useHashRoute + hashRoute, useReducedMotion, useViewport, version (which version)
   styles/                 base.css (shared reset), tokens.css + global.css (desktop only)
   boundaries.test.ts      the import rule: phone/ never reaches desktop code, and the reverse
-scripts/                  wallpapers, videos, prerender, check-glossary-links
+scripts/                  wallpapers, avatar, videos, prerender, check-glossary-links
 e2e/                      Playwright tests: desktop, and phone*.spec.ts on four phone devices (WebKit iPhones/iPad, Chromium Pixel); run on npm run build:e2e
 infra/                    planned, not built yet: Terraform (S3, CloudFront, OIDC, contact API)
 services/contact/         planned, not built yet: Lambda handler (Python 3.12) + tests
@@ -212,6 +212,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
   - `npm run wallpapers` rotates each photo by its EXIF orientation, strips **all** metadata (EXIF, GPS, camera, XMP, ICC) and reads every output back to prove it, then writes `<id>-1920.webp` (≤ 350KB), `<id>-2560.webp` (≤ 600KB) and `<id>-thumb.webp` (≤ 30KB), all by long edge and never upscaled (a photo too detailed for a budget is shrunk 10% at a time). It deletes outputs no photo produces and generates `src/data/wallpapers.ts` (title, width, height, orientation). Commit only the `.webp` outputs and the generated data; it prints each photo's size and the total.
   - The desktop uses CSS `image-set()` (1920 at 1x, 2560 at 2x), `background-size: cover`, centred, and crossfades 300ms on change (instant under reduced motion).
   - Only the current wallpaper loads (preloaded on the login screen); others load on demand (thumbnails in My Pictures, full size in Image Viewer).
+- **Profile photo:** source `avatar-src/avatar.jpg` (git-ignored, square). `npm run avatar` strips all metadata (read back to prove it) and writes `src/assets/avatar/avatar-{64,128,256,512}.webp` (≤ 40 KB each, imported `?no-inline` so none becomes base64). Use it only through `avatarImage(size)` in `src/data/avatar.ts` (src, srcset, sizes, width, height). Desktop: the login tile (56px) and the Start menu header (48px) inside their white XP frames; PlainSite: 128px round beside the name. `alt=""` wherever the name is beside it, `alt="Shirish Maharjan"` when it stands alone.
   - The choice is saved in localStorage (`shirish-xp:wallpaper`) inside try/catch; an unknown or missing id falls back to the default.
 - Lighthouse (desktop) ≥ 90 for performance and accessibility on the deployed site.
 

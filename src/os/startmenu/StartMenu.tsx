@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react"
 import { apps, appsById, type AnyAppDef, type AppId } from "../../apps/registry"
 import { ArrowIcon } from "../../assets/icons/ArrowIcon"
-import { AvatarPlaceholder } from "../../assets/icons/AvatarPlaceholder"
 import { LogOffIcon } from "../../assets/icons/LogOffIcon"
 import { ShutDownIcon } from "../../assets/icons/ShutDownIcon"
+import { avatarImage } from "../../data/avatar"
 import { links } from "../../data/links"
 import { Link } from "../links/ExternalLink"
 import { site } from "../../data/site"
@@ -138,7 +138,7 @@ export function StartMenu({ onClose, startButtonRef }: StartMenuProps) {
     <div ref={menuRef} className={styles.menu} role="menu" aria-label="Start menu" onKeyDown={onKeyDown}>
       <header className={styles.header}>
         <span className={styles.avatar}>
-          <AvatarPlaceholder size={48} />
+          <img {...avatarImage(48)} alt="" className={styles.photo} />
         </span>
         <span className={styles.userName}>{site.name}</span>
       </header>

@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { ProjectBanner } from "../apps/projects/banner/ProjectBanner"
 import { resumeUrl } from "../features/resume/resumeFile"
+import { avatarImage } from "../data/avatar"
 import { certifications } from "../data/certifications"
 import { format } from "../data/format"
 import { glossary } from "../data/glossary"
@@ -80,8 +81,13 @@ export function PlainSite() {
 
       <header className={styles.hero}>
         <BrandMark size={56} className={styles.mark} />
-        <h1 className={styles.name}>{site.name}</h1>
-        <p className={styles.role}>{site.role}</p>
+        <div className={styles.identity}>
+          <img {...avatarImage(128)} alt="" className={styles.photo} />
+          <div>
+            <h1 className={styles.name}>{site.name}</h1>
+            <p className={styles.role}>{site.role}</p>
+          </div>
+        </div>
         <p className={styles.meta}>
           {site.location} · {site.status}
         </p>

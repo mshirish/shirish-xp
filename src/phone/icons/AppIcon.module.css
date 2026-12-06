@@ -12,11 +12,27 @@
     inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
-.glyph {
+.glyph,
+.photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+/* The 1px dark edge, drawn above a photo too (an inset shadow on the tile would sit under it). */
+.icon:has(> .photo)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
 }
 
 /* The gloss: a soft highlight over the top half with a curved lower edge. */
