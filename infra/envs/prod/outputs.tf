@@ -18,8 +18,23 @@ output "prod_distribution_id" {
   value       = module.static_site.distributions["prod"].id
 }
 
+output "name_servers" {
+  description = "The hosted zone's nameservers: set these four at the registrar."
+  value       = module.domain.name_servers
+}
+
 output "prod_url" {
   description = "The prod site (GitHub variable PROD_URL)."
+  value       = "https://${local.domain}"
+}
+
+output "www_url" {
+  description = "Redirects to prod with a 301 (GitHub variable WWW_URL, checked by the prod smoke test)."
+  value       = "https://www.${local.domain}"
+}
+
+output "prod_cloudfront_url" {
+  description = "The prod distribution's own domain (still works; useful before DNS switches)."
   value       = "https://${module.static_site.distributions["prod"].domain}"
 }
 
@@ -30,7 +45,7 @@ output "staging_distribution_id" {
 
 output "staging_url" {
   description = "The staging site (GitHub variable STAGING_URL)."
-  value       = "https://${module.static_site.distributions["staging"].domain}"
+  value       = "https://staging.${local.domain}"
 }
 
 output "release_role_arn" {

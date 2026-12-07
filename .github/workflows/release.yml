@@ -159,6 +159,7 @@ jobs:
       - name: Smoke test prod
         env:
           BASE_URL: ${{ vars.PROD_URL }}
+          WWW_URL: ${{ vars.WWW_URL }}
           EXPECTED_SHA: ${{ env.SHA }}
         run: npm run smoke
 

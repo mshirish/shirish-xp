@@ -117,13 +117,14 @@ resource "aws_cloudfront_response_headers_policy" "framed" {
 # API, meant for CloudFront's flat-rate Free plan, where WAF is included.
 # Why no access logs (AWS-0010, MEDIUM): standard logging needs a log bucket and costs per line;
 # CloudFront's free metrics are enough for a portfolio.
-# Why the default certificate: the site runs on the *.cloudfront.net domain until a custom
-# domain lands (then: an ACM certificate and minimum_protocol_version TLSv1.2_2021).
+# With custom_domain, each stage answers on its own names with the ACM certificate (TLS 1.2+);
+# without, on its *.cloudfront.net domain only. The cloudfront.net domains keep working either way.
 #trivy:ignore:AWS-0011
 resource "aws_cloudfront_distribution" "site" {
   for_each = var.stages
 
   comment         = "${var.name} ${each.key}"
+  aliases         = try(var.custom_domain.aliases[each.key], [])
   enabled         = true
   is_ipv6_enabled = true
   http_version    = "http2and3"
@@ -181,6 +182,36 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = var.custom_domain == null
+    acm_certificate_arn            = try(var.custom_domain.certificate_arn, null)
+    ssl_support_method             = var.custom_domain == null ? null : "sni-only"
+    minimum_protocol_version       = var.custom_domain == null ? "TLSv1" : "TLSv1.2_2021"
+  }
+}
+
+# The stages' names in the hosted zone: A and AAAA aliases to their distribution.
+locals {
+  alias_records = var.custom_domain == null ? {} : merge([
+    for stage, names in var.custom_domain.aliases : {
+      for pair in setproduct(names, ["A", "AAAA"]) : "${pair[0]} ${pair[1]}" => {
+        stage = stage
+        name  = pair[0]
+        type  = pair[1]
+      }
+    }
+  ]...)
+}
+
+resource "aws_route53_record" "alias" {
+  for_each = local.alias_records
+
+  zone_id = var.custom_domain.zone_id
+  name    = each.value.name
+  type    = each.value.type
+
+  alias {
+    name                   = aws_cloudfront_distribution.site[each.value.stage].domain_name
+    zone_id                = aws_cloudfront_distribution.site[each.value.stage].hosted_zone_id
+    evaluate_target_health = false
   }
 }

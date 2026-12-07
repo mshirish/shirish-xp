@@ -16,13 +16,15 @@ viewer ─► CloudFront <stage> ─► function: kvs.get("<stage>") → /releas
 | KeyValueStore `shirish-xp-releases` | Keys `prod` and `staging`, created with the value `placeholder`. Terraform ignores later values: the release pipeline owns them. |
 | `releases/placeholder/` | A "deploying soon" page served until the first release. |
 | Functions `shirish-xp-<stage>-release` | cloudfront-js-2.0, viewer-request. Same code, each with its stage's key. |
-| Distributions ×2 | OAC to S3, the function on every behaviour, HTTP/2 + HTTP/3, compression, IPv6, `PriceClass_100`, the default `*.cloudfront.net` certificate, HTTP → HTTPS. |
+| Distributions ×2 | OAC to S3, the function on every behaviour, HTTP/2 + HTTP/3, compression, IPv6, `PriceClass_100`, HTTP → HTTPS. With `custom_domain`: the stage's names as aliases, the ACM certificate (SNI, TLS 1.2+); without: the default `*.cloudfront.net` certificate. |
+| Route 53 alias records | With `custom_domain`: A and AAAA for each name, pointing at its stage's distribution. |
 | Response headers policies ×2 | Security headers (below); the second one only for the resume PDFs (`/resume/*`, `/releases/*/resume/*`). |
 
 ## The release pointer
 
-`function/viewer-request.js` is what CloudFront runs. It's **generated**: `npm run cf-function` joins `function/handler.js` (the KeyValueStore read) with `function/releaseUri.js` (the path logic, a pure function). `function/viewer-request.test.ts` (Vitest, part of `npm test`) tests the logic, runs the generated handler against a stand-in KeyValueStore, and fails if the committed file is out of date.
+`function/viewer-request.js` is what CloudFront runs. It's **generated**: `npm run cf-function` joins `function/handler.js` (the KeyValueStore read) with `function/redirect.js` (www → apex) and `function/releaseUri.js` (the path logic), both pure functions. CloudFront allows one function per event type, so this one does both. `function/viewer-request.test.ts` (Vitest, part of `npm test`) tests the logic, runs the generated handler against a stand-in KeyValueStore, and fails if the committed file is out of date.
 
+- A `www.` host → `301` to the same path and query on the name without `www.`, over https (cached an hour). Checked first, so it costs no KeyValueStore read.
 - `/` → `/releases/<sha>/index.html`; any path ending in `/` gets `index.html`; everything else → `/releases/<sha><path>`.
 - Paths already under `/releases/` pass through unchanged. That lets a build address its own files (see "Contract for the release pipeline").
 - A missing key or a malformed value (not `[0-9A-Za-z-]{1,64}`) → `503`, never a guess.

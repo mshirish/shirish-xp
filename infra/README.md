@@ -38,8 +38,9 @@ flowchart LR
 | Path | What | State |
 |---|---|---|
 | `bootstrap/` | The S3 bucket that holds Terraform state: versioned, SSE-S3, public access blocked, TLS only, old versions expire after 30 days, `prevent_destroy`. | Local (`bootstrap/terraform.tfstate`, git-ignored; keep a backup) |
-| `envs/prod/` | Production: the budgets, static-site and github-oidc modules. | S3 backend `prod/terraform.tfstate`, `use_lockfile = true` |
+| `envs/prod/` | Production: the budgets, domain, static-site and github-oidc modules. | S3 backend `prod/terraform.tfstate`, `use_lockfile = true` |
 | `modules/budgets/` | Monthly cost budget; emails at $1 actual and $5 forecast. | — |
+| `modules/domain/` | Route 53 hosted zone for `shirishmaharjan.dev`, CAA (only amazon.com may issue), the ACM certificate (apex, www, staging) and its DNS validation records. | — |
 | `modules/static-site/` | Site bucket, CloudFront ×2 (prod, staging), release KeyValueStore and viewer-request function, security headers. See [its README](modules/static-site/README.md). | — |
 | `modules/github-oidc/` | GitHub OIDC provider, the release, plan and apply roles, and the permission boundary on every project role. See [its README](modules/github-oidc/README.md). | — |
 | `modules/contact-api/` | Contact Lambda, HTTP API, SES, alarm (Prompt D). | — |
@@ -87,6 +88,30 @@ terraform output   # site_bucket, release_kvs_arn, prod_url, staging_url, distri
 ```
 
 Until the first release, both URLs serve the "deploying soon" placeholder.
+
+## Custom domain
+
+`shirishmaharjan.dev` is registered outside AWS and delegated to the Route 53 hosted zone in `modules/domain`:
+
+| Name | Serves |
+|---|---|
+| `shirishmaharjan.dev` | prod |
+| `www.shirishmaharjan.dev` | `301` to the apex, keeping the path and query (the viewer-request function, before the KeyValueStore read) |
+| `staging.shirishmaharjan.dev` | staging |
+
+- **Certificate:** one ACM certificate in us-east-1 (CloudFront only takes certificates from there), DNS-validated by records Terraform writes in the zone. ACM renews it on its own as long as those records stay.
+- **TLS:** the distributions accept TLS 1.2+ (`TLSv1.2_2021`), SNI.
+- **Records:** A and AAAA aliases point every name at its distribution. The `*.cloudfront.net` domains keep working.
+- **CAA** allows only `amazon.com` to issue, wildcards included.
+- **HSTS:** the header stays (one year, includeSubDomains). `.dev` is on the browsers' HSTS preload list as a whole TLD, so no preload submission is needed.
+- **Cost:** the hosted zone is $0.50/month plus $0.40 per million queries. Alias queries to CloudFront are free, and so is the certificate.
+
+**First setup: two applies**, both local with your admin SSO session. The boundary and role changes can't come from CI.
+
+1. **Hosted zone and roles:** a targeted apply creates the zone and the CAA record and updates the boundary and the plan and apply roles. `terraform output name_servers` gives four nameservers; set them at the registrar.
+2. Wait until `dig NS shirishmaharjan.dev +short` shows the four `awsdns` servers.
+3. **The rest:** a full apply. It creates the certificate and its validation records, waits for ACM to issue it (minutes once DNS has switched), then adds the aliases, the certificate and TLS 1.2 to both distributions, updates the two functions (the www redirect) and creates six alias records.
+4. **GitHub variables:** set `PROD_URL`, `STAGING_URL` and `WWW_URL` to the new names. The next release builds with the new site URL (canonical, Open Graph, QR code) and smoke-tests the redirect.
 
 ## Checks (infra.yml runs these when `infra/**` changes)
 
@@ -153,8 +178,9 @@ flowchart TD
 | `APPLY_ROLE_ARN` | `apply_role_arn` |
 | `SITE_BUCKET` | `site_bucket` |
 | `KVS_ARN` | `release_kvs_arn` |
-| `STAGING_URL` | `staging_url` (no trailing slash) |
-| `PROD_URL` | `prod_url` (no trailing slash); also the site URL baked into the build (QR code, canonical) |
+| `STAGING_URL` | `staging_url`: `https://staging.shirishmaharjan.dev` (no trailing slash) |
+| `PROD_URL` | `prod_url`: `https://shirishmaharjan.dev` (no trailing slash); also the site URL baked into the build (QR code, canonical, Open Graph) |
+| `WWW_URL` | `www_url`: `https://www.shirishmaharjan.dev`. The prod smoke test checks it answers 301 to `PROD_URL`; unset skips that test. |
 | `CONTACT_FUNCTION` | `shirish-xp-contact` (used from Prompt D) |
 | `STATE_BUCKET` | the bootstrap bucket, e.g. `shirish-xp-tfstate-<account id>` |
 | `ALERT_EMAILS` | JSON list for Terraform, e.g. `["mshirish2002@gmail.com"]` |

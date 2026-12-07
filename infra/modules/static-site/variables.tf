@@ -25,3 +25,18 @@ variable "price_class" {
   type        = string
   default     = "PriceClass_100"
 }
+
+variable "custom_domain" {
+  description = "The site's own domain (modules/domain): the hosted zone, the issued us-east-1 certificate, and each stage's names. Null keeps the *.cloudfront.net domains only."
+  type = object({
+    zone_id         = string
+    certificate_arn = string
+    aliases         = map(list(string))
+  })
+  default = null
+
+  validation {
+    condition     = var.custom_domain == null || alltrue([for stage in keys(try(var.custom_domain.aliases, {})) : contains(var.stages, stage)])
+    error_message = "custom_domain.aliases keys must be stages."
+  }
+}

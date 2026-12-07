@@ -66,6 +66,10 @@ data "aws_iam_policy_document" "plan" {
   statement {
     sid = "ReadProjectServices"
     actions = [
+      "acm:DescribeCertificate",
+      "acm:GetCertificate",
+      "acm:ListCertificates",
+      "acm:ListTagsForCertificate",
       "apigateway:GET",
       "budgets:ListTagsForResource",
       "budgets:ViewBudget",
@@ -84,6 +88,8 @@ data "aws_iam_policy_document" "plan" {
       "logs:Describe*",
       "logs:ListTagsForResource",
       "logs:ListTagsLogGroup",
+      "route53:Get*",
+      "route53:List*",
       "ses:Get*",
       "ses:List*",
       "sns:Get*",
@@ -125,7 +131,8 @@ resource "aws_iam_role_policy" "plan" {
 # --- apply: terraform apply in the "infrastructure" environment ---------------------------------
 # Exactly what Terraform calls for the resources envs/prod manages today (checked against
 # CloudTrail), each scoped to this project's resources: S3 buckets and IAM names start with
-# <name>-, CloudFront resources are this account's, the state is the prod key only. The boundary
+# <name>-, CloudFront resources are this account's, DNS is the domain's zone and names, the
+# state is the prod key only. The boundary
 # caps it again. Prompt D's services (Lambda, API Gateway, SES, logs, …) aren't granted yet: Prompt D
 # adds their actions with the resources, applied locally like this change.
 data "aws_iam_policy_document" "apply" {
@@ -333,6 +340,80 @@ data "aws_iam_policy_document" "apply" {
       "arn:${local.partition}:iam::${local.account}:policy/${var.name}-*",
       "arn:${local.partition}:iam::${local.account}:oidc-provider/${local.oidc_host}",
     ]
+  }
+
+  # --- the domain (modules/domain, static-site's alias records) --------------------------------
+  # Hosted zone ARNs carry the zone id, which doesn't exist before the zone does, so creating one
+  # can't be scoped by resource; everything else is on this zone only.
+  statement {
+    sid       = "CreateHostedZone"
+    actions   = ["route53:CreateHostedZone"]
+    resources = ["*"] # CreateHostedZone doesn't support resource-level permissions.
+  }
+
+  statement {
+    sid = "ManageHostedZone"
+    actions = [
+      "route53:ChangeTagsForResource",
+      "route53:DeleteHostedZone",
+      "route53:GetHostedZone",
+      "route53:ListResourceRecordSets",
+      "route53:ListTagsForResource",
+      "route53:UpdateHostedZoneComment",
+    ]
+    resources = [var.hosted_zone_arn]
+  }
+
+  # Record changes only in this zone, and only for the domain and names under it.
+  statement {
+    sid       = "ChangeDomainRecords"
+    actions   = ["route53:ChangeResourceRecordSets"]
+    resources = [var.hosted_zone_arn]
+
+    condition {
+      test     = "ForAllValues:StringLike"
+      variable = "route53:ChangeResourceRecordSetsNormalizedRecordNames"
+      values   = [var.domain, "*.${var.domain}"]
+    }
+  }
+
+  statement {
+    sid       = "WaitForDnsChanges"
+    actions   = ["route53:GetChange"]
+    resources = ["arn:${local.partition}:route53:::change/*"]
+  }
+
+  # Certificates only for the domain and names under it. A certificate's ARN is a random id, so
+  # requesting one is scoped by the names it's for; the rest by this account's certificates.
+  statement {
+    sid       = "RequestDomainCertificate"
+    actions   = ["acm:RequestCertificate"]
+    resources = ["*"] # RequestCertificate has no resource before the certificate exists.
+
+    condition {
+      test     = "ForAllValues:StringLike"
+      variable = "acm:DomainNames"
+      values   = [var.domain, "*.${var.domain}"]
+    }
+  }
+
+  statement {
+    sid = "ManageCertificates"
+    actions = [
+      "acm:AddTagsToCertificate",
+      "acm:DeleteCertificate",
+      "acm:DescribeCertificate",
+      "acm:GetCertificate",
+      "acm:ListTagsForCertificate",
+      "acm:RemoveTagsFromCertificate",
+    ]
+    resources = ["arn:${local.partition}:acm:${local.region}:${local.account}:certificate/*"]
+  }
+
+  statement {
+    sid       = "ListCertificates"
+    actions   = ["acm:ListCertificates"]
+    resources = ["*"] # ListCertificates doesn't support resource-level permissions.
   }
 
   statement {
