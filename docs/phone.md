@@ -117,7 +117,7 @@ As built, four of these are darker for contrast (see `src/phone/styles/tokens.cs
   - **Certifications:** rows with the badge at 29px (the gold trophy tile when there's no badge image), opening the credential when it has a real URL.
   - **Skills:** rows with a 29px white glossy tile holding the skill's icon in its own colour; a known glossary term opens its popover.
   - A "Simple view" link at the bottom.
-- **Résumé:** grouped rows for each version (Software Engineer first). Tapping one opens the PDF in a new tab (phones show PDFs natively; no embedding). Each version also has a Download row.
+- **Résumé:** with one version (today), a single row that opens the PDF in a new tab (phones show PDFs natively, with their own save and share; no embedding). With several, grouped rows per version (the default first), each with Open and Download.
 - **Mail:**
   - **Compose:** as mocked. Nav: Home · New Message · Send. To: a fixed "Shirish Maharjan" bubble. From, Subject, message, and a "Sent from Shirish OS" signature that is NOT sent. Uses `features/contact` (validation, honeypot, limits, send). Send is disabled until the form is valid. In a production build without `VITE_CONTACT_API_URL` it shows "The contact form isn't available right now. Email me at …" with a mailto link and Send stays disabled (the desktop does the same); only development uses the mock.
   - **While sending:** the nav title reads "Sending…" with a spinner.

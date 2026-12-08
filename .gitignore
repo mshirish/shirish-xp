@@ -48,10 +48,6 @@ src/assets/wallpaper/*.png
 video-src/
 avatar-src/
 
-# Resume PDFs
-# temporary: re-export without phone number, then remove this line.
-public/resume/*.pdf
-
 # Editor
 .vscode/*
 !.vscode/extensions.json

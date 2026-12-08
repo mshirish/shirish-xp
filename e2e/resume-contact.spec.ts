@@ -11,39 +11,46 @@ async function openApp(page: Page, hash: string, title: string) {
   return win
 }
 
-/** Serve the resume PDFs (they're git-ignored, so CI has none) or make them 404. */
-async function stubResume(page: Page, available: boolean) {
+/** Make the resume PDF 404, to check the "not available" message. */
+async function hideResume(page: Page) {
   await page.route("**/resume/*.pdf", (route) =>
-    available
-      ? route.fulfill({ status: 200, contentType: "application/pdf", body: "%PDF-1.4\n%%EOF\n" })
-      : route.fulfill({ status: 404, contentType: "text/html", body: "Not found" }),
+    route.fulfill({ status: 404, contentType: "text/html", body: "Not found" }),
   )
 }
 
+const RESUME = "/resume/shirish-maharjan-resume.pdf"
+
 test.describe("My Resume", () => {
-  test("shows the Software Engineer PDF by default and switches versions", async ({ page }) => {
-    await stubResume(page, true)
+  test("shows the one resume, with no version picker, and offers Download and Open", async ({ page }) => {
     const win = await openApp(page, "#/resume", "My Resume")
     const toolbar = win.getByRole("toolbar", { name: "My Resume toolbar" })
-    const picker = toolbar.getByLabel("Version:")
-    await expect(picker).toHaveValue("software-engineer")
+    await expect(toolbar.getByLabel("Version:")).toHaveCount(0)
 
-    const frame = win.locator("iframe")
-    await expect(frame).toHaveAttribute("src", /Software%20Engineer\.pdf#/)
-    await expect(win.getByRole("status")).toHaveText("Shirish Maharjan — Software Engineer resume")
+    // The real file, committed in public/resume/, in the frame.
+    // At the root, or under /releases/<id>/ in a release build (the release-base project).
+    await expect(win.locator("iframe")).toHaveAttribute(
+      "src",
+      /^(\/releases\/[^/]+)?\/resume\/shirish-maharjan-resume\.pdf#toolbar=0&navpanes=0&view=FitH$/,
+    )
+    await expect(win.getByRole("status")).toHaveText("Shirish Maharjan — Cloud Support Associate resume")
 
     const download = toolbar.getByRole("link", { name: "Download" })
-    await expect(download).toHaveAttribute("download", "Shirish Maharjan Resume - Software Engineer.pdf")
+    await expect(download).toHaveAttribute("href", /^(\/releases\/[^/]+)?\/resume\/shirish-maharjan-resume\.pdf$/)
+    await expect(download).toHaveAttribute("download", "shirish-maharjan-resume.pdf")
     await expect(toolbar.getByRole("link", { name: "Open in new tab" })).toHaveAttribute("target", "_blank")
+  })
 
-    await picker.selectOption("full-stack")
-    await expect(frame).toHaveAttribute("src", /Full%20Stack\.pdf#/)
-    await expect(download).toHaveAttribute("href", /Full%20Stack\.pdf$/)
-    await expect(win.getByRole("status")).toHaveText("Shirish Maharjan — Full Stack resume")
+  test("the resume is served as a PDF that only the site may frame", async ({ request }) => {
+    const res = await request.get(RESUME)
+    expect(res.status()).toBe(200)
+    expect(res.headers()["content-type"]).toContain("application/pdf")
+    expect(res.headers()["x-frame-options"]).toBe("SAMEORIGIN")
+    expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'self'")
+    expect((await res.body()).subarray(0, 5).toString()).toBe("%PDF-")
   })
 
   test("a missing PDF shows a message instead of the site", async ({ page }) => {
-    await stubResume(page, false)
+    await hideResume(page)
     const win = await openApp(page, "#/resume", "My Resume")
     await expect(win.getByRole("heading", { name: /resume isn't available/ })).toBeVisible()
     await expect(win.locator("iframe")).toHaveCount(0)

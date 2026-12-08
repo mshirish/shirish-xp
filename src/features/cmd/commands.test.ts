@@ -182,8 +182,8 @@ describe("open", () => {
 
   it("passes a resume version through", () => {
     const { run, ctx } = setup()
-    run("open resume full-stack")
-    expect(ctx.open).toHaveBeenCalledWith("resume", { version: "full-stack" })
+    run("open resume cloud-support")
+    expect(ctx.open).toHaveBeenCalledWith("resume", { version: "cloud-support" })
   })
 })
 
@@ -198,9 +198,9 @@ describe("resume", () => {
 
   it("opens a named version", () => {
     const { run, ctx } = setup()
-    const result = run("resume full-stack")
-    expect(ctx.open).toHaveBeenCalledWith("resume", { version: "full-stack" })
-    expect(result.lines[0]).toContain("Full Stack")
+    const result = run("resume cloud-support")
+    expect(ctx.open).toHaveBeenCalledWith("resume", { version: "cloud-support" })
+    expect(result.lines[0]).toContain("Cloud Support Associate")
   })
 
   it("rejects an unknown version and lists the valid ones", () => {

@@ -1,4 +1,6 @@
-import awsSolutionsArchitectAssociate from "../assets/certifications/aws-solutions-architect-associate.webp"
+import awsSolutionsArchitectAssociate from "../assets/certifications/aws-solutions-architect-associate.webp?no-inline"
+// ?no-inline: a badge under 4 KB would otherwise become a data: URL (the CSP keeps media off data:).
+import terraformAssociate from "../assets/certifications/terraform-associate.webp?no-inline"
 
 export interface Certification {
   name: string
@@ -20,7 +22,8 @@ export const certifications: Certification[] = [
   {
     name: "HashiCorp Certified: Terraform Associate",
     issuer: "HashiCorp",
-    credentialUrl: "[PASTE URL]", // [CONFIRM] paste the Credly URL before deploying
-    date: "[MONTH YEAR]", // [CONFIRM] e.g. "November 2026"
+    credentialUrl: "https://www.credly.com/badges/e2c53a31-8ec3-449c-9812-aa5960d47e60/public_url",
+    badge: terraformAssociate,
+    date: "December 2026",
   },
 ]

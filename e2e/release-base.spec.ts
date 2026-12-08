@@ -70,9 +70,12 @@ test("an open tab keeps loading its lazy chunks after the pointer moves on", asy
   await expect(page.getByRole("dialog", { name: "Glossary" })).toBeVisible()
 })
 
-test("the resume PDFs may be framed by the site at both of their paths, nothing else", async ({ request }) => {
-  for (const path of ["/resume/cv.pdf", `${RELEASE}resume/cv.pdf`]) {
+test("the resume PDF is served, framable by the site, at both of its paths, nothing else", async ({ request }) => {
+  const file = "resume/shirish-maharjan-resume.pdf"
+  for (const path of [`/${file}`, `${RELEASE}${file}`]) {
     const res = await request.get(path)
+    expect(res.status(), path).toBe(200)
+    expect(res.headers()["content-type"], path).toContain("application/pdf")
     expect(res.headers()["x-frame-options"], path).toBe("SAMEORIGIN")
     expect(res.headers()["content-security-policy"], path).toContain("frame-ancestors 'self'")
   }

@@ -45,6 +45,11 @@ test("About Me task pane: links, collapsible boxes and the AWS credential", asyn
     "href",
     /credly\.com\/badges\//,
   )
+  await expect(pane.getByRole("link", { name: /View credential for HashiCorp Certified: Terraform/ })).toHaveAttribute(
+    "href",
+    "https://www.credly.com/badges/e2c53a31-8ec3-449c-9812-aa5960d47e60/public_url",
+  )
+  await expect(pane.getByText("HashiCorp · December 2026")).toBeVisible()
 
   const skills = pane.getByRole("button", { name: "Skills" })
   await expect(skills).toHaveAttribute("aria-expanded", "true")

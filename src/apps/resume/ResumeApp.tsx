@@ -21,7 +21,8 @@ const copy = site.resumePage
 type FileState = "checking" | "ready" | "missing"
 
 /**
- * My Resume: a PDF viewer. Pick a version, download it or open it in a new tab.
+ * My Resume: a PDF viewer. Pick a version (when there's more than one), download it or open it in
+ * a new tab.
  * The file is checked first, so a missing PDF shows a message instead of the site's fallback page.
  */
 export default function ResumeApp({ windowId, args }: AppProps<"resume">) {
@@ -55,6 +56,7 @@ export default function ResumeApp({ windowId, args }: AppProps<"resume">) {
   const status =
     state === "ready" ? withVersion(copy.status) : state === "missing" ? copy.missing.status : withVersion(copy.loading)
   const available = state !== "missing"
+  const severalVersions = resumeVersions.length > 1
 
   const menus: MenuDef[] = [
     {
@@ -67,11 +69,14 @@ export default function ResumeApp({ windowId, args }: AppProps<"resume">) {
     },
     {
       label: "View",
-      entries: resumeVersions.map((v) => ({
-        label: `${v.label} resume`,
-        onSelect: () => setVersionId(v.id),
-        disabled: v.id === version.id,
-      })),
+      entries: severalVersions
+        ? resumeVersions.map((v) => ({
+            label: `${v.label} resume`,
+            onSelect: () => setVersionId(v.id),
+            disabled: v.id === version.id,
+          }))
+        : [],
+      disabled: !severalVersions,
     },
     { label: "Help", entries: [], disabled: true },
   ]
@@ -80,22 +85,26 @@ export default function ResumeApp({ windowId, args }: AppProps<"resume">) {
     <div className={styles.app}>
       <MenuBar menus={menus} />
       <Toolbar label="My Resume toolbar">
-        <label htmlFor={selectId} className={styles.versionLabel}>
-          {copy.versionLabel}
-        </label>
-        <select
-          id={selectId}
-          className={styles.versionSelect}
-          value={version.id}
-          onChange={(e) => setVersionId(findVersion(e.target.value).id)}
-        >
-          {resumeVersions.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.label}
-            </option>
-          ))}
-        </select>
-        <ToolbarSeparator />
+        {severalVersions && (
+          <>
+            <label htmlFor={selectId} className={styles.versionLabel}>
+              {copy.versionLabel}
+            </label>
+            <select
+              id={selectId}
+              className={styles.versionSelect}
+              value={version.id}
+              onChange={(e) => setVersionId(findVersion(e.target.value).id)}
+            >
+              {resumeVersions.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+            <ToolbarSeparator />
+          </>
+        )}
         {available ? (
           <>
             <ToolbarLink icon={<DownloadIcon />} label={copy.download} href={url} download={version.file} />
