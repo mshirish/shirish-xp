@@ -25,12 +25,17 @@ test.describe("About Me", () => {
     await expect(page.getByText("Clover Tech Nepal, Kathmandu, Nepal")).toBeVisible()
     await expect(page.getByText("Islington College (London Metropolitan University)")).toBeVisible()
 
-    // A certificate with a credential URL opens it; one still waiting for its URL isn't a link.
+    // Each certificate row opens its credential, with its badge and (when known) the date.
     const aws = page.getByRole("link", { name: /AWS Certified Solutions Architect/ })
     await expect(aws).toHaveAttribute("href", /^https:\/\/www\.credly\.com\//)
     await expect(aws).toHaveAttribute("target", "_blank")
-    await expect(page.getByRole("link", { name: /Terraform Associate/ })).toHaveCount(0)
-    await expect(page.getByText("HashiCorp Certified: Terraform Associate")).toBeVisible()
+    const terraform = page.getByRole("link", { name: /HashiCorp Certified: Terraform Associate/ })
+    await expect(terraform).toHaveAttribute(
+      "href",
+      "https://www.credly.com/badges/e2c53a31-8ec3-449c-9812-aa5960d47e60/public_url",
+    )
+    await expect(terraform).toContainText("HashiCorp · December 2026")
+    await expect(terraform.locator("img")).toHaveAttribute("src", /terraform-associate.*\.webp$/)
 
     await expect(page.getByRole("link", { name: "Simple view" })).toHaveAttribute("href", "?view=plain")
   })
@@ -104,18 +109,13 @@ test.describe("About Me", () => {
 })
 
 test.describe("Résumé", () => {
-  test("each version opens its PDF in a new tab or downloads it, Software Engineer first", async ({ page }) => {
+  test("one row opens the resume PDF in a new tab", async ({ page }) => {
     await openApp(page, "resume", "Résumé")
-    const groups = page.locator("section[aria-labelledby]")
-    await expect(groups.locator("h2")).toHaveText(["Software Engineer", "Full Stack"])
+    await expect(page.locator("a[href*='/resume/']")).toHaveCount(1)
 
-    const open = page.getByRole("link", { name: /^Open in new tab \(Software Engineer\)/ })
-    await expect(open).toHaveAttribute("href", "/resume/Shirish%20Maharjan%20Resume%20-%20Software%20Engineer.pdf")
+    const open = page.getByRole("link", { name: /^Shirish Maharjan — Cloud Support Associate résumé \(PDF\)/ })
+    await expect(open).toHaveAttribute("href", "/resume/shirish-maharjan-resume.pdf")
     await expect(open).toHaveAttribute("target", "_blank")
-
-    const download = page.getByRole("link", { name: "Download (Full Stack)" })
-    await expect(download).toHaveAttribute("href", "/resume/Shirish%20Maharjan%20Resume%20-%20Full%20Stack.pdf")
-    await expect(download).toHaveAttribute("download", "")
   })
 })
 

@@ -1,5 +1,6 @@
 import { phoneAppsById } from "../../../apps/appData"
 import { resumeVersions } from "../../../data/resume"
+import { format } from "../../../data/format"
 import { site } from "../../../data/site"
 import { resumeUrl } from "../../../features/resume/resumeFile"
 import { NavStack } from "../../nav/NavStack"
@@ -10,46 +11,59 @@ import type { PhoneAppProps } from "../index"
 const copy = site.resumePage
 
 /**
- * Résumé on the phone: each version (Software Engineer first) opens its PDF in a new tab,
- * where phones show PDFs natively, or downloads it. No embedding.
+ * Résumé on the phone. With one version: a single row that opens the PDF in a new tab, where
+ * phones show PDFs natively (with their own save and share). With several: a group per version
+ * (the default first) with Open and Download. No embedding.
  */
 export default function ResumeApp({ app }: PhoneAppProps) {
+  const [only] = resumeVersions
   return (
     <NavStack
       app={app}
       renderScreen={() => (
         <Screen title={phoneAppsById.resume.label}>
-          {resumeVersions.map((version) => {
-            const url = resumeUrl(version, import.meta.env.BASE_URL)
-            // Both groups have the same two rows; the hidden suffix tells them apart when heard.
-            const which = <span className="visually-hidden">({version.label})</span>
-            return (
-              <GroupedList key={version.id} header={version.label}>
-                <Cell
-                  title={
-                    <>
-                      {copy.openInNewTab}
-                      {which}
-                    </>
-                  }
-                  leading={<PdfGlyph />}
-                  href={url}
-                  chevron
-                />
-                <Cell
-                  title={
-                    <>
-                      {copy.download}
-                      {which}
-                    </>
-                  }
-                  leading={<DownloadGlyph />}
-                  href={url}
-                  download
-                />
-              </GroupedList>
-            )
-          })}
+          {resumeVersions.length === 1 && only ? (
+            <GroupedList>
+              <Cell
+                title={format(copy.phoneRow, { version: only.label })}
+                leading={<PdfGlyph />}
+                href={resumeUrl(only, import.meta.env.BASE_URL)}
+                chevron
+              />
+            </GroupedList>
+          ) : (
+            resumeVersions.map((version) => {
+              const url = resumeUrl(version, import.meta.env.BASE_URL)
+              // Both groups have the same two rows; the hidden suffix tells them apart when heard.
+              const which = <span className="visually-hidden">({version.label})</span>
+              return (
+                <GroupedList key={version.id} header={version.label}>
+                  <Cell
+                    title={
+                      <>
+                        {copy.openInNewTab}
+                        {which}
+                      </>
+                    }
+                    leading={<PdfGlyph />}
+                    href={url}
+                    chevron
+                  />
+                  <Cell
+                    title={
+                      <>
+                        {copy.download}
+                        {which}
+                      </>
+                    }
+                    leading={<DownloadGlyph />}
+                    href={url}
+                    download
+                  />
+                </GroupedList>
+              )
+            })
+          )}
         </Screen>
       )}
     />

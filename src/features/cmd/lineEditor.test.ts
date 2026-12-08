@@ -71,8 +71,8 @@ describe("completions", () => {
   it("completes project slugs and resume versions", () => {
     expect(completions("open projects ")).toEqual(projects.map((p) => `open projects ${p.slug}`))
     expect(completions("open projects dev")).toEqual(["open projects devpilot"])
-    expect(completions("open resume f")).toEqual(["open resume full-stack"])
-    expect(completions("resume s")).toEqual(["resume software-engineer"])
+    expect(completions("open resume c")).toEqual(["open resume cloud-support"])
+    expect(completions("resume ")).toEqual(["resume cloud-support"])
   })
 
   it("has nothing to offer elsewhere", () => {

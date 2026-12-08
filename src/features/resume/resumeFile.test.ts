@@ -3,21 +3,25 @@ import { resumeVersions } from "../../data/resume"
 import { findVersion, isPdfResponse, resumeUrl } from "./resumeFile"
 
 describe("findVersion", () => {
-  it("defaults to Software Engineer", () => {
-    expect(findVersion(undefined).label).toBe("Software Engineer")
-    expect(findVersion("nope").id).toBe(resumeVersions[0]?.id)
+  it("defaults to the first version", () => {
+    expect(findVersion(undefined)).toBe(resumeVersions[0])
+    expect(findVersion("nope")).toBe(resumeVersions[0])
   })
 
   it("finds a version by id", () => {
-    expect(findVersion("full-stack").label).toBe("Full Stack")
+    expect(findVersion("cloud-support").file).toBe("shirish-maharjan-resume.pdf")
   })
 })
 
 describe("resumeUrl", () => {
-  const v = findVersion("full-stack")
+  const v = findVersion("cloud-support")
 
-  it("encodes spaces in the file name", () => {
-    expect(resumeUrl(v)).toBe("/resume/Shirish%20Maharjan%20Resume%20-%20Full%20Stack.pdf")
+  it("points at the PDF under /resume/", () => {
+    expect(resumeUrl(v)).toBe("/resume/shirish-maharjan-resume.pdf")
+  })
+
+  it("encodes spaces in a file name", () => {
+    expect(resumeUrl({ ...v, file: "A B - C.pdf" })).toBe("/resume/A%20B%20-%20C.pdf")
   })
 
   it("respects a base path with or without a trailing slash", () => {

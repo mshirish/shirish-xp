@@ -181,6 +181,8 @@ export const site = {
     download: "Download",
     openInNewTab: "Open in new tab",
     frameTitle: "Resume PDF",
+    /** The phone's single row when there's one version. */
+    phoneRow: "Shirish Maharjan — {version} résumé (PDF)",
     status: "Shirish Maharjan — {version} resume",
     loading: "Opening {version} resume…",
     missing: {
@@ -251,7 +253,7 @@ export const site = {
         whoami: "Shows who I am, what I do and where I am.",
         projects: "Lists my projects.",
         open: "Opens an app. Example: open projects",
-        resume: "Opens my resume. Example: resume full-stack",
+        resume: "Opens my resume.",
         contact: "Opens a window to send me a message.",
         ver: "Shows the Shirish XP version.",
         cls: "Clears the screen.",
