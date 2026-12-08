@@ -28,6 +28,7 @@ viewer ─► CloudFront <stage> ─► function: kvs.get("<stage>") → /releas
 - `/` → `/releases/<sha>/index.html`; any path ending in `/` gets `index.html`; everything else → `/releases/<sha><path>`.
 - Paths already under `/releases/` pass through unchanged. That lets a build address its own files (see "Contract for the release pipeline").
 - A missing key or a malformed value (not `[0-9A-Za-z-]{1,64}`) → `503`, never a guess.
+- **cloudfront-js-2.0 isn't Node.** Publishing accepts code the runtime then rejects on every request (a 503 for the whole site): `for…of` is one example. The unit tests check the generated code for it. After any apply that changes the functions, run them in CloudFront's own runtime: `bash infra/modules/static-site/function/test-function.sh` (read-only `test-function` on the LIVE stage: apex `/` and `/version.json`, www → apex with a query, staging `/`).
 - One function per stage, not one shared function: telling the distributions apart inside the function would need their ids, and those would make a dependency cycle.
 
 ## Caching: one policy, no invalidations

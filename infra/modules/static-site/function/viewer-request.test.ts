@@ -92,6 +92,17 @@ describe("viewer-request.js", () => {
     expect(new TextEncoder().encode(code).length).toBeLessThan(10 * 1024)
   })
 
+  // cloudfront-js-2.0 rejects these when the function runs (every request then gets a 503), though
+  // Node and the publish API accept them. Comments are stripped first.
+  it("uses no syntax cloudfront-js-2.0 rejects (for…of, optional chaining, ??)", () => {
+    const code = buildViewerRequest()
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/.*$/gm, "")
+    expect(code).not.toMatch(/\bfor\s*\([^)]*\bof\b/)
+    expect(code).not.toMatch(/\?\.[A-Za-z_$[(]/)
+    expect(code).not.toMatch(/\?\?/)
+  })
+
   it("reads its own stage's key", async () => {
     const store = { prod: "aaa111", staging: "bbb222" }
     const req = () => ({ uri: "/", method: "GET", headers: {}, querystring: {} })
