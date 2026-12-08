@@ -4,7 +4,7 @@ The portfolio of Shirish Maharjan, a Cloud & Backend Engineer, built as a deskto
 
 ![My Projects open on the Shirish XP desktop](docs/screens/projects-xp/grid.png)
 
-**Live site:** coming soon.
+**Live site:** [shirishmaharjan.dev](https://shirishmaharjan.dev)
 
 ## What you can do
 

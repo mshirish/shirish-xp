@@ -6,7 +6,7 @@ import { watchCsp } from "../e2e/csp.ts"
 
 test.beforeAll(() => {
   if (!process.env.BASE_URL)
-    throw new Error("Set BASE_URL to the site to check, e.g. BASE_URL=https://dxxxx.cloudfront.net")
+    throw new Error("Set BASE_URL to the site to check, e.g. BASE_URL=https://shirishmaharjan.dev")
 })
 
 test("serves the expected release", async ({ request }) => {
@@ -24,6 +24,14 @@ test("sends the security headers", async ({ request }) => {
   expect(headers["x-frame-options"]).toBe("DENY")
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin")
   expect(headers["permissions-policy"]).toContain("camera=()")
+})
+
+// Prod only: release.yml and rollback.yml set WWW_URL for the prod smoke test.
+test("www redirects to the site with a 301, keeping the path and query", async ({ request }) => {
+  test.skip(!process.env.WWW_URL, "WWW_URL isn't set (staging, or no custom domain)")
+  const res = await request.get(`${process.env.WWW_URL}/version.json?view=phone`, { maxRedirects: 0 })
+  expect(res.status()).toBe(301)
+  expect(res.headers()["location"]).toBe(`${(process.env.BASE_URL ?? "").replace(/\/+$/, "")}/version.json?view=phone`)
 })
 
 test("a missing file is a real 404", async ({ request }) => {

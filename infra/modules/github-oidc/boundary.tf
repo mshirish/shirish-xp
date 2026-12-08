@@ -12,6 +12,7 @@ locals {
 
   # The services this project uses. Anything else is out of reach for every project role.
   project_services = [
+    "acm:*",
     "apigateway:*",
     "budgets:*",
     "cloudfront-keyvaluestore:*",
@@ -20,6 +21,7 @@ locals {
     "iam:*",
     "lambda:*",
     "logs:*",
+    "route53:*",
     "s3:*",
     "ses:*",
     "sns:*",

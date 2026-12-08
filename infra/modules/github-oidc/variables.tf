@@ -67,3 +67,13 @@ variable "state_key" {
   type        = string
   default     = "prod/terraform.tfstate"
 }
+
+variable "domain" {
+  description = "The site's apex domain (modules/domain). The apply role may request certificates and change DNS records only for it and names under it."
+  type        = string
+}
+
+variable "hosted_zone_arn" {
+  description = "The domain's Route 53 hosted zone (modules/domain). The apply role changes records only in it."
+  type        = string
+}

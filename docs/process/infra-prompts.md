@@ -110,7 +110,7 @@ Read CLAUDE.md, docs/process/infra-prompts.md and src/features/contact (the clie
 
 1. services/contact/handler.py (Python 3.12):
    - Validate exactly like features/contact: email format, subject ≤ 150, message ≤ 5000, required fields.
-   - Honeypot filled → 200 with nothing sent. Origin header must equal SITE_URL (403 otherwise).
+   - Honeypot filled → 200 with nothing sent. Origin header must equal SITE_URL (403 otherwise); SITE_URL defaults to https://shirishmaharjan.dev, and staging's alias deploys with https://staging.shirishmaharjan.dev.
    - Send with SES from my verified address to me, Reply-To set to the visitor, subject prefixed "[Portfolio]".
    - JSON errors 400/403/429/500. Never log the message body or the visitor's email.
    - pytest tests with moto for SES and every error path; a CI job runs them.

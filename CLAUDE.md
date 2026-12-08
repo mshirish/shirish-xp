@@ -235,7 +235,7 @@ Luna-inspired values. Tune by eye against `docs/reference/`, then update this ta
 - Infra in Terraform under `infra/`, remote state in S3. Every resource tagged `project = shirish-xp`. An AWS Budgets alert at $1/month.
 - GitHub Actions: CI on PRs (lint, typecheck, test, build, e2e). Actions are pinned to commit SHAs (`# vN` comment); Dependabot updates npm and Actions weekly, grouped. CI also runs `npm audit` (prod deps), the bundle-size budget (`npm run size`) and Lighthouse CI (`npm run lhci`, desktop, performance and accessibility ≥ 90). On `main`: release.yml (see above), using **GitHub OIDC** (no stored AWS keys).
 - Contact API: API Gateway HTTP API (throttled) → Lambda (Python 3.12) → SES, delivering to mshirish2002@gmail.com. Lambda checks Origin, honeypot, lengths and email format, sets Reply-To to the visitor, and logs no message bodies. CORS allows only the site's origins.
-- Custom domain + ACM certificate are added later. Until then the site runs on the CloudFront domain.
+- Custom domain **shirishmaharjan.dev** (registered outside AWS, delegated to a Route 53 hosted zone; `infra/modules/domain`): prod on the apex and www (301 to the apex in the viewer-request function), staging on staging.shirishmaharjan.dev, one ACM certificate (us-east-1, DNS-validated), CAA allows only amazon.com. HSTS stays (`.dev` is HSTS-preloaded as a TLD).
 
 ## Git
 
